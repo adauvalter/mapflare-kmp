@@ -5,6 +5,8 @@
 - `UserLocationMarker` shows the user with accuracy and heading on every SDK, and the camera can follow them.
 - `rememberUserLocation()` in the new module `mapflare-location` reads the location on Android and iOS.
 - `LatLng.distanceTo` and `LatLng.circle` for distances and circles in metres.
+- `contentPadding` of `MapView` keeps the camera target, fitted bounds, the logo and the compass clear of sheets and bars.
+- Providers implement `MapEngine.setPadding`, and `MapEngineContract` checks it.
 
 ## 0.1.0
 

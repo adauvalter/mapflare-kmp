@@ -167,6 +167,22 @@ The dot, its circle of accuracy and the beam look the same on every SDK. The cam
 
 <br clear="right">
 
+## Sheets and bars over the map
+
+<img align="right" width="200" src="docs/media/map-padding.png" alt="A route fitted above a tall panel">
+
+```kotlin
+MapView(
+    provider = provider,
+    camera = camera,
+    contentPadding = PaddingValues(bottom = sheetHeight),
+)
+```
+
+The map fills its whole size, but the camera looks at the middle of what is not covered. Bounds are fitted into that part, and the logo and the compass of the SDK move there too. When the sheet opens, the camera target stays in view.
+
+<br clear="right">
+
 ## MapLibre setup
 
 MapLibre draws maps from the server that its style names. `MapLibreMaps()` uses the free [OpenFreeMap](https://openfreemap.org) styles and needs no key. Pass your own for another server, a satellite map or your own design, and follow that server's terms:
@@ -200,7 +216,7 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 
 ## Not there yet
 
-Marker rotation and dragging, GeoJSON layers, map padding, and desktop and web maps.
+Marker rotation and dragging, GeoJSON layers, and desktop and web maps.
 
 ## Contributing
 
