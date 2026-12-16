@@ -13,6 +13,23 @@ MapView(provider = GoogleMaps, camera = camera) {
 scope.launch { camera.animateTo(bounds, padding = 24.dp) }
 ```
 
+## Marker icons
+
+```kotlin
+// From a painter. Markers that use one icon share one native picture.
+val bus = rememberMarkerIcon(painterResource(Res.drawable.bus), DpSize(32.dp, 32.dp), anchor = MarkerAnchor.Center)
+
+// From any content, kept up to date. Null until the first picture is ready.
+val price = rememberMarkerIcon { PriceTag("12 €") }
+
+MapView(provider, camera) {
+    buses.forEach { Marker(id = it.id, position = it.position, icon = bus) }
+    if (price != null) Marker(id = "hotel", position = hotel, icon = price)
+}
+```
+
+Create shared icons outside the loop. Every call with content takes its own picture.
+
 ## Modules
 
 | Module | Purpose | Targets |

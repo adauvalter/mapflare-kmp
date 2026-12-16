@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,7 +24,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.dauvalter.unimap.compose.MapProvider
 import com.dauvalter.unimap.compose.MapView
@@ -30,11 +36,14 @@ import com.dauvalter.unimap.compose.Marker
 import com.dauvalter.unimap.compose.Polygon
 import com.dauvalter.unimap.compose.Polyline
 import com.dauvalter.unimap.compose.rememberCameraState
+import com.dauvalter.unimap.compose.rememberMarkerIcon
 import com.dauvalter.unimap.core.LatLng
 import com.dauvalter.unimap.core.LatLngBounds
 import com.dauvalter.unimap.core.LineDash
 import com.dauvalter.unimap.core.MapColorScheme
 import com.dauvalter.unimap.core.MapSettings
+import com.dauvalter.unimap.core.MarkerAnchor
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -73,6 +82,15 @@ fun App() {
         var event by remember { mutableStateOf("Tap something") }
         var bus by remember { mutableStateOf(route.first()) }
 
+        var seconds by remember { mutableStateOf(0) }
+        val busIcon = rememberMarkerIcon(BusPainter, DpSize(40.dp, 40.dp), anchor = MarkerAnchor.Center)
+
+        LaunchedEffect(Unit) {
+            while (true) {
+                delay(1000)
+                seconds++
+            }
+        }
         LaunchedEffect(Unit) {
             while (true) withFrameMillis { bus = pointOnRoute((it % 10_000) / 10_000.0) }
         }
@@ -88,7 +106,11 @@ fun App() {
             ) {
                 Marker("alex", alexanderplatz, title = "Alexanderplatz", snippet = "Shows a callout")
                 Marker("gate", brandenburgGate, color = Color(0xFF2E7D32), onClick = { event = "Marker gate" })
-                Marker("bus", bus, color = Color(0xFF1565C0), zIndex = 1f)
+                Marker("bus", bus, busIcon, zIndex = 1f, onClick = { event = "Marker bus" })
+                val price = rememberMarkerIcon { PriceTag("$seconds €") }
+                if (price != null) {
+                    Marker("hotel", LatLng(52.5230, 13.3880), price, onClick = { event = "Marker hotel" })
+                }
                 Polyline("route", route, color = Color(0xFF1565C0), width = 6.dp, onClick = { event = "Line route" })
                 Polyline("walk", listOf(brandenburgGate, LatLng(52.5145, 13.3501)), dash = LineDash(8.0, 6.0))
                 Polygon(
@@ -130,6 +152,31 @@ fun App() {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PriceTag(text: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text,
+            Modifier
+                .background(Color(0xFFC62828), RoundedCornerShape(8.dp))
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            color = Color.White,
+        )
+        Box(Modifier.size(2.dp, 10.dp).background(Color(0xFFC62828)))
+    }
+}
+
+/** A dot in a translucent halo. */
+private object BusPainter : Painter() {
+    override val intrinsicSize = Size.Unspecified
+
+    override fun DrawScope.onDraw() {
+        drawCircle(Color(0x551565C0))
+        drawCircle(Color.White, radius = size.minDimension * 0.3f)
+        drawCircle(Color(0xFF1565C0), radius = size.minDimension * 0.22f)
     }
 }
 
