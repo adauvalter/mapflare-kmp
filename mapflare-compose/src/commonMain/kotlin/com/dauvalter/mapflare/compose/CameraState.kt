@@ -3,6 +3,7 @@ package com.dauvalter.mapflare.compose
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
@@ -38,6 +39,10 @@ public class CameraState(initialPosition: CameraPosition) {
 
     /** Whether the current or last movement was started by the user's fingers. */
     public var isMovedByGesture: Boolean by mutableStateOf(false)
+        private set
+
+    /** A gesture that a programmatic move replaces within one frame still counts. */
+    internal var gestureCount: Int by mutableIntStateOf(0)
         private set
 
     /** Null until the map is laid out. */
@@ -109,6 +114,7 @@ public class CameraState(initialPosition: CameraPosition) {
     internal fun onMoveStarted(byGesture: Boolean) {
         isMoving = true
         isMovedByGesture = byGesture
+        if (byGesture) gestureCount++
     }
 
     internal fun onMove(position: CameraPosition) {
