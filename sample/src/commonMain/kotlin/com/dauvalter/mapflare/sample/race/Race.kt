@@ -2,6 +2,7 @@ package com.dauvalter.mapflare.sample.race
 
 import androidx.compose.ui.graphics.Color
 import com.dauvalter.mapflare.core.LatLng
+import com.dauvalter.mapflare.sample.decodePolyline
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -154,30 +155,5 @@ internal class Route(val points: List<LatLng>) {
 
     private companion object {
         const val METERS_PER_DEGREE = 111_320.0
-    }
-}
-
-private fun decodePolyline(encoded: String): List<LatLng> {
-    var i = 0
-
-    fun next(): Int {
-        var result = 0
-        var shift = 0
-        do {
-            val bits = encoded[i++].code - 63
-            result = result or ((bits and 0x1F) shl shift)
-            shift += 5
-        } while (bits >= 0x20)
-        return if (result and 1 != 0) (result shr 1).inv() else result shr 1
-    }
-
-    var latitude = 0
-    var longitude = 0
-    return buildList {
-        while (i < encoded.length) {
-            latitude += next()
-            longitude += next()
-            add(LatLng(latitude / 1e5, longitude / 1e5))
-        }
     }
 }

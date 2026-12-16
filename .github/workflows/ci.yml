@@ -24,7 +24,7 @@ jobs:
       - name: Run tests and build the Android sample
         run: >
           ./gradlew :mapflare-core:jvmTest :mapflare-compose:jvmTest
-          :mapflare-maplibre:testAndroidHostTest :sample-android:assembleDebug
+          :mapflare-maplibre:testAndroidHostTest :sample:testAndroidHostTest :sample-android:assembleDebug
 
   ios:
     runs-on: macos-26
