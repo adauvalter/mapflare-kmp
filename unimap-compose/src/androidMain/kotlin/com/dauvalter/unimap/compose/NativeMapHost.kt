@@ -14,7 +14,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.dauvalter.unimap.core.MapEngine
 
 /**
  * For provider authors: shows a map that is a [View] with lifecycle methods.
@@ -25,11 +24,11 @@ import com.dauvalter.unimap.core.MapEngine
  * by the time the engine is used.
  */
 @Composable
-public fun <V : View> NativeMapHost(
+public fun <V : View, E> NativeMapHost(
     createView: (Context) -> V,
     onLifecycle: (V, Lifecycle.Event) -> Unit,
-    createEngine: (V, onCreated: (MapEngine) -> Unit) -> Unit,
-    onReady: (MapEngine) -> Unit,
+    createEngine: (V, onCreated: (E) -> Unit) -> Unit,
+    onReady: (E) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current

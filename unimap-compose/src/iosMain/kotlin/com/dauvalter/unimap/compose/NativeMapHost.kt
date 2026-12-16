@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
-import com.dauvalter.unimap.core.MapEngine
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readValue
 import kotlinx.cinterop.useContents
@@ -23,11 +22,11 @@ import platform.UIKit.UIView
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-public fun <V : UIView> NativeMapHost(
+public fun <V : UIView, E> NativeMapHost(
     createView: () -> V,
-    createEngine: (V) -> MapEngine,
+    createEngine: (V) -> E,
     release: (V) -> Unit,
-    onReady: (MapEngine) -> Unit,
+    onReady: (E) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val currentOnReady by rememberUpdatedState(onReady)
@@ -58,6 +57,8 @@ private class MapContainer(
         if (bounds.useContents { size.width <= 0.0 || size.height <= 0.0 }) return
         onSized?.let { callback ->
             onSized = null
+            // Some SDKs learn their size only from their own layout.
+            mapView.layoutIfNeeded()
             callback()
         }
     }
