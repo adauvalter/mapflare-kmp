@@ -40,4 +40,14 @@ xcrun simctl install "$device" "$app"
 log=$(xcrun simctl launch --console "$device" "$id" 2>&1) || true
 xcrun simctl uninstall "$device" "$id"
 echo "$log"
-echo "$log" | grep -q "\[  PASSED  \]" && ! echo "$log" | grep -q "\[  FAILED  \]"
+if echo "$log" | grep -q "\[  PASSED  \]" && ! echo "$log" | grep -q "\[  FAILED  \]"; then
+    exit 0
+fi
+
+# Without a summary the process crashed. The log does not say why, but the crash report does.
+if ! echo "$log" | grep -q "tests ran"; then
+    sleep 15
+    find ~/Library/Logs/DiagnosticReports -name "tests*.ips" -newer "$app/Info.plist" -print0 |
+        xargs -0 -n1 python3 scripts/print-crash.py
+fi
+exit 1

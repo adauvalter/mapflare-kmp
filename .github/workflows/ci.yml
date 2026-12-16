@@ -46,8 +46,11 @@ jobs:
           device=$(xcrun simctl list devices available --json |
             jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcrun simctl bootstatus "$device" -b
-      - name: Run provider tests on real maps
-        run: |
-          scripts/test-ios.sh mapflare-apple
-          scripts/test-ios.sh mapflare-google
-          scripts/test-ios.sh mapflare-maplibre
+      - name: Test Apple Maps
+        run: scripts/test-ios.sh mapflare-apple
+      - name: Test Google Maps
+        if: ${{ !cancelled() }}
+        run: scripts/test-ios.sh mapflare-google
+      - name: Test MapLibre
+        if: ${{ !cancelled() }}
+        run: scripts/test-ios.sh mapflare-maplibre
