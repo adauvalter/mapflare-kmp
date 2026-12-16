@@ -66,6 +66,10 @@ public final class com/dauvalter/mapflare/compose/MarkerIconsKt {
 	public static final fun toMarkerIcon-Z0zw9zE (Landroidx/compose/ui/graphics/painter/Painter;JJLcom/dauvalter/mapflare/core/MarkerAnchor;Landroidx/compose/ui/unit/Density;Landroidx/compose/ui/unit/LayoutDirection;)Lcom/dauvalter/mapflare/core/MarkerIcon$Image;
 }
 
+public final class com/dauvalter/mapflare/compose/MaskKt {
+	public static final fun Mask-vywBR7E (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Ljava/util/List;JJFFLandroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/dauvalter/mapflare/compose/UserLocationFollow : java/lang/Enum {
 	public static final field Heading Lcom/dauvalter/mapflare/compose/UserLocationFollow;
 	public static final field Off Lcom/dauvalter/mapflare/compose/UserLocationFollow;
