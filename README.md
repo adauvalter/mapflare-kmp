@@ -151,6 +151,27 @@ MapView(
 
 Neither fingers nor code get the camera out of the limits. `bounds` hold the middle of the map, so what lies just outside can still be seen at the edges.
 
+## Zones and GeoJSON
+
+<img align="right" width="220" src="docs/media/zone.png" alt="Everything outside the zone of a scooter service is dark">
+
+```kotlin
+val zone = GeoJson.parse(file)
+
+MapView(provider, camera, onMapClick = { mayPark = zone.areas.any { area -> it in area } }) {
+    // Covers the whole world except for the zone.
+    Mask("zone", zone.areas, outlineColor = Color.Green)
+    // Or shows what is in the file, in its colors.
+    GeoJsonLayer(zone, onClick = { feature -> select(feature.string("name")) })
+}
+```
+
+`Mask` is made for sharing and delivery services. Holes of a zone, such as parks, are covered too. The areas may touch but should not overlap.
+
+`GeoJson` is in its own module, `mapflare-geojson`. It reads points, lines and areas with their properties, and the colors that geojson.io writes. Areas from anywhere else work as well, just pass an `Area`.
+
+<br clear="right">
+
 ## Cards over a place
 
 <img align="right" width="260" src="docs/media/callout.png" alt="A card with height and slope over a route">
@@ -288,11 +309,12 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 | `mapflare-apple` | `AppleMaps` provider | iOS |
 | `mapflare-maplibre` | `MapLibreMaps` provider for any vector map style | Android, iOS 16+ |
 | `mapflare-location` | `rememberUserLocation()` from the sensors of the device | Android, iOS |
+| `mapflare-geojson` | `GeoJson` files and `GeoJsonLayer` | Android, iOS, JVM |
 | `mapflare-testing` | `FakeMapProvider` for UI tests, `MapEngineContract` for provider authors | Android, iOS, JVM |
 
 ## Not there yet
 
-GeoJSON layers, and desktop and web maps.
+Own tiles, heat maps, and desktop and web maps.
 
 ## Contributing
 

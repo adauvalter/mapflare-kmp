@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (not released yet)
+
+- `Mask` covers the whole world except for some areas, for example to show where a service works.
+- `Area` is a territory with holes that knows which places lie in it.
+- The new module `mapflare-geojson` reads GeoJSON files, and `GeoJsonLayer` shows them in the colors of the file or your own.
+- Fixed: on MapLibre, lines and areas cross the antimeridian instead of going around the world.
+
 ## 0.2.0
 
 - `UserLocationMarker` shows the user with accuracy and heading on every SDK, and the camera can follow them.
