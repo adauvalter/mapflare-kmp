@@ -37,7 +37,23 @@ plutil -insert LSRequiresIPhoneOS -bool true "$app/Info.plist"
 codesign --force --sign - "$app"
 
 xcrun simctl install "$device" "$app"
-log=$(xcrun simctl launch --console "$device" "$id" 2>&1) || true
+# Into files, because `--console` sometimes loses the last lines when the process ends. Passed tests
+# then look like a crash.
+output=$PWD/$module/build/test-app
+rm -f "$output/out.log" "$output/err.log"
+pid=$(xcrun simctl launch --stdout="$output/out.log" --stderr="$output/err.log" "$device" "$id" | sed 's/.*: //')
+# Processes of a simulator are processes of the Mac.
+seconds=0
+while kill -0 "$pid" 2>/dev/null; do
+    if [ "$seconds" -ge 300 ]; then
+        echo "The tests still run after $seconds seconds"
+        kill -9 "$pid"
+        break
+    fi
+    sleep 1
+    seconds=$((seconds + 1))
+done
+log=$(cat "$output/err.log" "$output/out.log")
 xcrun simctl uninstall "$device" "$id"
 echo "$log"
 if echo "$log" | grep -q "\[  PASSED  \]" && ! echo "$log" | grep -q "\[  FAILED  \]"; then
