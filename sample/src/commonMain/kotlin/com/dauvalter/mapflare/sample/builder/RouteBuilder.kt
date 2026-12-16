@@ -41,8 +41,10 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dauvalter.mapflare.compose.Callout
 import com.dauvalter.mapflare.compose.MapProvider
 import com.dauvalter.mapflare.compose.MapScope
 import com.dauvalter.mapflare.compose.MapView
@@ -91,10 +93,15 @@ internal fun RouteBuilder(providers: Map<String, MapProvider>, onOpen: (Demo) ->
                 onMapClick = plan::add,
             ) {
                 PlannedRoute(plan)
-                val spot = inspected?.let { at -> plan.profile?.run { points[indexAt(at)] } }
-                if (spot != null) {
+                val profile = plan.profile
+                val at = inspected
+                if (profile != null && at != null) {
+                    val i = profile.indexAt(at)
                     val icon = rememberMarkerIcon(MarkerAnchor.Center) { Dot(Color.White, Ink, 18) }
-                    if (icon != null) Marker("inspected", spot, icon, zIndex = 1000f)
+                    if (icon != null) Marker("inspected", profile.points[i], icon, zIndex = 1000f)
+                    Callout(profile.points[i], offset = DpOffset(0.dp, (-16).dp)) {
+                        HeightCard(profile.heights[i], profile.slopeAt(profile.distances[i]))
+                    }
                 }
             }
             Header(
@@ -173,6 +180,28 @@ private fun MapScope.PlannedRoute(plan: RoutePlan) {
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun HeightCard(height: Double, slope: Double) {
+    Row(
+        Modifier.background(Ink, RoundedCornerShape(12.dp)).border(
+            1.dp,
+            Color.White.copy(alpha = 0.2f),
+            RoundedCornerShape(12.dp),
+        )
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("${height.roundToInt()} m", color = Color.White, style = digits(16), fontWeight = FontWeight.Black)
+        Text(
+            "${if (slope > 0) "+" else ""}${(slope * 100).roundToInt()} %",
+            color = slopeColor(slope),
+            style = digits(14),
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
