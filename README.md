@@ -169,6 +169,14 @@ A `Callout` holds any live Compose content: buttons, lists, animations. It moves
 
 <br clear="right">
 
+## A picture of the map
+
+```kotlin
+val picture: ImageBitmap? = camera.snapshot()
+```
+
+Shows what the map shows at that moment, with markers and lines, for a list of routes or to share. Callouts are not on it. Put the credits of the map data next to the picture, most licenses want that.
+
 ## Lines that change color
 
 <img align="right" width="220" src="docs/media/route-slope.png" alt="A route that is red uphill and blue downhill">
