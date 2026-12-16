@@ -1,6 +1,9 @@
 package com.dauvalter.mapflare.sample
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,8 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -137,6 +142,7 @@ private fun Playground() {
         val requestLocation = rememberLocationRequest()
         var follow by remember { mutableStateOf(UserLocationFollow.Off) }
         val density = LocalDensity.current
+        var photo by remember { mutableStateOf<ImageBitmap?>(null) }
         var panelHeight by remember { mutableStateOf(0.dp) }
         var isPanelTall by remember { mutableStateOf(false) }
         val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -244,12 +250,21 @@ private fun Playground() {
                         }
                     }) { Text("Follow: $follow") }
                     Button(onClick = { isPanelTall = !isPanelTall }) { Text("Panel") }
+                    Button(onClick = { scope.launch { photo = camera.snapshot() } }) { Text("Photo") }
                     if (mapProviders.size > 1) {
                         val names = mapProviders.keys.toList()
                         val next = names[(names.indexOf(providerName) + 1) % names.size]
                         Button(onClick = { providerName = next }) { Text(next) }
                     }
                 }
+            }
+            photo?.let {
+                Image(
+                    bitmap = it,
+                    contentDescription = "Photo of the map",
+                    modifier = Modifier.align(Alignment.Center).fillMaxSize(0.6f).rotate(-4f)
+                        .border(6.dp, Color.White).clickable { photo = null },
+                )
             }
         }
     }
