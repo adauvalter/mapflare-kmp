@@ -66,6 +66,8 @@ private class LoggingEngine : MapEngine {
 
     override fun applySettings(settings: MapSettings) = Unit
 
+    override fun setPadding(padding: MapPadding) = Unit
+
     override fun moveCamera(update: CameraUpdate) = Unit
 
     override suspend fun animateCamera(update: CameraUpdate, durationMillis: Int) = Unit
