@@ -106,6 +106,7 @@ Take only the providers you need. Mapflare is built with Kotlin 2.5 and Compose 
 | iOS 16+ | ✅ | ✅ | ✅ |
 | Needs a key | no | no | yes |
 | Markers, lines, areas, clusters | ✅ | ✅ | ✅ |
+| The user's location, following | ✅ | ✅ | ✅ |
 | Own map design | ✅ | – | – |
 | Satellite | with your style | ✅ | ✅ |
 | Traffic | – | ✅ | ✅ |
@@ -145,6 +146,25 @@ MapView(provider, camera) {
 
 Items that would overlap become one marker, the same on every SDK, and a tap on it zooms in until it falls apart. Pass `clusterContent` for another look or click. Only what is near the visible part of the map is composed. Lists of more than 300 items are grouped in the background. Items on both sides of the antimeridian do not merge.
 
+## The user's location
+
+<img align="right" width="220" src="docs/media/user-location.gif" alt="The map follows the user and turns with them">
+
+```kotlin
+val location by rememberUserLocation()
+var follow by remember { mutableStateOf(UserLocationFollow.Position) }
+
+MapView(provider, camera) {
+    location?.let {
+        UserLocationMarker(it, follow = follow, onFollowEnd = { follow = UserLocationFollow.Off })
+    }
+}
+```
+
+The dot, its circle of accuracy and the beam look the same on every SDK. The camera can follow the user or also turn with them, until a finger moves the map.
+
+`rememberUserLocation()` is in its own module, `mapflare-location`, so that apps without it need no permission. It needs no Google Play services. Your app asks for the permission: `ACCESS_COARSE_LOCATION` or `ACCESS_FINE_LOCATION` on Android, `NSLocationWhenInUseUsageDescription` on iOS. Locations from anywhere else work as well, just pass a `UserLocation`.
+
 <br clear="right">
 
 ## MapLibre setup
@@ -175,11 +195,12 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 | `mapflare-google` | `GoogleMaps` provider | Android, iOS 16+ |
 | `mapflare-apple` | `AppleMaps` provider | iOS |
 | `mapflare-maplibre` | `MapLibreMaps` provider for any vector map style | Android, iOS 16+ |
+| `mapflare-location` | `rememberUserLocation()` from the sensors of the device | Android, iOS |
 | `mapflare-testing` | `FakeMapProvider` for UI tests, `MapEngineContract` for provider authors | Android, iOS, JVM |
 
 ## Not there yet
 
-The user's location, marker rotation and dragging, GeoJSON layers, map padding, and desktop and web maps.
+Marker rotation and dragging, GeoJSON layers, map padding, and desktop and web maps.
 
 ## Contributing
 
