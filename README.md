@@ -138,6 +138,18 @@ Turn a picture with `rotation`. With `isFlat` it lies on the map, turns and tilt
 Marker("car", car.position, carIcon, rotation = car.heading, isFlat = true)
 ```
 
+## Moving markers by hand
+
+```kotlin
+var stop by remember { mutableStateOf(start) }
+
+MapView(provider, camera) {
+    Marker("stop", stop, onDragEnd = { stop = it })
+}
+```
+
+A long press picks the marker up. `onDrag` tells every position on the way, `onDragEnd` the last one. If you do not keep it, the marker goes back.
+
 ## Clustering
 
 <img align="right" width="240" src="docs/media/clusters.png" alt="5000 points in clusters">
@@ -222,7 +234,7 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 
 ## Not there yet
 
-Marker dragging, GeoJSON layers, and desktop and web maps.
+GeoJSON layers, and desktop and web maps.
 
 ## Contributing
 
