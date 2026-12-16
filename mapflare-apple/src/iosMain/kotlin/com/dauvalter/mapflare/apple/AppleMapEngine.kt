@@ -12,6 +12,7 @@ import com.dauvalter.mapflare.core.MapColorScheme
 import com.dauvalter.mapflare.core.MapEngine
 import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
+import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MapType
 import com.dauvalter.mapflare.core.MarkerIcon
@@ -138,6 +139,12 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         mapView.zoomEnabled = settings.isZoomEnabled
         mapView.rotateEnabled = settings.isRotateEnabled
         mapView.pitchEnabled = settings.isTiltEnabled
+    }
+
+    override fun setPadding(padding: MapPadding) {
+        val position = cameraPosition
+        mapView.layoutMargins = with(padding) { UIEdgeInsetsMake(top, left, bottom, right) }
+        moveCamera(CameraUpdate.To(position))
     }
 
     override fun moveCamera(update: CameraUpdate) {

@@ -12,6 +12,7 @@ import com.dauvalter.mapflare.core.MapCapability
 import com.dauvalter.mapflare.core.MapEngine
 import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
+import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.ScreenPoint
 
@@ -44,6 +45,13 @@ public class FakeMapEngine(initialCamera: CameraPosition) : MapEngine {
     public var settings: MapSettings? = null
         private set
 
+    public var padding: MapPadding = MapPadding.Zero
+        private set
+
+    /** How often the padding was set. */
+    public var paddingChanges: Int = 0
+        private set
+
     public var lastCameraUpdate: CameraUpdate? = null
         private set
 
@@ -59,6 +67,15 @@ public class FakeMapEngine(initialCamera: CameraPosition) : MapEngine {
 
     override fun applySettings(settings: MapSettings) {
         this.settings = settings
+    }
+
+    /** Reports a movement like a real map. Not a [lastCameraUpdate], because the position stays. */
+    override fun setPadding(padding: MapPadding) {
+        this.padding = padding
+        paddingChanges++
+        listener?.onCameraMoveStarted(byGesture = false)
+        listener?.onCameraMove(cameraPosition)
+        listener?.onCameraIdle(cameraPosition)
     }
 
     /** [CameraUpdate.Fit] centres on the bounds and keeps the zoom, as a fake has no size. */

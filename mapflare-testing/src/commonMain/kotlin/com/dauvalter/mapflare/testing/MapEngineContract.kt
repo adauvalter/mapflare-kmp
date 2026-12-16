@@ -5,6 +5,7 @@ import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.LatLngBounds
 import com.dauvalter.mapflare.core.MapEngine
+import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.ScreenPoint
 import kotlin.math.abs
 import kotlin.math.log2
@@ -17,6 +18,12 @@ import kotlin.math.pow
  * @param createEngine Makes an engine over a map of the given width and height in dp.
  */
 public class MapEngineContract(private val createEngine: (width: Double, height: Double) -> MapEngine) {
+    /**
+     * For an SDK that shows a new padding only in one of its next frames: lets the map draw for a
+     * moment. Called again until the padding is there or too much time has passed.
+     */
+    public var awaitFrame: (() -> Unit)? = null
+
     private val berlin = LatLng(52.52, 13.40)
     private val munich = LatLng(48.14, 11.58)
 
@@ -73,9 +80,71 @@ public class MapEngineContract(private val createEngine: (width: Double, height:
         near("longitude of the centre", berlin.longitude, center.longitude, 1e-3)
     }
 
+    /** The target lies in the middle of what is not covered, with and without tilt. */
+    public fun paddingMovesTheTarget() {
+        for (tilt in listOf(0.0, 30.0)) {
+            val engine = createEngine(400.0, 800.0)
+            val position = CameraPosition(berlin, zoom = 14.0, bearing = 30.0, tilt = tilt)
+            engine.setPadding(MapPadding(left = 40.0, top = 100.0, bottom = 300.0))
+            engine.moveCamera(CameraUpdate.To(position))
+            eventually {
+                val target = engine.screen(berlin)
+                near("x of the target with tilt $tilt", 220.0, target.x, 1.5)
+                near("y of the target with tilt $tilt", 300.0, target.y, 1.5)
+            }
+            engine.hasCamera(position)
+        }
+    }
+
+    /** A sheet that opens or closes must not change where the camera looks. */
+    public fun changingThePaddingKeepsTheCameraPosition() {
+        val engine = createEngine(400.0, 800.0)
+        val position = CameraPosition(berlin, zoom = 14.0, bearing = 30.0, tilt = 20.0)
+        engine.moveCamera(CameraUpdate.To(position))
+        for ((bottom, y) in listOf(400.0 to 200.0, 200.0 to 300.0, 0.0 to 400.0)) {
+            engine.setPadding(MapPadding(bottom = bottom))
+            eventually { near("y of the target above $bottom dp", y, engine.screen(berlin).y, 1.5) }
+            engine.hasCamera(position)
+        }
+    }
+
+    public fun fitStaysInsideThePadding() {
+        val engine = createEngine(400.0, 800.0)
+        engine.setPadding(MapPadding(top = 50.0, right = 100.0, bottom = 350.0))
+        engine.moveCamera(CameraUpdate.Fit(LatLngBounds.of(listOf(berlin, munich)), padding = 20.0))
+        eventually {
+            val north = engine.screen(berlin)
+            val south = engine.screen(munich)
+            for (point in listOf(north, south)) {
+                check(point.x in 19.0..281.0 && point.y in 69.0..431.0) { "$point is outside the padding" }
+            }
+            near("height of the fitted bounds", 360.0, south.y - north.y, 4.0)
+        }
+    }
+
+    private fun eventually(check: () -> Unit) {
+        val awaitFrame = awaitFrame ?: return check()
+        repeat(MAX_FRAMES) {
+            if (runCatching(check).isSuccess) return
+            awaitFrame()
+        }
+        check()
+    }
+
+    private fun MapEngine.hasCamera(expected: CameraPosition) {
+        val actual = cameraPosition
+        near("latitude", expected.target.latitude, actual.target.latitude, 1e-4)
+        near("longitude", expected.target.longitude, actual.target.longitude, 1e-4)
+        near("zoom", expected.zoom, actual.zoom, 0.05)
+        near("bearing", expected.bearing, actual.bearing, 0.5)
+        near("tilt", expected.tilt, actual.tilt, 0.5)
+    }
+
     private fun MapEngine.screen(position: LatLng) =
         checkNotNull(toScreen(position)) { "$position has no screen point" }
 
     private fun near(what: String, expected: Double, actual: Double, tolerance: Double) =
         check(abs(expected - actual) <= tolerance) { "$what: expected $expected ± $tolerance but was $actual" }
 }
+
+private const val MAX_FRAMES = 200

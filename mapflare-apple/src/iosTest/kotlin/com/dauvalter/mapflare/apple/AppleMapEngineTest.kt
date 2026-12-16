@@ -49,6 +49,15 @@ class AppleMapEngineTest {
     fun fitCrossesTheAntimeridian() = contract.fitCrossesTheAntimeridian()
 
     @Test
+    fun paddingMovesTheTarget() = contract.paddingMovesTheTarget()
+
+    @Test
+    fun changingThePaddingKeepsTheCameraPosition() = contract.changingThePaddingKeepsTheCameraPosition()
+
+    @Test
+    fun fitStaysInsideThePadding() = contract.fitStaysInsideThePadding()
+
+    @Test
     fun screenPointsRoundTrip() = contract.screenPointsRoundTrip()
 
     @Test
