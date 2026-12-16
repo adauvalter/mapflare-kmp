@@ -30,6 +30,18 @@ MapView(provider, camera) {
 
 Create shared icons outside the loop. Every call with content takes its own picture.
 
+## Clustering
+
+```kotlin
+MapView(provider, camera) {
+    Clustered(bikes, id = { it.id }, position = { it.position }) { bike ->
+        Marker(id = bike.id, position = bike.position, icon = bikeIcon)
+    }
+}
+```
+
+Items that would overlap become one marker, the same on every SDK, and a tap on it zooms in until it falls apart. Pass `clusterContent` for another look or click. Only what is near the visible part of the map is composed. Lists of more than 300 items are grouped in the background. Items on both sides of the antimeridian do not merge.
+
 ## Modules
 
 | Module | Purpose | Targets |
