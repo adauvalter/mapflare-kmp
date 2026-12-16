@@ -172,6 +172,22 @@ MapView(provider, camera, onMapClick = { mayPark = zone.areas.any { area -> it i
 
 <br clear="right">
 
+## Heat maps
+
+<img align="right" width="300" src="docs/media/heat-map.png" alt="Where most trips of a scooter service begin">
+
+```kotlin
+MapView(provider, camera) {
+    HeatMap("demand", points = trips.map { it.start })
+}
+```
+
+Shows where many points are close together: runs, rides, orders. The place with the most points is the hottest one at every zoom, so there is nothing to tune. `weights` make some points count more, and `radius` and `colors` change the look. Tens of thousands of points are fine.
+
+It looks nearly the same on every SDK: MapLibre draws it itself, for the others Mapflare does it in the same way.
+
+<br clear="right">
+
 ## Your own tiles
 
 <img align="right" width="220" src="docs/media/tiles.jpg" alt="Europe at night, from tiles by NASA">
@@ -330,7 +346,7 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 
 ## Not there yet
 
-Heat maps, and desktop and web maps.
+Desktop and web maps.
 
 ## Contributing
 
