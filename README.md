@@ -9,9 +9,9 @@
 [![Platforms](https://img.shields.io/badge/Android%20%7C%20iOS-0D111B)](#what-works-where)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-[![A race replayed on three maps at once: MapLibre and Apple Maps on iOS, MapLibre on Android](docs/media/race-replay.gif)](docs/media/race-replay.mp4)
+[![A race replayed on three maps at once: Google Maps and Apple Maps on iOS, MapLibre on Android](docs/media/race-replay.gif)](docs/media/race-replay.mp4)
 
-One screen, written once. The same race on MapLibre and Apple Maps, on iOS and Android.
+One screen, written once. The same race on Google Maps, Apple Maps and MapLibre, on iOS and Android.
 [Watch the whole race](docs/media/race-replay.mp4) · [See the code](sample/src/commonMain/kotlin/com/dauvalter/mapflare/sample/race/RaceReplay.kt)
 
 </div>
@@ -35,16 +35,16 @@ MapView(provider = GoogleMaps, camera = camera) { … }
 
 <table>
   <tr>
+    <td width="25%"><img src="docs/media/race-google-ios.png" alt="The chase on a dark Google map"></td>
     <td width="25%"><img src="docs/media/race-apple-maps.png" alt="The chase on Apple Maps with buildings in 3D"></td>
-    <td width="25%"><img src="docs/media/race-maplibre.png" alt="Eight avatars in a tight race on MapLibre"></td>
-    <td width="25%"><img src="docs/media/race-finish-android.png" alt="The line-up behind the finish on Android"></td>
-    <td width="25%"><img src="docs/media/clusters.png" alt="5000 points in clusters"></td>
+    <td width="25%"><img src="docs/media/race-google-android.png" alt="The sprint to the finish on Google Maps"></td>
+    <td width="25%"><img src="docs/media/race-finish-android.png" alt="The line-up behind the finish on MapLibre"></td>
   </tr>
   <tr align="center">
+    <td>Google Maps, iOS</td>
     <td>Apple Maps, iOS</td>
-    <td>MapLibre, iOS</td>
+    <td>Google Maps, Android</td>
     <td>MapLibre, Android</td>
-    <td>5000 clustered points</td>
   </tr>
 </table>
 
@@ -111,8 +111,10 @@ Take only the providers you need. Mapflare is built with Kotlin 2.5 and Compose 
 | Own map design | ✅ | – | – |
 | Satellite | with your style | ✅ | ✅ |
 | Traffic | – | ✅ | ✅ |
+| Dark map | ✅ | ✅ | ✅ ² |
 
-¹ Tested less than the others so far.
+¹ Tested in an emulator only.<br>
+² On Android it needs up-to-date Google Play services. Older ones show the light map.
 
 ## Marker icons
 
@@ -133,6 +135,8 @@ Create shared icons outside the loop. Every call with content takes its own pict
 
 ## Clustering
 
+<img align="right" width="240" src="docs/media/clusters.png" alt="5000 points in clusters">
+
 ```kotlin
 MapView(provider, camera) {
     Clustered(bikes, id = { it.id }, position = { it.position }) { bike ->
@@ -142,6 +146,8 @@ MapView(provider, camera) {
 ```
 
 Items that would overlap become one marker, the same on every SDK, and a tap on it zooms in until it falls apart. Pass `clusterContent` for another look or click. Only what is near the visible part of the map is composed. Lists of more than 300 items are grouped in the background. Items on both sides of the antimeridian do not merge.
+
+<br clear="right">
 
 ## MapLibre setup
 
@@ -175,7 +181,7 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 
 ## Not there yet
 
-The user's location, marker rotation and dragging, GeoJSON layers, map padding, and desktop and web maps. Google Maps on Android has been tested less than the others.
+The user's location, marker rotation and dragging, GeoJSON layers, map padding, and desktop and web maps.
 
 ## Contributing
 
@@ -183,7 +189,7 @@ Ideas, bugs and new providers are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) ex
 
 ## Credits
 
-The race, the racers and their times are invented. Its course is made with data from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The maps in the pictures come from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from OpenStreetMap, and from Apple Maps. The route builder asks the [FOSSGIS routing service](https://routing.openstreetmap.de), which uses OpenStreetMap data, for streets and [Open-Meteo](https://open-meteo.com) for heights.
+The race, the racers and their times are invented. Its course is made with data from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The maps in the pictures come from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from OpenStreetMap, from Apple Maps and from Google Maps. The route builder asks the [FOSSGIS routing service](https://routing.openstreetmap.de), which uses OpenStreetMap data, for streets and [Open-Meteo](https://open-meteo.com) for heights.
 
 ## License
 
