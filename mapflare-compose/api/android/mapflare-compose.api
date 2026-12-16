@@ -1,3 +1,7 @@
+public final class com/dauvalter/mapflare/compose/CalloutKt {
+	public static final fun Callout-IBZr-mw (Lcom/dauvalter/mapflare/compose/MapScope;Lcom/dauvalter/mapflare/core/LatLng;Lcom/dauvalter/mapflare/core/MarkerAnchor;JLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/dauvalter/mapflare/compose/CameraState {
 	public static final field $stable I
 	public static final field Companion Lcom/dauvalter/mapflare/compose/CameraState$Companion;

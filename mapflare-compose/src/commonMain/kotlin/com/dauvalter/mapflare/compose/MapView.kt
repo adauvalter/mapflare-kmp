@@ -81,9 +81,12 @@ public fun MapView(
                 camera.viewportSize = with(density) { DpSize(size.width.toDp(), size.height.toDp()) }
             },
         ) { measurables, constraints ->
-            // The map comes first. Anything after it only prepares marker icons and takes no space.
+            // The map comes first. After it come callouts, as large as the map, and what prepares
+            // marker icons, which takes no space.
             val map = measurables.first().measure(constraints)
-            val others = measurables.drop(1).map { it.measure(Constraints()) }
+            val others = measurables.drop(1).map {
+                it.measure(if (it.parentData === OverMap) Constraints.fixed(map.width, map.height) else Constraints())
+            }
             layout(map.width, map.height) {
                 map.place(0, 0)
                 others.forEach { it.place(0, 0) }

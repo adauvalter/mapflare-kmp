@@ -18,6 +18,7 @@ import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.LatLngBounds
 import com.dauvalter.mapflare.core.MapEngine
 import com.dauvalter.mapflare.core.MapPadding
+import com.dauvalter.mapflare.core.ScreenPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,6 +49,9 @@ public class CameraState(initialPosition: CameraPosition) {
 
     /** Null until the map is laid out. */
     internal var viewportSize: DpSize? by mutableStateOf(null)
+
+    /** Changes whenever points of the map may have moved on the screen. */
+    private var projection: Int by mutableIntStateOf(0)
 
     internal var padding: MapPadding by mutableStateOf(MapPadding.Zero)
         private set
@@ -122,6 +126,14 @@ public class CameraState(initialPosition: CameraPosition) {
         engine.moveCamera(start)
         pending = null
         this.engine.value = engine
+        projection++
+    }
+
+    /** A state that changes with the camera. Null while the point cannot be seen. */
+    internal fun toScreen(position: LatLng): ScreenPoint? {
+        projection
+        viewportSize ?: return null
+        return engine.value?.toScreen(position)
     }
 
     internal fun detach() {
@@ -139,10 +151,12 @@ public class CameraState(initialPosition: CameraPosition) {
 
     internal fun onMove(position: CameraPosition) {
         this.position = position
+        projection++
     }
 
     internal fun onIdle(position: CameraPosition) {
         this.position = position
+        projection++
         isMoving = false
     }
 
