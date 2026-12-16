@@ -6,6 +6,7 @@ import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.ColorStop
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.MapColor
+import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MapSnapshot
@@ -46,6 +47,8 @@ internal interface MapLibrePlatform {
      * @param hasGradient Whether a layer needs to know how far along the line it is.
      */
     fun addSource(id: String, geoJson: String, isImmediate: Boolean, hasGradient: Boolean)
+
+    fun addTileSource(id: String, tiles: MapObject.Tiles)
 
     fun setSource(id: String, geoJson: String)
 
@@ -105,6 +108,8 @@ internal sealed interface StyleLayer {
                 return """["interpolate",["linear"],["line-progress"],$stops]"""
             }
     }
+
+    data class Raster(override val id: String, override val source: String, val alpha: Float) : StyleLayer
 
     data class Fill(override val id: String, override val source: String, val color: MapColor) : StyleLayer
 

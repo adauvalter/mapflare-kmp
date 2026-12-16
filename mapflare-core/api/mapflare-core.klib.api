@@ -232,6 +232,36 @@ sealed interface com.dauvalter.mapflare.core/MapObject { // com.dauvalter.mapfla
         final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.core/MapObject.Polyline.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Polyline.toString|toString(){}[0]
     }
+
+    final class Tiles : com.dauvalter.mapflare.core/MapObject { // com.dauvalter.mapflare.core/MapObject.Tiles|null[0]
+        constructor <init>(kotlin/String, kotlin/String, kotlin/Int = ..., kotlin/Int = ..., kotlin/Float = ..., kotlin/Float = ...) // com.dauvalter.mapflare.core/MapObject.Tiles.<init>|<init>(kotlin.String;kotlin.String;kotlin.Int;kotlin.Int;kotlin.Float;kotlin.Float){}[0]
+
+        final val alpha // com.dauvalter.mapflare.core/MapObject.Tiles.alpha|{}alpha[0]
+            final fun <get-alpha>(): kotlin/Float // com.dauvalter.mapflare.core/MapObject.Tiles.alpha.<get-alpha>|<get-alpha>(){}[0]
+        final val clickable // com.dauvalter.mapflare.core/MapObject.Tiles.clickable|{}clickable[0]
+            final fun <get-clickable>(): kotlin/Boolean // com.dauvalter.mapflare.core/MapObject.Tiles.clickable.<get-clickable>|<get-clickable>(){}[0]
+        final val id // com.dauvalter.mapflare.core/MapObject.Tiles.id|{}id[0]
+            final fun <get-id>(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Tiles.id.<get-id>|<get-id>(){}[0]
+        final val maxZoom // com.dauvalter.mapflare.core/MapObject.Tiles.maxZoom|{}maxZoom[0]
+            final fun <get-maxZoom>(): kotlin/Int // com.dauvalter.mapflare.core/MapObject.Tiles.maxZoom.<get-maxZoom>|<get-maxZoom>(){}[0]
+        final val minZoom // com.dauvalter.mapflare.core/MapObject.Tiles.minZoom|{}minZoom[0]
+            final fun <get-minZoom>(): kotlin/Int // com.dauvalter.mapflare.core/MapObject.Tiles.minZoom.<get-minZoom>|<get-minZoom>(){}[0]
+        final val url // com.dauvalter.mapflare.core/MapObject.Tiles.url|{}url[0]
+            final fun <get-url>(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Tiles.url.<get-url>|<get-url>(){}[0]
+        final val zIndex // com.dauvalter.mapflare.core/MapObject.Tiles.zIndex|{}zIndex[0]
+            final fun <get-zIndex>(): kotlin/Float // com.dauvalter.mapflare.core/MapObject.Tiles.zIndex.<get-zIndex>|<get-zIndex>(){}[0]
+
+        final fun component1(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Tiles.component1|component1(){}[0]
+        final fun component2(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Tiles.component2|component2(){}[0]
+        final fun component3(): kotlin/Int // com.dauvalter.mapflare.core/MapObject.Tiles.component3|component3(){}[0]
+        final fun component4(): kotlin/Int // com.dauvalter.mapflare.core/MapObject.Tiles.component4|component4(){}[0]
+        final fun component5(): kotlin/Float // com.dauvalter.mapflare.core/MapObject.Tiles.component5|component5(){}[0]
+        final fun component6(): kotlin/Float // com.dauvalter.mapflare.core/MapObject.Tiles.component6|component6(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Float = ..., kotlin/Float = ...): com.dauvalter.mapflare.core/MapObject.Tiles // com.dauvalter.mapflare.core/MapObject.Tiles.copy|copy(kotlin.String;kotlin.String;kotlin.Int;kotlin.Int;kotlin.Float;kotlin.Float){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.core/MapObject.Tiles.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.core/MapObject.Tiles.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Tiles.toString|toString(){}[0]
+    }
 }
 
 sealed interface com.dauvalter.mapflare.core/MarkerIcon { // com.dauvalter.mapflare.core/MarkerIcon|null[0]
@@ -584,6 +614,28 @@ final class com.dauvalter.mapflare.core/ScreenPoint { // com.dauvalter.mapflare.
     final fun toString(): kotlin/String // com.dauvalter.mapflare.core/ScreenPoint.toString|toString(){}[0]
 }
 
+final class com.dauvalter.mapflare.core/TileRequest { // com.dauvalter.mapflare.core/TileRequest|null[0]
+    constructor <init>(kotlin/String, kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...) // com.dauvalter.mapflare.core/TileRequest.<init>|<init>(kotlin.String;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+    final val column // com.dauvalter.mapflare.core/TileRequest.column|{}column[0]
+        final fun <get-column>(): kotlin/Int // com.dauvalter.mapflare.core/TileRequest.column.<get-column>|<get-column>(){}[0]
+    final val parts // com.dauvalter.mapflare.core/TileRequest.parts|{}parts[0]
+        final fun <get-parts>(): kotlin/Int // com.dauvalter.mapflare.core/TileRequest.parts.<get-parts>|<get-parts>(){}[0]
+    final val row // com.dauvalter.mapflare.core/TileRequest.row|{}row[0]
+        final fun <get-row>(): kotlin/Int // com.dauvalter.mapflare.core/TileRequest.row.<get-row>|<get-row>(){}[0]
+    final val url // com.dauvalter.mapflare.core/TileRequest.url|{}url[0]
+        final fun <get-url>(): kotlin/String // com.dauvalter.mapflare.core/TileRequest.url.<get-url>|<get-url>(){}[0]
+
+    final fun component1(): kotlin/String // com.dauvalter.mapflare.core/TileRequest.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // com.dauvalter.mapflare.core/TileRequest.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // com.dauvalter.mapflare.core/TileRequest.component3|component3(){}[0]
+    final fun component4(): kotlin/Int // com.dauvalter.mapflare.core/TileRequest.component4|component4(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): com.dauvalter.mapflare.core/TileRequest // com.dauvalter.mapflare.core/TileRequest.copy|copy(kotlin.String;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.core/TileRequest.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.core/TileRequest.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.dauvalter.mapflare.core/TileRequest.toString|toString(){}[0]
+}
+
 final class com.dauvalter.mapflare.core/UserLocation { // com.dauvalter.mapflare.core/UserLocation|null[0]
     constructor <init>(com.dauvalter.mapflare.core/LatLng, kotlin/Double? = ..., kotlin/Double? = ...) // com.dauvalter.mapflare.core/UserLocation.<init>|<init>(com.dauvalter.mapflare.core.LatLng;kotlin.Double?;kotlin.Double?){}[0]
 
@@ -624,6 +676,8 @@ final value class com.dauvalter.mapflare.core/MapColor { // com.dauvalter.mapfla
 
 final fun (com.dauvalter.mapflare.core/LatLng).com.dauvalter.mapflare.core/circle(kotlin/Double, kotlin/Int = ...): kotlin.collections/List<com.dauvalter.mapflare.core/LatLng> // com.dauvalter.mapflare.core/circle|circle@com.dauvalter.mapflare.core.LatLng(kotlin.Double;kotlin.Int){}[0]
 final fun (com.dauvalter.mapflare.core/LatLng).com.dauvalter.mapflare.core/distanceTo(com.dauvalter.mapflare.core/LatLng): kotlin/Double // com.dauvalter.mapflare.core/distanceTo|distanceTo@com.dauvalter.mapflare.core.LatLng(com.dauvalter.mapflare.core.LatLng){}[0]
+final fun (com.dauvalter.mapflare.core/MapObject).com.dauvalter.mapflare.core/isAbove(com.dauvalter.mapflare.core/MapObject): kotlin/Boolean // com.dauvalter.mapflare.core/isAbove|isAbove@com.dauvalter.mapflare.core.MapObject(com.dauvalter.mapflare.core.MapObject){}[0]
 final fun (com.dauvalter.mapflare.core/MapObject.Polyline).com.dauvalter.mapflare.core/colorStops(kotlin/Int = ...): kotlin.collections/List<com.dauvalter.mapflare.core/ColorStop> // com.dauvalter.mapflare.core/colorStops|colorStops@com.dauvalter.mapflare.core.MapObject.Polyline(kotlin.Int){}[0]
+final fun (com.dauvalter.mapflare.core/MapObject.Tiles).com.dauvalter.mapflare.core/request(kotlin/Int, kotlin/Int, kotlin/Int): com.dauvalter.mapflare.core/TileRequest? // com.dauvalter.mapflare.core/request|request@com.dauvalter.mapflare.core.MapObject.Tiles(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
 final fun com.dauvalter.mapflare.core/cutIntoDashes(kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>, com.dauvalter.mapflare.core/LineDash, kotlin/Double, kotlin/Int = ...): kotlin.collections/List<kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>> // com.dauvalter.mapflare.core/cutIntoDashes|cutIntoDashes(kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>;com.dauvalter.mapflare.core.LineDash;kotlin.Double;kotlin.Int){}[0]
 final fun com.dauvalter.mapflare.core/hitTestShapes(kotlin.collections/Iterable<com.dauvalter.mapflare.core/MapObject>, com.dauvalter.mapflare.core/ScreenPoint, kotlin/Double = ..., kotlin/Function1<com.dauvalter.mapflare.core/LatLng, com.dauvalter.mapflare.core/ScreenPoint?>): com.dauvalter.mapflare.core/MapObject? // com.dauvalter.mapflare.core/hitTestShapes|hitTestShapes(kotlin.collections.Iterable<com.dauvalter.mapflare.core.MapObject>;com.dauvalter.mapflare.core.ScreenPoint;kotlin.Double;kotlin.Function1<com.dauvalter.mapflare.core.LatLng,com.dauvalter.mapflare.core.ScreenPoint?>){}[0]

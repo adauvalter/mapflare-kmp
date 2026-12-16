@@ -37,6 +37,8 @@ import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.google.android.gms.maps.model.StrokeStyle
 import com.google.android.gms.maps.model.StyleSpan
+import com.google.android.gms.maps.model.TileOverlay
+import com.google.android.gms.maps.model.TileOverlayOptions
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
@@ -176,14 +178,27 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
             // The SDK refuses to add a polygon without points.
             is MapObject.Polygon ->
                 map.addPolygon(PolygonOptions().addAll(obj.points.toGoogle())).also { it.set(obj) }
+
+            is MapObject.Tiles ->
+                checkNotNull(map.addTileOverlay(TileOverlayOptions().tileProvider(UrlTileProvider(obj))))
+                    .also { it.set(obj) }
         }
     }
 
     override fun updateObject(old: MapObject, new: MapObject) {
         val native = natives.getValue(new.id)
         when (new) {
+            is MapObject.Tiles -> if (new.copy(alpha = (old as MapObject.Tiles).alpha, zIndex = old.zIndex) == old) {
+                (native as TileOverlay).set(new)
+            } else {
+                removeObject(old)
+                addObject(new)
+            }
+
             is MapObject.Marker -> (native as Marker).set(new, old as MapObject.Marker)
+
             is MapObject.Polyline -> (native as Polyline).set(new)
+
             is MapObject.Polygon -> (native as Polygon).set(new)
         }
     }
@@ -194,6 +209,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
             is Marker -> native.remove()
             is Polyline -> native.remove()
             is Polygon -> native.remove()
+            is TileOverlay -> native.remove()
         }
     }
 
@@ -237,6 +253,12 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
             (old?.icon as? MarkerIcon.Image)?.let(images::release)
         }
         if (isInfoWindowShown) showInfoWindow()
+    }
+
+    private fun TileOverlay.set(new: MapObject.Tiles) {
+        transparency = 1 - new.alpha
+        // The SDK orders them together with lines and areas.
+        zIndex = TILES_Z_INDEX + new.zIndex
     }
 
     private fun Polyline.set(new: MapObject.Polyline) {
@@ -288,6 +310,9 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
         )
     }
 }
+
+/** Below everything that has a sensible index. Not lower, because a float would lose the steps between layers. */
+private const val TILES_Z_INDEX = -10_000f
 
 /** One segment of a line. */
 private fun MapColor.blendInto(other: MapColor) = StyleSpan(StrokeStyle.gradientBuilder(argb, other.argb).build())

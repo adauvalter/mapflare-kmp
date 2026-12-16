@@ -16,6 +16,7 @@ import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
+import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MapSnapshot
@@ -35,10 +36,13 @@ import org.maplibre.android.style.layers.Layer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.RasterLayer
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.layers.TransitionOptions
 import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.android.style.sources.RasterSource
+import org.maplibre.android.style.sources.TileSet
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 import org.maplibre.android.camera.CameraPosition as MapLibreCameraPosition
@@ -243,6 +247,13 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
         loadedStyle.addSource(GeoJsonSource(id, geoJson, options))
     }
 
+    override fun addTileSource(id: String, tiles: MapObject.Tiles) {
+        val set = TileSet("2.2.0", tiles.url)
+        set.minZoom = tiles.minZoom.toFloat()
+        set.maxZoom = tiles.maxZoom.toFloat()
+        loadedStyle.addSource(RasterSource(id, set, TILE_SIZE))
+    }
+
     override fun setSource(id: String, geoJson: String) {
         (loadedStyle.getSource(id) as GeoJsonSource).setGeoJson(geoJson)
     }
@@ -255,6 +266,7 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
         val native = when (layer) {
             is StyleLayer.Line -> LineLayer(layer.id, layer.source)
             is StyleLayer.Fill -> FillLayer(layer.id, layer.source)
+            is StyleLayer.Raster -> RasterLayer(layer.id, layer.source)
             is StyleLayer.Markers -> SymbolLayer(layer.id, layer.source).withFilter(Expression.raw(layer.filter))
         }
         native.set(layer)
@@ -288,6 +300,8 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
                 *listOfNotNull(layer.gradientExpression?.let { PropertyFactory.lineGradient(Expression.raw(it)) })
                     .toTypedArray(),
             )
+
+            is StyleLayer.Raster -> setProperties(PropertyFactory.rasterOpacity(layer.alpha))
 
             is StyleLayer.Fill -> setProperties(
                 PropertyFactory.fillColor(layer.color.argb),

@@ -25,6 +25,7 @@ import com.dauvalter.mapflare.core.ScreenPoint
 import com.dauvalter.mapflare.core.colorStops
 import com.dauvalter.mapflare.core.cutIntoDashes
 import com.dauvalter.mapflare.core.hitTestShapes
+import com.dauvalter.mapflare.core.isAbove
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.useContents
@@ -258,6 +259,10 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         shape.obj = new
         if (old.hasGeometryOf(new)) {
             for (overlay in shape.overlays) {
+                if (new is MapObject.Tiles) {
+                    (mapView.rendererForOverlay(overlay) as? TileRenderer)?.opacity =
+                        new.alpha.toDouble()
+                }
                 (mapView.rendererForOverlay(overlay) as? MKOverlayPathRenderer)?.let {
                     it.style(lookOf(overlay, new))
                     it.setNeedsDisplay()
@@ -322,7 +327,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
     }
 
     private fun addShape(obj: MapObject) {
-        val index = shapes.indexOfFirst { it.obj.zIndex > obj.zIndex }.let { if (it < 0) shapes.size else it }
+        val index = shapes.indexOfFirst { it.obj.isAbove(obj) }.let { if (it < 0) shapes.size else it }
         val shape = Shape(obj, createOverlays(obj))
         shapes.add(index, shape)
         insertOverlays(shape)
@@ -349,6 +354,8 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
             val rings = (listOf(obj.points) + obj.holes).filter { it.isNotEmpty() }
             listOf(obj.points.toPolygon(obj.holes), rings.map { it + it.first() }.toMultiPolyline())
         }
+
+        is MapObject.Tiles -> listOf(TileOverlay(obj))
 
         is MapObject.Marker -> error("Markers are annotations, not overlays")
     }
@@ -447,6 +454,10 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
             is MKMultiPolyline -> MKMultiPolylineRenderer(multiPolyline = overlay)
 
             is MKPolygon -> MKPolygonRenderer(polygon = overlay)
+
+            is TileOverlay -> return TileRenderer(overlay).apply {
+                opacity = (shape.obj as MapObject.Tiles).alpha.toDouble()
+            }
 
             else -> return MKOverlayRenderer(overlay)
         }
@@ -593,7 +604,7 @@ private fun MKOverlayPathRenderer.style(obj: MapObject) {
                 stroke(obj.strokeColor, obj.strokeWidth)
             }
 
-        is MapObject.Marker -> Unit
+        is MapObject.Marker, is MapObject.Tiles -> Unit
     }
 }
 
@@ -630,6 +641,8 @@ private fun MapObject.hasGeometryOf(other: MapObject): Boolean = when (this) {
             colors == other.colors
 
     is MapObject.Polygon -> other is MapObject.Polygon && points == other.points && holes == other.holes
+
+    is MapObject.Tiles -> this == (other as? MapObject.Tiles)?.copy(alpha = alpha)
 
     is MapObject.Marker -> false
 }

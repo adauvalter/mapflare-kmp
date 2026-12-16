@@ -267,6 +267,33 @@ public fun MapScope.Polygon(
     )
 }
 
+/**
+ * Your own pictures over the map: weather, relief, old maps. They lie below lines, areas and markers.
+ * Google and Apple Maps keep most of their labels on top, MapLibre does not.
+ *
+ * ```
+ * TileLayer("rain", url = "https://example.com/rain/{z}/{x}/{y}.png", maxZoom = 12, alpha = 0.6f)
+ * ```
+ *
+ * The server must cut the world like Google and OpenStreetMap do, into Web Mercator tiles. Follow its terms
+ * and show its credits, the map does not do that.
+ *
+ * @param minZoom The first zoom that the server has. Nothing is shown before it.
+ * @param maxZoom The last zoom that the server has. Closer up its tiles are enlarged.
+ * @param zIndex Orders several layers of tiles.
+ */
+@Composable
+public fun MapScope.TileLayer(
+    id: String,
+    url: String,
+    minZoom: Int = 0,
+    maxZoom: Int = 22,
+    alpha: Float = 1f,
+    zIndex: Float = 0f,
+) {
+    MapNode(MapObject.Tiles(id, url, minZoom, maxZoom, alpha, zIndex), MapActions(onClick = null))
+}
+
 @Composable
 private fun MapScope.MapNode(obj: MapObject, actions: MapActions) {
     val owner = remember { Any() }

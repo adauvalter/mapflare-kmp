@@ -147,6 +147,21 @@ class MapLibreEngineTest {
     }
 
     @Test
+    fun tilesLieBelowLinesAndAreReplacedWithTheirUrl() {
+        load()
+        val tiles = MapObject.Tiles("tiles", "https://tiles.test/{z}/{x}/{y}.png", zIndex = 5f)
+        scene.apply(listOf(line("a"), tiles))
+        assertEquals(listOf("Raster", "Line"), platform.layerTypes().take(2))
+        platform.log.clear()
+        scene.apply(listOf(line("a"), tiles.copy(alpha = 0.5f)))
+        assertEquals(listOf("setLayer"), platform.log)
+        val other = "https://other.test/{z}/{x}/{y}.png"
+        scene.apply(listOf(line("a"), tiles.copy(alpha = 0.5f, url = other)))
+        assertEquals(listOf("Raster", "Line"), platform.layerTypes().take(2))
+        assertTrue(other in platform.sources.values)
+    }
+
+    @Test
     fun gradientsNeedASourceThatMeasuresTheLine() {
         load()
         val plain = line("a")
@@ -403,6 +418,9 @@ private class FakePlatform : MapLibrePlatform {
         call("addSource")
         check(sources.put(id, geoJson) == null) { "source $id exists" }
     }
+
+    override fun addTileSource(id: String, tiles: MapObject.Tiles) =
+        addSource(id, tiles.url, isImmediate = false, hasGradient = false)
 
     override fun setSource(id: String, geoJson: String) {
         call("setSource")
