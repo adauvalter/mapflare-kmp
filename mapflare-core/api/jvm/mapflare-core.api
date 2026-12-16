@@ -239,6 +239,7 @@ public abstract interface class com/dauvalter/mapflare/core/MapEngine {
 	public abstract fun removeObject (Lcom/dauvalter/mapflare/core/MapObject;)V
 	public abstract fun setListener (Lcom/dauvalter/mapflare/core/MapEngineListener;)V
 	public abstract fun setPadding (Lcom/dauvalter/mapflare/core/MapPadding;)V
+	public fun snapshot (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun toLatLng (Lcom/dauvalter/mapflare/core/ScreenPoint;)Lcom/dauvalter/mapflare/core/LatLng;
 	public abstract fun toScreen (Lcom/dauvalter/mapflare/core/LatLng;)Lcom/dauvalter/mapflare/core/ScreenPoint;
 	public abstract fun updateObject (Lcom/dauvalter/mapflare/core/MapObject;Lcom/dauvalter/mapflare/core/MapObject;)V
@@ -247,6 +248,7 @@ public abstract interface class com/dauvalter/mapflare/core/MapEngine {
 public final class com/dauvalter/mapflare/core/MapEngine$DefaultImpls {
 	public static fun flush (Lcom/dauvalter/mapflare/core/MapEngine;)V
 	public static fun isGestureActive (Lcom/dauvalter/mapflare/core/MapEngine;)Z
+	public static fun snapshot (Lcom/dauvalter/mapflare/core/MapEngine;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class com/dauvalter/mapflare/core/MapEngineListener {
@@ -408,6 +410,14 @@ public final class com/dauvalter/mapflare/core/MapSettings {
 	public final fun isTrafficEnabled ()Z
 	public final fun isZoomEnabled ()Z
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/MapSnapshot {
+	public fun <init> ([IIIF)V
+	public final fun getDensity ()F
+	public final fun getHeight ()I
+	public final fun getPixels ()[I
+	public final fun getWidth ()I
 }
 
 public final class com/dauvalter/mapflare/core/MapType : java/lang/Enum {

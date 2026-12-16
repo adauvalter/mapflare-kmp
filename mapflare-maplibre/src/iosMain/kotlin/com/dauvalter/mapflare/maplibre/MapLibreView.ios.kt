@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.dauvalter.mapflare.compose.MapTapRecognizer
 import com.dauvalter.mapflare.compose.NativeMapHost
+import com.dauvalter.mapflare.compose.takeMapSnapshot
 import com.dauvalter.mapflare.compose.toUIImage
 import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
@@ -14,6 +15,7 @@ import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.MapColor
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MapSnapshot
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.ScreenPoint
 import kotlinx.cinterop.BetaInteropApi
@@ -204,6 +206,8 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
 
     private fun CameraUpdate.Fit.eastLongitude() =
         bounds.northeast.longitude + if (bounds.crossesAntimeridian) 360.0 else 0.0
+
+    override suspend fun snapshot(): MapSnapshot? = mapView.takeMapSnapshot()
 
     override fun toScreen(position: LatLng): ScreenPoint? =
         mapView.convertCoordinate(position.toMapLibre(), toPointToView = mapView).useContents {

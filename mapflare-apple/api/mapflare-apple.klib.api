@@ -24,6 +24,7 @@ final class com.dauvalter.mapflare.apple/AppleMapEngine : com.dauvalter.mapflare
     final fun toScreen(com.dauvalter.mapflare.core/LatLng): com.dauvalter.mapflare.core/ScreenPoint? // com.dauvalter.mapflare.apple/AppleMapEngine.toScreen|toScreen(com.dauvalter.mapflare.core.LatLng){}[0]
     final fun updateObject(com.dauvalter.mapflare.core/MapObject, com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.apple/AppleMapEngine.updateObject|updateObject(com.dauvalter.mapflare.core.MapObject;com.dauvalter.mapflare.core.MapObject){}[0]
     final suspend fun animateCamera(com.dauvalter.mapflare.core/CameraUpdate, kotlin/Int) // com.dauvalter.mapflare.apple/AppleMapEngine.animateCamera|animateCamera(com.dauvalter.mapflare.core.CameraUpdate;kotlin.Int){}[0]
+    final suspend fun snapshot(): com.dauvalter.mapflare.core/MapSnapshot? // com.dauvalter.mapflare.apple/AppleMapEngine.snapshot|snapshot(){}[0]
 }
 
 final object com.dauvalter.mapflare.apple/AppleMaps : com.dauvalter.mapflare.compose/MapProvider { // com.dauvalter.mapflare.apple/AppleMaps|null[0]

@@ -2,6 +2,7 @@
 
 package com.dauvalter.mapflare.google
 
+import com.dauvalter.mapflare.compose.takeMapSnapshot
 import com.dauvalter.mapflare.compose.toUIImage
 import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
@@ -16,6 +17,7 @@ import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MapSnapshot
 import com.dauvalter.mapflare.core.MapType
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.MarkerImageCache
@@ -164,6 +166,8 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
         ((obj as? MapObject.Marker)?.icon as? MarkerIcon.Image)?.let(images::release)
         overlays.remove(obj.id)?.map = null
     }
+
+    override suspend fun snapshot(): MapSnapshot? = mapView.takeMapSnapshot()
 
     override fun toScreen(position: LatLng): ScreenPoint? =
         mapView.projection.pointForCoordinate(position.toGoogle()).useContents {

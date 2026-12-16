@@ -8,6 +8,7 @@ import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.MapColor
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MapSnapshot
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.ScreenPoint
 
@@ -34,6 +35,8 @@ internal interface MapLibrePlatform {
     fun toScreen(position: LatLng): ScreenPoint?
 
     fun toLatLng(point: ScreenPoint): LatLng?
+
+    suspend fun snapshot(): MapSnapshot?
 
     fun loadStyle(url: String)
 

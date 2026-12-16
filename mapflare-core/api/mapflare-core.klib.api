@@ -61,6 +61,7 @@ abstract interface com.dauvalter.mapflare.core/MapEngine { // com.dauvalter.mapf
     abstract fun updateObject(com.dauvalter.mapflare.core/MapObject, com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.core/MapEngine.updateObject|updateObject(com.dauvalter.mapflare.core.MapObject;com.dauvalter.mapflare.core.MapObject){}[0]
     abstract suspend fun animateCamera(com.dauvalter.mapflare.core/CameraUpdate, kotlin/Int) // com.dauvalter.mapflare.core/MapEngine.animateCamera|animateCamera(com.dauvalter.mapflare.core.CameraUpdate;kotlin.Int){}[0]
     open fun flush() // com.dauvalter.mapflare.core/MapEngine.flush|flush(){}[0]
+    open suspend fun snapshot(): com.dauvalter.mapflare.core/MapSnapshot? // com.dauvalter.mapflare.core/MapEngine.snapshot|snapshot(){}[0]
 }
 
 abstract interface com.dauvalter.mapflare.core/MapEngineListener { // com.dauvalter.mapflare.core/MapEngineListener|null[0]
@@ -498,6 +499,19 @@ final class com.dauvalter.mapflare.core/MapSettings { // com.dauvalter.mapflare.
     final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.core/MapSettings.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.core/MapSettings.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.dauvalter.mapflare.core/MapSettings.toString|toString(){}[0]
+}
+
+final class com.dauvalter.mapflare.core/MapSnapshot { // com.dauvalter.mapflare.core/MapSnapshot|null[0]
+    constructor <init>(kotlin/IntArray, kotlin/Int, kotlin/Int, kotlin/Float) // com.dauvalter.mapflare.core/MapSnapshot.<init>|<init>(kotlin.IntArray;kotlin.Int;kotlin.Int;kotlin.Float){}[0]
+
+    final val density // com.dauvalter.mapflare.core/MapSnapshot.density|{}density[0]
+        final fun <get-density>(): kotlin/Float // com.dauvalter.mapflare.core/MapSnapshot.density.<get-density>|<get-density>(){}[0]
+    final val height // com.dauvalter.mapflare.core/MapSnapshot.height|{}height[0]
+        final fun <get-height>(): kotlin/Int // com.dauvalter.mapflare.core/MapSnapshot.height.<get-height>|<get-height>(){}[0]
+    final val pixels // com.dauvalter.mapflare.core/MapSnapshot.pixels|{}pixels[0]
+        final fun <get-pixels>(): kotlin/IntArray // com.dauvalter.mapflare.core/MapSnapshot.pixels.<get-pixels>|<get-pixels>(){}[0]
+    final val width // com.dauvalter.mapflare.core/MapSnapshot.width|{}width[0]
+        final fun <get-width>(): kotlin/Int // com.dauvalter.mapflare.core/MapSnapshot.width.<get-width>|<get-width>(){}[0]
 }
 
 final class com.dauvalter.mapflare.core/MarkerAnchor { // com.dauvalter.mapflare.core/MarkerAnchor|null[0]

@@ -3,6 +3,7 @@
 package com.dauvalter.mapflare.apple
 
 import com.dauvalter.mapflare.compose.MapTapRecognizer
+import com.dauvalter.mapflare.compose.takeMapSnapshot
 import com.dauvalter.mapflare.compose.toUIImage
 import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
@@ -15,6 +16,7 @@ import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MapSnapshot
 import com.dauvalter.mapflare.core.MapType
 import com.dauvalter.mapflare.core.MarkerDrag
 import com.dauvalter.mapflare.core.MarkerIcon
@@ -381,6 +383,8 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
             if (shape.isDashed) redrawSoon(shape)
         }
     }
+
+    override suspend fun snapshot(): MapSnapshot? = mapView.takeMapSnapshot()
 
     override fun toScreen(position: LatLng): ScreenPoint? =
         mapView.convertCoordinate(position.toApple(), toPointToView = mapView).useContents {

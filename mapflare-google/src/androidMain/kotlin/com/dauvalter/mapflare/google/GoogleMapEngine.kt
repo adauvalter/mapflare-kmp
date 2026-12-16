@@ -3,6 +3,7 @@ package com.dauvalter.mapflare.google
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Point
+import com.dauvalter.mapflare.compose.toMapSnapshot
 import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
@@ -15,6 +16,7 @@ import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MapSnapshot
 import com.dauvalter.mapflare.core.MapType
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.MarkerImageCache
@@ -193,6 +195,10 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
             is Polyline -> native.remove()
             is Polygon -> native.remove()
         }
+    }
+
+    override suspend fun snapshot(): MapSnapshot? = suspendCancellableCoroutine { continuation ->
+        map.snapshot { if (continuation.isActive) continuation.resume(it?.toMapSnapshot(density)) }
     }
 
     override fun toScreen(position: LatLng): ScreenPoint {

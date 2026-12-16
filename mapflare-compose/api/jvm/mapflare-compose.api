@@ -19,6 +19,7 @@ public final class com/dauvalter/mapflare/compose/CameraState {
 	public final fun moveTo (Lcom/dauvalter/mapflare/core/CameraPosition;)V
 	public final fun moveTo-3ABfNKs (Lcom/dauvalter/mapflare/core/LatLngBounds;F)V
 	public static synthetic fun moveTo-3ABfNKs$default (Lcom/dauvalter/mapflare/compose/CameraState;Lcom/dauvalter/mapflare/core/LatLngBounds;FILjava/lang/Object;)V
+	public final fun snapshot (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class com/dauvalter/mapflare/compose/CameraState$Companion {

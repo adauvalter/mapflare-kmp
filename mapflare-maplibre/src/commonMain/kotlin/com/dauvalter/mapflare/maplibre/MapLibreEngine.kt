@@ -15,6 +15,7 @@ import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MapSnapshot
 import com.dauvalter.mapflare.core.MarkerDrag
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.MarkerImageCache
@@ -149,6 +150,8 @@ public class MapLibreEngine internal constructor(
     override suspend fun animateCamera(update: CameraUpdate, durationMillis: Int) {
         if (durationMillis <= 0) moveCamera(update) else platform.animateCamera(limits.coerce(update), durationMillis)
     }
+
+    override suspend fun snapshot(): MapSnapshot? = platform.snapshot()
 
     override fun toScreen(position: LatLng): ScreenPoint? = platform.toScreen(position)
 
