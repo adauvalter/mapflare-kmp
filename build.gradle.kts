@@ -1,5 +1,7 @@
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import org.gradle.api.attributes.java.TargetJvmEnvironment
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
 
@@ -74,6 +76,13 @@ configure(subprojects.filter { it.name in libraries }) {
                 connection = "scm:git:git://github.com/adauvalter/kmp-unimap.git"
                 developerConnection = "scm:git:ssh://git@github.com/adauvalter/kmp-unimap.git"
             }
+        }
+    }
+    // `./gradlew checkKotlinAbi` compares the public API with the files in api/, `updateKotlinAbi` accepts changes.
+    pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+        configure<KotlinMultiplatformExtension> {
+            @OptIn(ExperimentalAbiValidation::class)
+            abiValidation()
         }
     }
     // Otherwise the libraries carry the absolute paths of the machine that built them.

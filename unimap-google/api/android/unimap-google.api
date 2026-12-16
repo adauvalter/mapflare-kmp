@@ -1,0 +1,23 @@
+public final class com/dauvalter/unimap/google/GoogleMapEngine : com/dauvalter/unimap/core/MapEngine {
+	public static final field $stable I
+	public fun addObject (Lcom/dauvalter/unimap/core/MapObject;)V
+	public fun animateCamera (Lcom/dauvalter/unimap/core/CameraUpdate;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun applySettings (Lcom/dauvalter/unimap/core/MapSettings;)V
+	public fun flush ()V
+	public fun getCameraPosition ()Lcom/dauvalter/unimap/core/CameraPosition;
+	public final fun getNativeMap ()Lcom/google/android/gms/maps/GoogleMap;
+	public fun moveCamera (Lcom/dauvalter/unimap/core/CameraUpdate;)V
+	public fun removeObject (Lcom/dauvalter/unimap/core/MapObject;)V
+	public fun setListener (Lcom/dauvalter/unimap/core/MapEngineListener;)V
+	public fun toLatLng (Lcom/dauvalter/unimap/core/ScreenPoint;)Lcom/dauvalter/unimap/core/LatLng;
+	public fun toScreen (Lcom/dauvalter/unimap/core/LatLng;)Lcom/dauvalter/unimap/core/ScreenPoint;
+	public fun updateObject (Lcom/dauvalter/unimap/core/MapObject;Lcom/dauvalter/unimap/core/MapObject;)V
+}
+
+public final class com/dauvalter/unimap/google/GoogleMaps : com/dauvalter/unimap/compose/MapProvider {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/dauvalter/unimap/google/GoogleMaps;
+	public fun Host (Lcom/dauvalter/unimap/core/CameraPosition;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+	public fun getCapabilities ()Ljava/util/Set;
+}
+
