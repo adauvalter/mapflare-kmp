@@ -30,6 +30,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":mapflare-compose"))
             implementation(project(":mapflare-google"))
+            implementation(project(":mapflare-location"))
             implementation(project(":mapflare-maplibre"))
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
@@ -40,6 +41,7 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.coroutines.test)
         }
+        androidMain.dependencies { implementation(libs.androidx.activity.compose) }
         iosMain.dependencies { implementation(project(":mapflare-apple")) }
     }
 }
