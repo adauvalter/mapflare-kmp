@@ -1,0 +1,291 @@
+package com.dauvalter.unimap.maplibre
+
+import com.dauvalter.unimap.core.CameraPosition
+import com.dauvalter.unimap.core.CameraUpdate
+import com.dauvalter.unimap.core.LatLng
+import com.dauvalter.unimap.core.LineDash
+import com.dauvalter.unimap.core.MapColor
+import com.dauvalter.unimap.core.MapColorScheme
+import com.dauvalter.unimap.core.MapEngineListener
+import com.dauvalter.unimap.core.MapObject
+import com.dauvalter.unimap.core.MapSettings
+import com.dauvalter.unimap.core.MapType
+import com.dauvalter.unimap.core.MarkerAnchor
+import com.dauvalter.unimap.core.MarkerIcon
+import com.dauvalter.unimap.core.SceneReconciler
+import com.dauvalter.unimap.core.ScreenPoint
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class MapLibreEngineTest {
+    private val platform = FakePlatform()
+    private val styles = MapLibreStyles(standard = "light", dark = "dark", satellite = "space")
+    private val engine = MapLibreEngine(platform, styles) { image() }
+    private val scene = SceneReconciler(engine)
+    private val black = MapColor(0xFF000000.toInt())
+
+    private fun image(anchor: MarkerAnchor = MarkerAnchor.Center) =
+        MarkerIcon.Image(IntArray(20 * 10), width = 20, height = 10, density = 1f, anchor)
+
+    private fun marker(id: String, at: Double = 0.0, icon: MarkerIcon = MarkerIcon.Pin(), zIndex: Float = 0f) =
+        MapObject.Marker(id, LatLng(at, at), icon = icon, zIndex = zIndex)
+
+    private fun line(id: String, zIndex: Float = 0f) =
+        MapObject.Polyline(id, listOf(LatLng(0.0, 0.0), LatLng(0.0, 50.0)), black, 2.0, zIndex = zIndex)
+
+    private fun area(id: String, zIndex: Float = 0f) = MapObject.Polygon(
+        id = id,
+        points = listOf(LatLng(0.0, 0.0), LatLng(0.0, 9.0), LatLng(9.0, 9.0)),
+        fillColor = black,
+        strokeColor = black,
+        strokeWidth = 1.0,
+        zIndex = zIndex,
+    )
+
+    private fun load(settings: MapSettings = MapSettings()) {
+        engine.applySettings(settings)
+        platform.finishLoading()
+    }
+
+    @Test
+    fun sceneMadeBeforeTheStyleIsDrawnOnceItLoads() {
+        engine.applySettings(MapSettings())
+        scene.apply(listOf(line("a"), marker("m")))
+        assertTrue(platform.layers.isEmpty())
+        platform.finishLoading()
+        assertEquals(listOf("Line", "Markers"), platform.layerTypes())
+        assertEquals(1, platform.images.size)
+    }
+
+    @Test
+    fun newStyleGetsTheWholeScene() {
+        load()
+        scene.apply(listOf(area("a"), marker("m")))
+        val before = platform.layers.toList()
+        val sources = platform.sources.toMap()
+
+        engine.applySettings(MapSettings(colorScheme = MapColorScheme.Dark))
+        assertEquals("dark", platform.styleUrl)
+        platform.finishLoading()
+        assertEquals(before, platform.layers)
+        assertEquals(sources, platform.sources)
+        assertEquals(1, platform.images.size)
+    }
+
+    @Test
+    fun styleFollowsTypeAndScheme() {
+        load()
+        assertEquals("light", platform.styleUrl)
+        engine.isSystemDark = true
+        assertEquals("dark", platform.styleUrl)
+        engine.applySettings(MapSettings(mapType = MapType.Satellite))
+        assertEquals("space", platform.styleUrl)
+        // Missing types fall back.
+        engine.applySettings(MapSettings(mapType = MapType.Terrain, colorScheme = MapColorScheme.Light))
+        assertEquals("light", platform.styleUrl)
+    }
+
+    @Test
+    fun otherSettingsDoNotReloadTheStyle() {
+        load()
+        engine.applySettings(MapSettings(isScrollEnabled = false))
+        assertEquals(1, platform.styleLoads)
+    }
+
+    @Test
+    fun shapesAreOrderedByZIndexBelowTheMarkers() {
+        load()
+        scene.apply(listOf(line("top", zIndex = 2f), area("middle", zIndex = 1f), line("bottom")))
+        assertEquals(listOf("Line", "Fill", "Line", "Line", "Markers"), platform.layerTypes())
+        val widths = platform.layers.filterIsInstance<StyleLayer.Line>().map { it.width }
+        assertEquals(listOf(2.0, 1.0, 2.0), widths)
+        scene.apply(emptyList())
+        assertEquals(listOf("Markers"), platform.layerTypes())
+        assertEquals(setOf(MARKERS), platform.sources.keys)
+    }
+
+    @Test
+    fun restylingTouchesNeitherSourceNorOrder() {
+        load()
+        val line = line("a")
+        scene.apply(listOf(line))
+        platform.log.clear()
+        scene.apply(listOf(line.copy(dash = LineDash(8.0, 6.0))))
+        assertEquals(listOf("setLayer"), platform.log)
+        assertEquals(listOf(4.0, 3.0), (platform.layers.first() as StyleLayer.Line).dashArray)
+    }
+
+    @Test
+    fun manyMarkersAreSentOncePerBatch() {
+        load()
+        platform.log.clear()
+        scene.apply(List(100) { marker("$it") })
+        assertEquals(1, platform.log.count { it == "setSource" })
+        assertEquals(1, platform.images.size)
+    }
+
+    @Test
+    fun replacedPictureLeavesTheStyleOneBatchLater() {
+        load()
+        scene.apply(listOf(marker("a", icon = image())))
+        scene.apply(listOf(marker("a", icon = image())))
+        assertEquals(2, platform.images.size)
+        scene.apply(listOf(marker("a", at = 1.0, icon = image())))
+        assertEquals(2, platform.images.size)
+        scene.apply(emptyList())
+        scene.apply(listOf(marker("b", icon = image())))
+        assertEquals(1, platform.images.size)
+    }
+
+    @Test
+    fun markerOffsetPutsTheAnchorOnThePosition() {
+        load()
+        scene.apply(listOf(marker("a", icon = image(MarkerAnchor.BottomCenter))))
+        assertTrue(platform.sources.getValue(MARKERS).contains(""""offset":[0.0,-5.0]"""))
+    }
+
+    @Test
+    fun tapsGoToTheTopmostMarkerThenShapesThenTheMap() {
+        val events = mutableListOf<String>()
+        engine.setListener(
+            object : MapEngineListener {
+                override fun onCameraMoveStarted(byGesture: Boolean) = Unit
+
+                override fun onCameraMove(position: CameraPosition) = Unit
+
+                override fun onCameraIdle(position: CameraPosition) = Unit
+
+                override fun onMapClick(position: LatLng) {
+                    events += "map"
+                }
+
+                override fun onMapLongClick(position: LatLng) = Unit
+
+                override fun onObjectClick(id: String) {
+                    events += id
+                }
+            },
+        )
+        load()
+        scene.apply(
+            listOf(
+                marker("under", zIndex = 1f).copy(clickable = true),
+                marker("over", zIndex = 2f).copy(clickable = true),
+                line("line").copy(clickable = true),
+            ),
+        )
+        platform.listener?.onTap(ScreenPoint(5.0, 4.0))
+        platform.listener?.onTap(ScreenPoint(30.0, 4.0))
+        platform.listener?.onTap(ScreenPoint(30.0, 40.0))
+        assertEquals(listOf("over", "line", "map"), events)
+    }
+
+    @Test
+    fun calloutFollowsItsMarkerAndClosesWithATapElsewhere() {
+        load()
+        val titled = marker("a").copy(title = "Title")
+        scene.apply(listOf(titled))
+        platform.listener?.onTap(ScreenPoint(0.0, 0.0))
+        assertEquals("Title", engine.callout?.marker?.title)
+        scene.apply(listOf(titled.copy(title = "New")))
+        assertEquals("New", engine.callout?.marker?.title)
+        platform.listener?.onTap(ScreenPoint(90.0, 90.0))
+        assertNull(engine.callout)
+
+        platform.listener?.onTap(ScreenPoint(0.0, 0.0))
+        scene.apply(emptyList())
+        assertNull(engine.callout)
+    }
+}
+
+/** One degree is one dp. Fails on calls that the real SDKs would reject. */
+private class FakePlatform : MapLibrePlatform {
+    override var listener: MapLibrePlatform.Listener? = null
+    val log = mutableListOf<String>()
+    val sources = LinkedHashMap<String, String>()
+    val layers = mutableListOf<StyleLayer>()
+    val images = HashMap<String, MarkerIcon.Image>()
+    var styleUrl: String? = null
+    var styleLoads = 0
+    private var isLoaded = false
+
+    fun layerTypes() = layers.map { it::class.simpleName }
+
+    fun finishLoading() {
+        isLoaded = true
+        listener?.onStyleLoaded()
+    }
+
+    override val cameraPosition = CameraPosition(LatLng(0.0, 0.0))
+
+    override fun applyGestures(settings: MapSettings) = Unit
+
+    override fun moveCamera(update: CameraUpdate) = Unit
+
+    override suspend fun animateCamera(update: CameraUpdate, durationMillis: Int) = Unit
+
+    override fun toScreen(position: LatLng) = ScreenPoint(position.longitude, position.latitude)
+
+    override fun toLatLng(point: ScreenPoint) = LatLng(point.y, point.x)
+
+    override fun loadStyle(url: String) {
+        styleUrl = url
+        styleLoads++
+        isLoaded = false
+        sources.clear()
+        layers.clear()
+        images.clear()
+    }
+
+    private fun call(name: String) {
+        check(isLoaded) { "$name before the style has loaded" }
+        log += name
+    }
+
+    override fun addSource(id: String, geoJson: String) {
+        call("addSource")
+        check(sources.put(id, geoJson) == null) { "source $id exists" }
+    }
+
+    override fun setSource(id: String, geoJson: String) {
+        call("setSource")
+        check(sources.put(id, geoJson) != null) { "no source $id" }
+    }
+
+    override fun removeSource(id: String) {
+        call("removeSource")
+        check(layers.none { it.source == id }) { "source $id is in use" }
+        checkNotNull(sources.remove(id)) { "no source $id" }
+    }
+
+    override fun addLayer(layer: StyleLayer, below: String?) {
+        call("addLayer")
+        check(layer.source in sources) { "no source ${layer.source}" }
+        check(layers.none { it.id == layer.id }) { "layer ${layer.id} exists" }
+        val index = if (below == null) layers.size else layers.indexOfFirst { it.id == below }
+        check(index >= 0) { "no layer $below" }
+        layers.add(index, layer)
+    }
+
+    override fun setLayer(layer: StyleLayer) {
+        call("setLayer")
+        layers[layers.indexOfFirst { it.id == layer.id }] = layer
+    }
+
+    override fun removeLayer(id: String) {
+        call("removeLayer")
+        check(layers.removeAll { it.id == id }) { "no layer $id" }
+    }
+
+    override fun addImage(id: String, image: MarkerIcon.Image) {
+        call("addImage")
+        check(images.put(id, image) == null) { "image $id exists" }
+    }
+
+    override fun removeImage(id: String) {
+        call("removeImage")
+        checkNotNull(images.remove(id)) { "no image $id" }
+    }
+}

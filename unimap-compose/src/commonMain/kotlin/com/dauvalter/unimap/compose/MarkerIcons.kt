@@ -124,7 +124,8 @@ private fun ImageBitmap.toPicture(density: Float): Picture {
     return Picture(pixels, width, height, density)
 }
 
-private fun Painter.toMarkerIcon(
+/** The same as [rememberMarkerIcon] for code outside a composition. */
+public fun Painter.toMarkerIcon(
     size: DpSize,
     tint: Color,
     anchor: MarkerAnchor,
