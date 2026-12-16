@@ -175,6 +175,9 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
         title = new.title
         snippet = new.snippet
         opacity = new.alpha
+        val canTurn = new.icon is MarkerIcon.Image
+        rotation = if (canTurn) new.rotation.toDouble() else 0.0
+        flat = canTurn && new.isFlat
         // Every marker stays tappable for the SDK, because a tap may show its callout.
         if (new.clickable) clickableMarkers.add(new.id) else clickableMarkers.remove(new.id)
         if (old?.icon != new.icon) {

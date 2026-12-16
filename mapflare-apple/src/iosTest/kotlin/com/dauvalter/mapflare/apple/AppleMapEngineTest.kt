@@ -2,10 +2,13 @@
 
 package com.dauvalter.mapflare.apple
 
+import com.dauvalter.mapflare.core.CameraPosition
+import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.LineDash
 import com.dauvalter.mapflare.core.MapColor
 import com.dauvalter.mapflare.core.MapObject
+import com.dauvalter.mapflare.core.MarkerAnchor
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.testing.MapEngineContract
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -59,6 +62,23 @@ class AppleMapEngineTest {
 
     @Test
     fun screenPointsRoundTrip() = contract.screenPointsRoundTrip()
+
+    @Test
+    fun flatMarkersTurnWithTheMapAroundTheirAnchor() {
+        val engine = engine()
+        val icon = MarkerIcon.Image(IntArray(10 * 20), 10, 20, density = 1f, MarkerAnchor.BottomCenter)
+        val marker = MapObject.Marker("a", berlin, icon = icon, rotation = 90f, isFlat = true)
+        engine.addObject(marker)
+        val annotation = engine.nativeMap.annotations.single() as ObjectAnnotation
+
+        fun centerOffset() = engine.viewFor(annotation).centerOffset.useContents { x to y }
+        // The picture lies to the right of its anchor.
+        assertEquals(10.0, centerOffset().first, 1e-6)
+        assertEquals(0.0, centerOffset().second, 1e-6)
+        engine.moveCamera(CameraUpdate.To(CameraPosition(berlin, zoom = 15.0, bearing = 90.0)))
+        assertEquals(0.0, centerOffset().first, 0.1)
+        assertEquals(-10.0, centerOffset().second, 0.1)
+    }
 
     @Test
     fun shapesAreOrderedByZIndexAndKeepTheirOverlayOnRestyle() {

@@ -24,8 +24,11 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.suspendCancellableCoroutine
+import platform.CoreGraphics.CGAffineTransformMake
 import platform.CoreGraphics.CGLineCap
+import platform.CoreGraphics.CGPointApplyAffineTransform
 import platform.CoreGraphics.CGPointMake
+import platform.CoreGraphics.CGRectMake
 import platform.MapKit.MKAnnotationProtocol
 import platform.MapKit.MKAnnotationView
 import platform.MapKit.MKMapCamera
@@ -56,6 +59,7 @@ import platform.UIKit.UIGestureRecognizerStateBegan
 import platform.UIKit.UIGestureRecognizerStateChanged
 import platform.UIKit.UIGestureRecognizerStateEnded
 import platform.UIKit.UIImage
+import platform.UIKit.UIImageView
 import platform.UIKit.UIUserInterfaceStyle
 import platform.UIKit.UIView
 import platform.UIKit.UIViewAnimationOptionAllowUserInteraction
@@ -67,7 +71,10 @@ import platform.darwin.dispatch_after
 import platform.darwin.dispatch_get_main_queue
 import platform.darwin.dispatch_time
 import kotlin.coroutines.resume
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** @property nativeMap The native map, for anything the common API does not cover. Its delegate is taken. */
 public class AppleMapEngine internal constructor(public val nativeMap: MKMapView) : MapEngine {
@@ -252,7 +259,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
             (old.icon as? MarkerIcon.Image)?.let(images::release)
         }
         annotation.update(new)
-        mapView.viewForAnnotation(annotation)?.style(annotation)
+        mapView.viewForAnnotation(annotation)?.style(annotation, mapView.camera)
     }
 
     override fun removeObject(obj: MapObject) {
@@ -348,6 +355,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
     }
 
     internal fun onMove() {
+        turnFlatMarkers()
         refreshDashes(minZoomChange = 0.25)
         listener?.onCameraMove(cameraPosition)
     }
@@ -355,6 +363,14 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
     internal fun onIdle() {
         refreshDashes(minZoomChange = 0.01)
         listener?.onCameraIdle(cameraPosition)
+    }
+
+    /** MapKit has no markers that lie on the map. */
+    private fun turnFlatMarkers() {
+        val flat = annotations.values.filter { it.obj.isFlat && it.image != null }
+        if (flat.isEmpty()) return
+        val camera = mapView.camera
+        for (annotation in flat) (mapView.viewForAnnotation(annotation) as? PictureView)?.turn(annotation.obj, camera)
     }
 
     internal fun rendererFor(overlay: MKOverlayProtocol): MKOverlayRenderer {
@@ -373,9 +389,9 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         val isPin = annotation.image == null
         val reuseId = if (isPin) PIN_REUSE_ID else IMAGE_REUSE_ID
         val view = mapView.dequeueReusableAnnotationViewWithIdentifier(reuseId)
-            ?: if (isPin) MKMarkerAnnotationView(annotation, reuseId) else MKAnnotationView(annotation, reuseId)
+            ?: if (isPin) MKMarkerAnnotationView(annotation, reuseId) else PictureView(annotation, reuseId)
         view.annotation = annotation
-        view.style(annotation)
+        view.style(annotation, mapView.camera)
         return view
     }
 
@@ -434,18 +450,14 @@ internal class ObjectAnnotation(obj: MapObject.Marker, var image: UIImage?) : MK
     }
 }
 
-private fun MKAnnotationView.style(annotation: ObjectAnnotation) {
+private fun MKAnnotationView.style(annotation: ObjectAnnotation, camera: MKMapCamera) {
     val marker = annotation.obj
     when (val icon = marker.icon) {
         is MarkerIcon.Pin -> (this as MKMarkerAnnotationView).markerTintColor = icon.color?.toUIColor()
 
         is MarkerIcon.Image -> {
-            image = annotation.image
-            // MapKit puts the centre of the view on the position.
-            centerOffset = CGPointMake(
-                (0.5 - icon.anchor.x) * icon.width / icon.density,
-                (0.5 - icon.anchor.y) * icon.height / icon.density,
-            )
+            (this as PictureView).picture.image = annotation.image
+            turn(marker, camera)
         }
     }
     alpha = marker.alpha.toDouble()
@@ -453,6 +465,36 @@ private fun MKAnnotationView.style(annotation: ObjectAnnotation) {
     canShowCallout = !marker.clickable && marker.title != null
     // MapKit otherwise hides pins that overlap, which other SDKs do not do.
     displayPriority = platform.MapKit.MKFeatureDisplayPriorityRequired
+}
+
+/** Turns only the picture in it, because the callout belongs to the view and would turn with it. */
+internal class PictureView(annotation: ObjectAnnotation, reuseId: String) : MKAnnotationView(annotation, reuseId) {
+    val picture = UIImageView()
+
+    init {
+        addSubview(picture)
+    }
+
+    /** Around the anchor. A flat marker also gets as low as the tilted map makes the ground under it. */
+    fun turn(marker: MapObject.Marker, camera: MKMapCamera) {
+        val icon = marker.icon as? MarkerIcon.Image ?: return
+        val width = icon.width / icon.density.toDouble()
+        val height = icon.height / icon.density.toDouble()
+        val angle = (marker.rotation - if (marker.isFlat) camera.heading else 0.0) * PI / 180
+        val flatness = if (marker.isFlat) cos(camera.pitch * PI / 180) else 1.0
+        // First turned, then pressed flat.
+        val turn =
+            CGAffineTransformMake(cos(angle), sin(angle) * flatness, -sin(angle), cos(angle) * flatness, 0.0, 0.0)
+        val boxWidth = abs(cos(angle)) * width + abs(sin(angle)) * height
+        val boxHeight = (abs(sin(angle)) * width + abs(cos(angle)) * height) * flatness
+        setBounds(CGRectMake(0.0, 0.0, boxWidth, boxHeight))
+        picture.setBounds(CGRectMake(0.0, 0.0, width, height))
+        picture.center = CGPointMake(boxWidth / 2, boxHeight / 2)
+        picture.transform = turn
+        // MapKit puts the centre of the view on the position.
+        val offset = CGPointMake((0.5 - icon.anchor.x) * width, (0.5 - icon.anchor.y) * height)
+        centerOffset = CGPointApplyAffineTransform(offset, turn)
+    }
 }
 
 private fun MKOverlayPathRenderer.style(obj: MapObject) {
