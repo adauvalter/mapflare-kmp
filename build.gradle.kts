@@ -1,4 +1,6 @@
+import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import org.gradle.api.attributes.java.TargetJvmEnvironment
+import org.jetbrains.kotlin.gradle.tasks.KotlinNativeCompile
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
 
 plugins {
@@ -8,6 +10,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform) apply false
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.ktlint)
+    alias(libs.plugins.mavenPublish) apply false
 }
 
 val ktlintVersion = libs.versions.ktlint.get()
@@ -32,9 +35,52 @@ subprojects {
     version = providers.gradleProperty("VERSION_NAME").get()
 }
 
-// `./gradlew publishAllPublicationsToLocalTestRepository` fills build/repo, to try the library in another project.
-configure(subprojects.filter { it.name.startsWith("unimap-") }) {
-    apply(plugin = "maven-publish")
+val libraries = mapOf(
+    "unimap-core" to "Map models, the engine contract, scene diffing and clustering without dependencies",
+    "unimap-compose" to "One Compose Multiplatform map API for several map SDKs",
+    "unimap-google" to "Google Maps provider for Unimap on Android and iOS",
+    "unimap-apple" to "Apple Maps provider for Unimap on iOS",
+    "unimap-maplibre" to "MapLibre provider for Unimap on Android and iOS",
+    "unimap-testing" to "A fake map for UI tests and checks for authors of Unimap providers",
+)
+
+configure(subprojects.filter { it.name in libraries }) {
+    apply(plugin = "com.vanniktech.maven.publish")
+    configure<MavenPublishBaseExtension> {
+        publishToMavenCentral()
+        // Only the release workflow has the key.
+        if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
+        pom {
+            name = project.name
+            description = libraries.getValue(project.name)
+            inceptionYear = "2026"
+            url = "https://github.com/adauvalter/kmp-unimap"
+            licenses {
+                license {
+                    name = "Apache-2.0"
+                    url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+                    distribution = "repo"
+                }
+            }
+            developers {
+                developer {
+                    id = "adauvalter"
+                    name = "Anton Dauwalter"
+                    url = "https://github.com/adauvalter"
+                }
+            }
+            scm {
+                url = "https://github.com/adauvalter/kmp-unimap"
+                connection = "scm:git:git://github.com/adauvalter/kmp-unimap.git"
+                developerConnection = "scm:git:ssh://git@github.com/adauvalter/kmp-unimap.git"
+            }
+        }
+    }
+    // Otherwise the libraries carry the absolute paths of the machine that built them.
+    tasks.withType<KotlinNativeCompile>().configureEach {
+        compilerOptions.freeCompilerArgs.add("-Xklib-relative-path-base=$rootDir")
+    }
+    // `./gradlew publishAllPublicationsToLocalTestRepository` fills build/repo, to try the library in another project.
     configure<PublishingExtension> {
         repositories {
             maven(rootProject.layout.buildDirectory.dir("repo")) { name = "localTest" }
