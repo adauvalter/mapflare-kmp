@@ -1,0 +1,80 @@
+@file:OptIn(ExperimentalForeignApi::class)
+
+package com.dauvalter.unimap.google
+
+import com.dauvalter.unimap.core.CameraPosition
+import com.dauvalter.unimap.core.CameraUpdate
+import com.dauvalter.unimap.core.LatLng
+import com.dauvalter.unimap.core.LineDash
+import com.dauvalter.unimap.core.MapColor
+import com.dauvalter.unimap.core.MapObject
+import com.dauvalter.unimap.testing.MapEngineContract
+import kotlinx.cinterop.ExperimentalForeignApi
+import platform.CoreGraphics.CGRectMake
+import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSMapView
+import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSMapViewOptions
+import kotlin.math.pow
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class GoogleMapEngineTest {
+    private val berlin = LatLng(52.52, 13.40)
+    private val contract = MapEngineContract(::engine)
+
+    private fun engine(width: Double = 400.0, height: Double = 800.0): GoogleMapEngine {
+        // Any text will do: the SDK checks the key only when it loads tiles.
+        GoogleMaps.provideApiKey("test")
+        val options = GMSMapViewOptions().apply { frame = CGRectMake(0.0, 0.0, width, height) }
+        return GoogleMapEngine(GMSMapView(options))
+    }
+
+    @Test
+    fun zoomHasTheWebMercatorScale() = contract.zoomHasTheWebMercatorScale()
+
+    @Test
+    fun cameraPositionRoundTrips() = contract.cameraPositionRoundTrips()
+
+    @Test
+    fun fitShowsTheWholeBounds() = contract.fitShowsTheWholeBounds()
+
+    @Test
+    fun screenPointsRoundTrip() = contract.screenPointsRoundTrip()
+
+    @Test
+    fun dashesKeepTheirScreenLength() {
+        val dash = LineDash(8.0, 6.0)
+        for (zoom in listOf(5.0, 14.0)) {
+            val worldWidth = 256 * 2.0.pow(zoom)
+            val onScreen = dash.length * projectedDashScale(dash, pathLength = 0.0, zoom) / 2 * worldWidth
+            assertEquals(8.0, onScreen, 1e-9)
+        }
+    }
+
+    @Test
+    fun longLinesSeenCloselyGetALimitedNumberOfDashes() {
+        val dash = LineDash(1.0, 1.0)
+        val scale = projectedDashScale(dash, pathLength = 1.0, zoom = 20.0)
+        assertTrue(1.0 / (2 * scale) <= 2000.0)
+    }
+
+    @Test
+    fun objectsCanBeAddedChangedAndRemoved() {
+        val engine = engine()
+        engine.moveCamera(CameraUpdate.To(CameraPosition(berlin, zoom = 12.0)))
+        val points = listOf(berlin, LatLng(52.53, 13.41), LatLng(52.50, 13.45))
+        val white = MapColor(-1)
+        val marker = MapObject.Marker("marker", berlin, title = "Berlin", color = white)
+        val line = MapObject.Polyline("line", points, white, 4.0, LineDash(8.0, 6.0))
+        val area = MapObject.Polygon(
+            "area", points, holes = listOf(points), fillColor = white, strokeColor = white, strokeWidth = 1.0,
+        )
+        for (obj in listOf(marker, line, area)) engine.addObject(obj)
+        engine.updateObject(marker, marker.copy(position = points[1], color = null))
+        engine.updateObject(line, line.copy(dash = null))
+        engine.updateObject(area, area.copy(holes = emptyList()))
+        // Reaches the dash refresh with and without dashed lines.
+        engine.moveCamera(CameraUpdate.To(CameraPosition(berlin, zoom = 15.0)))
+        for (obj in listOf(marker, line, area)) engine.removeObject(obj)
+    }
+}

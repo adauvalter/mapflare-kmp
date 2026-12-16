@@ -1,0 +1,221 @@
+package com.dauvalter.unimap.google
+
+import android.graphics.Color
+import android.graphics.Point
+import com.dauvalter.unimap.core.CameraPosition
+import com.dauvalter.unimap.core.CameraUpdate
+import com.dauvalter.unimap.core.LatLng
+import com.dauvalter.unimap.core.LineDash
+import com.dauvalter.unimap.core.MapColor
+import com.dauvalter.unimap.core.MapColorScheme
+import com.dauvalter.unimap.core.MapEngine
+import com.dauvalter.unimap.core.MapEngineListener
+import com.dauvalter.unimap.core.MapObject
+import com.dauvalter.unimap.core.MapSettings
+import com.dauvalter.unimap.core.MapType
+import com.dauvalter.unimap.core.ScreenPoint
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.model.BitmapDescriptor
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.Dash
+import com.google.android.gms.maps.model.Gap
+import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.Marker
+import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.PatternItem
+import com.google.android.gms.maps.model.Polygon
+import com.google.android.gms.maps.model.PolygonOptions
+import com.google.android.gms.maps.model.Polyline
+import com.google.android.gms.maps.model.PolylineOptions
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.math.roundToInt
+
+/** @property map The native map, for anything the common API does not cover. */
+public class GoogleMapEngine internal constructor(
+    public val map: GoogleMap,
+    private val density: Float,
+) : MapEngine {
+    private val natives = HashMap<String, Any>()
+
+    override val cameraPosition: CameraPosition get() = map.cameraPosition.toCore()
+
+    override fun setListener(listener: MapEngineListener?) {
+        if (listener == null) {
+            map.setOnCameraMoveStartedListener(null)
+            map.setOnCameraMoveListener(null)
+            map.setOnCameraIdleListener(null)
+            map.setOnMapClickListener(null)
+            map.setOnMapLongClickListener(null)
+            map.setOnMarkerClickListener(null)
+            map.setOnPolylineClickListener(null)
+            map.setOnPolygonClickListener(null)
+            return
+        }
+        map.setOnCameraMoveStartedListener { reason ->
+            listener.onCameraMoveStarted(reason == GoogleMap.OnCameraMoveStartedListener.REASON_GESTURE)
+        }
+        map.setOnCameraMoveListener { listener.onCameraMove(cameraPosition) }
+        map.setOnCameraIdleListener { listener.onCameraIdle(cameraPosition) }
+        map.setOnMapClickListener { listener.onMapClick(it.toCore()) }
+        map.setOnMapLongClickListener { listener.onMapLongClick(it.toCore()) }
+        map.setOnPolylineClickListener { listener.onObjectClick(it.tag as String) }
+        map.setOnPolygonClickListener { listener.onObjectClick(it.tag as String) }
+        map.setOnMarkerClickListener { marker ->
+            val obj = marker.tag as MapObject.Marker
+            if (obj.clickable) listener.onObjectClick(obj.id) else marker.showInfoWindow()
+            // Consumed, so that the SDK does not also recentre the camera on the marker.
+            true
+        }
+    }
+
+    override fun applySettings(settings: MapSettings) {
+        map.mapType = when (settings.mapType) {
+            MapType.Standard -> GoogleMap.MAP_TYPE_NORMAL
+            MapType.Satellite -> GoogleMap.MAP_TYPE_SATELLITE
+            MapType.Hybrid -> GoogleMap.MAP_TYPE_HYBRID
+            MapType.Terrain -> GoogleMap.MAP_TYPE_TERRAIN
+        }
+        map.mapColorScheme = when (settings.colorScheme) {
+            MapColorScheme.System -> com.google.android.gms.maps.model.MapColorScheme.FOLLOW_SYSTEM
+            MapColorScheme.Light -> com.google.android.gms.maps.model.MapColorScheme.LIGHT
+            MapColorScheme.Dark -> com.google.android.gms.maps.model.MapColorScheme.DARK
+        }
+        map.isTrafficEnabled = settings.isTrafficEnabled
+        with(map.uiSettings) {
+            isCompassEnabled = settings.isCompassEnabled
+            isScrollGesturesEnabled = settings.isScrollEnabled
+            isZoomGesturesEnabled = settings.isZoomEnabled
+            isRotateGesturesEnabled = settings.isRotateEnabled
+            isTiltGesturesEnabled = settings.isTiltEnabled
+            isMapToolbarEnabled = false
+        }
+    }
+
+    override fun moveCamera(update: CameraUpdate) {
+        map.stopAnimation()
+        map.moveCamera(update.toGoogle())
+    }
+
+    override suspend fun animateCamera(update: CameraUpdate, durationMillis: Int) {
+        if (durationMillis <= 0) return moveCamera(update)
+        suspendCancellableCoroutine { continuation ->
+            val callback = object : GoogleMap.CancelableCallback {
+                override fun onFinish() = end()
+
+                override fun onCancel() = end()
+
+                private fun end() {
+                    if (continuation.isActive) continuation.resume(Unit)
+                }
+            }
+            map.animateCamera(update.toGoogle(), durationMillis, callback)
+            continuation.invokeOnCancellation { map.stopAnimation() }
+        }
+    }
+
+    override fun addObject(obj: MapObject) {
+        natives[obj.id] = when (obj) {
+            is MapObject.Marker ->
+                checkNotNull(map.addMarker(MarkerOptions().position(obj.position.toGoogle()))).also { it.set(obj) }
+            is MapObject.Polyline -> map.addPolyline(PolylineOptions()).also { it.set(obj) }
+            // The SDK refuses to add a polygon without points.
+            is MapObject.Polygon ->
+                map.addPolygon(PolygonOptions().addAll(obj.points.toGoogle())).also { it.set(obj) }
+        }
+    }
+
+    override fun updateObject(old: MapObject, new: MapObject) {
+        val native = natives.getValue(new.id)
+        when (new) {
+            is MapObject.Marker -> (native as Marker).set(new, old as MapObject.Marker)
+            is MapObject.Polyline -> (native as Polyline).set(new)
+            is MapObject.Polygon -> (native as Polygon).set(new)
+        }
+    }
+
+    override fun removeObject(obj: MapObject) {
+        when (val native = natives.remove(obj.id)) {
+            is Marker -> native.remove()
+            is Polyline -> native.remove()
+            is Polygon -> native.remove()
+        }
+    }
+
+    override fun toScreen(position: LatLng): ScreenPoint {
+        val point = map.projection.toScreenLocation(position.toGoogle())
+        return ScreenPoint(point.x.toDouble() / density, point.y.toDouble() / density)
+    }
+
+    @Suppress("UNNECESSARY_SAFE_CALL") // Null in practice when the point is above the horizon.
+    override fun toLatLng(point: ScreenPoint): LatLng? =
+        map.projection.fromScreenLocation(Point(point.x.toPx().roundToInt(), point.y.toPx().roundToInt()))?.toCore()
+
+    private fun Marker.set(new: MapObject.Marker, old: MapObject.Marker? = null) {
+        tag = new
+        position = new.position.toGoogle()
+        title = new.title
+        snippet = new.snippet
+        alpha = new.alpha
+        zIndex = new.zIndex
+        if (old == null || old.color != new.color) setIcon(new.color.toPin())
+        if (isInfoWindowShown) showInfoWindow()
+    }
+
+    private fun Polyline.set(new: MapObject.Polyline) {
+        tag = new.id
+        points = new.points.toGoogle()
+        color = new.color.argb
+        width = new.width.toPx()
+        pattern = new.dash?.toPattern()
+        zIndex = new.zIndex
+        isClickable = new.clickable
+    }
+
+    private fun Polygon.set(new: MapObject.Polygon) {
+        tag = new.id
+        points = new.points.toGoogle()
+        holes = new.holes.map { it.toGoogle() }
+        fillColor = new.fillColor.argb
+        strokeColor = new.strokeColor.argb
+        strokeWidth = new.strokeWidth.toPx()
+        zIndex = new.zIndex
+        isClickable = new.clickable
+    }
+
+    private fun LineDash.toPattern(): List<PatternItem> = listOf(Dash(length.toPx()), Gap(gap.toPx()))
+
+    private fun Double.toPx(): Float = (this * density).toFloat()
+
+    private fun CameraUpdate.toGoogle() = when (this) {
+        is CameraUpdate.To -> CameraUpdateFactory.newCameraPosition(position.toGoogle())
+        is CameraUpdate.Fit -> CameraUpdateFactory.newLatLngBounds(
+            LatLngBounds(bounds.southwest.toGoogle(), bounds.northeast.toGoogle()),
+            padding.toPx().roundToInt(),
+        )
+    }
+}
+
+/** The stock pin can only be recoloured by hue. */
+private fun MapColor?.toPin(): BitmapDescriptor {
+    if (this == null) return BitmapDescriptorFactory.defaultMarker()
+    val hsv = FloatArray(3)
+    Color.colorToHSV(argb, hsv)
+    return BitmapDescriptorFactory.defaultMarker(hsv[0])
+}
+
+private typealias GoogleLatLng = com.google.android.gms.maps.model.LatLng
+private typealias GoogleCameraPosition = com.google.android.gms.maps.model.CameraPosition
+
+private fun LatLng.toGoogle() = GoogleLatLng(latitude, longitude)
+
+private fun List<LatLng>.toGoogle() = map { it.toGoogle() }
+
+private fun GoogleLatLng.toCore() = LatLng(latitude, longitude)
+
+internal fun CameraPosition.toGoogle() =
+    GoogleCameraPosition(target.toGoogle(), zoom.toFloat(), tilt.toFloat(), bearing.toFloat())
+
+private fun GoogleCameraPosition.toCore() =
+    CameraPosition(target.toCore(), zoom.toDouble(), bearing.toDouble(), tilt.toDouble())
