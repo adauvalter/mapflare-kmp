@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  android-jvm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Check code style
+        run: ./gradlew ktlintCheck
+      - name: Run tests and build the Android sample
+        run: >
+          ./gradlew :unimap-core:jvmTest :unimap-compose:jvmTest
+          :unimap-maplibre:testAndroidHostTest :sample-android:assembleDebug
+
+  ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: ${{ runner.os }}-konan-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: Check the public API
+        run: ./gradlew checkKotlinAbi
+      - name: Boot a simulator
+        run: |
+          device=$(xcrun simctl list devices available --json |
+            jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl bootstatus "$device" -b
+      - name: Run provider tests on real maps
+        run: |
+          scripts/test-ios.sh unimap-apple
+          scripts/test-ios.sh unimap-google
+          scripts/test-ios.sh unimap-maplibre
