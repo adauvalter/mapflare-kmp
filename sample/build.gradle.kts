@@ -31,6 +31,7 @@ kotlin {
             implementation(project(":mapflare-compose"))
             implementation(project(":mapflare-google"))
             implementation(project(":mapflare-location"))
+            implementation(project(":mapflare-geojson"))
             implementation(project(":mapflare-maplibre"))
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)

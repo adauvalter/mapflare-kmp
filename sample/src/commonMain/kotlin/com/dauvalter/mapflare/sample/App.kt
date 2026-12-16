@@ -68,6 +68,7 @@ import com.dauvalter.mapflare.maplibre.MapLibreMaps
 import com.dauvalter.mapflare.maplibre.MapLibreStyles
 import com.dauvalter.mapflare.sample.builder.RouteBuilder
 import com.dauvalter.mapflare.sample.race.RaceReplay
+import com.dauvalter.mapflare.sample.sharing.SharingZone
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -113,6 +114,7 @@ fun App() {
         when (demo) {
             Demo.Race -> RaceReplay(blueProviders) { demo = it }
             Demo.Builder -> RouteBuilder(blueProviders) { demo = it }
+            Demo.Sharing -> SharingZone(blueProviders) { demo = it }
             Demo.Playground -> Playground()
         }
     }
