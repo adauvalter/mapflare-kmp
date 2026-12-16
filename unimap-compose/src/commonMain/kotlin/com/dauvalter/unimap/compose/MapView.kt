@@ -1,0 +1,84 @@
+package com.dauvalter.unimap.compose
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import com.dauvalter.unimap.core.CameraPosition
+import com.dauvalter.unimap.core.LatLng
+import com.dauvalter.unimap.core.MapEngine
+import com.dauvalter.unimap.core.MapEngineListener
+import com.dauvalter.unimap.core.MapSettings
+import com.dauvalter.unimap.core.SceneReconciler
+
+/**
+ * A map drawn by [provider].
+ *
+ * ```
+ * MapView(provider = GoogleMaps, camera = rememberCameraState(LatLng(52.52, 13.40))) {
+ *     Marker(id = "berlin", position = LatLng(52.52, 13.40), title = "Berlin")
+ * }
+ * ```
+ *
+ * @param onReady Called with the live map. Cast it to the provider's engine to reach the native SDK.
+ */
+@Composable
+public fun MapView(
+    provider: MapProvider,
+    camera: CameraState,
+    modifier: Modifier = Modifier,
+    settings: MapSettings = MapSettings(),
+    onMapClick: (LatLng) -> Unit = {},
+    onMapLongClick: (LatLng) -> Unit = {},
+    onReady: (MapEngine) -> Unit = {},
+    content: @Composable MapScope.() -> Unit = {},
+) {
+    key(provider, camera) {
+        val scene = remember { MapScene() }
+        val scope = remember { MapScope(scene) }
+        var engine by remember { mutableStateOf<MapEngine?>(null) }
+        val currentOnMapClick by rememberUpdatedState(onMapClick)
+        val currentOnMapLongClick by rememberUpdatedState(onMapLongClick)
+        val currentOnReady by rememberUpdatedState(onReady)
+
+        provider.Host(camera.position, modifier) { engine = it }
+        scope.content()
+
+        engine?.let { ready ->
+            LaunchedEffect(ready, settings) { ready.applySettings(settings) }
+            DisposableEffect(ready) {
+                ready.setListener(
+                    object : MapEngineListener {
+                        override fun onCameraMoveStarted(byGesture: Boolean) = camera.onMoveStarted(byGesture)
+
+                        override fun onCameraMove(position: CameraPosition) = camera.onMove(position)
+
+                        override fun onCameraIdle(position: CameraPosition) = camera.onIdle(position)
+
+                        override fun onMapClick(position: LatLng) = currentOnMapClick(position)
+
+                        override fun onMapLongClick(position: LatLng) = currentOnMapLongClick(position)
+
+                        override fun onObjectClick(id: String) = scene.click(id)
+                    },
+                )
+                camera.attach(ready)
+                currentOnReady(ready)
+                onDispose {
+                    camera.detach()
+                    ready.setListener(null)
+                }
+            }
+            LaunchedEffect(ready) {
+                val reconciler = SceneReconciler(ready)
+                scene.version.collect { reconciler.apply(scene.objects) }
+            }
+        }
+    }
+}

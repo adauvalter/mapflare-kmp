@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 rootProject.name = "kmp-unimap"
 
 include(":unimap-core")
+include(":unimap-compose")
+include(":unimap-testing")
