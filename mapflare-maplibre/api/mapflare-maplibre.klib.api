@@ -16,6 +16,7 @@ final class com.dauvalter.mapflare.maplibre/MapLibreEngine : com.dauvalter.mapfl
     final fun moveCamera(com.dauvalter.mapflare.core/CameraUpdate) // com.dauvalter.mapflare.maplibre/MapLibreEngine.moveCamera|moveCamera(com.dauvalter.mapflare.core.CameraUpdate){}[0]
     final fun removeObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.maplibre/MapLibreEngine.removeObject|removeObject(com.dauvalter.mapflare.core.MapObject){}[0]
     final fun setListener(com.dauvalter.mapflare.core/MapEngineListener?) // com.dauvalter.mapflare.maplibre/MapLibreEngine.setListener|setListener(com.dauvalter.mapflare.core.MapEngineListener?){}[0]
+    final fun setPadding(com.dauvalter.mapflare.core/MapPadding) // com.dauvalter.mapflare.maplibre/MapLibreEngine.setPadding|setPadding(com.dauvalter.mapflare.core.MapPadding){}[0]
     final fun toLatLng(com.dauvalter.mapflare.core/ScreenPoint): com.dauvalter.mapflare.core/LatLng? // com.dauvalter.mapflare.maplibre/MapLibreEngine.toLatLng|toLatLng(com.dauvalter.mapflare.core.ScreenPoint){}[0]
     final fun toScreen(com.dauvalter.mapflare.core/LatLng): com.dauvalter.mapflare.core/ScreenPoint? // com.dauvalter.mapflare.maplibre/MapLibreEngine.toScreen|toScreen(com.dauvalter.mapflare.core.LatLng){}[0]
     final fun updateObject(com.dauvalter.mapflare.core/MapObject, com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.maplibre/MapLibreEngine.updateObject|updateObject(com.dauvalter.mapflare.core.MapObject;com.dauvalter.mapflare.core.MapObject){}[0]

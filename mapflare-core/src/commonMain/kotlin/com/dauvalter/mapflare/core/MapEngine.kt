@@ -17,6 +17,14 @@ public interface MapEngine {
 
     public fun applySettings(settings: MapSettings)
 
+    /**
+     * Keeps the covered edges free of what matters: the camera target lies in the middle of the rest,
+     * [CameraUpdate.Fit] fits into the rest, and the SDK's logo and compass move there. The map still
+     * fills the whole view. A change moves the map so that the target stays the same, which ends a
+     * running animation.
+     */
+    public fun setPadding(padding: MapPadding)
+
     /** Jumps to [update], ending any running animation. */
     public fun moveCamera(update: CameraUpdate)
 

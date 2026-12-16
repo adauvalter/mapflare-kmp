@@ -23,6 +23,10 @@ final class com.dauvalter.mapflare.testing/FakeMapEngine : com.dauvalter.mapflar
         final fun <get-lastCameraUpdate>(): com.dauvalter.mapflare.core/CameraUpdate? // com.dauvalter.mapflare.testing/FakeMapEngine.lastCameraUpdate.<get-lastCameraUpdate>|<get-lastCameraUpdate>(){}[0]
     final var listener // com.dauvalter.mapflare.testing/FakeMapEngine.listener|{}listener[0]
         final fun <get-listener>(): com.dauvalter.mapflare.core/MapEngineListener? // com.dauvalter.mapflare.testing/FakeMapEngine.listener.<get-listener>|<get-listener>(){}[0]
+    final var padding // com.dauvalter.mapflare.testing/FakeMapEngine.padding|{}padding[0]
+        final fun <get-padding>(): com.dauvalter.mapflare.core/MapPadding // com.dauvalter.mapflare.testing/FakeMapEngine.padding.<get-padding>|<get-padding>(){}[0]
+    final var paddingChanges // com.dauvalter.mapflare.testing/FakeMapEngine.paddingChanges|{}paddingChanges[0]
+        final fun <get-paddingChanges>(): kotlin/Int // com.dauvalter.mapflare.testing/FakeMapEngine.paddingChanges.<get-paddingChanges>|<get-paddingChanges>(){}[0]
     final var settings // com.dauvalter.mapflare.testing/FakeMapEngine.settings|{}settings[0]
         final fun <get-settings>(): com.dauvalter.mapflare.core/MapSettings? // com.dauvalter.mapflare.testing/FakeMapEngine.settings.<get-settings>|<get-settings>(){}[0]
 
@@ -32,6 +36,7 @@ final class com.dauvalter.mapflare.testing/FakeMapEngine : com.dauvalter.mapflar
     final fun moveCamera(com.dauvalter.mapflare.core/CameraUpdate) // com.dauvalter.mapflare.testing/FakeMapEngine.moveCamera|moveCamera(com.dauvalter.mapflare.core.CameraUpdate){}[0]
     final fun removeObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.testing/FakeMapEngine.removeObject|removeObject(com.dauvalter.mapflare.core.MapObject){}[0]
     final fun setListener(com.dauvalter.mapflare.core/MapEngineListener?) // com.dauvalter.mapflare.testing/FakeMapEngine.setListener|setListener(com.dauvalter.mapflare.core.MapEngineListener?){}[0]
+    final fun setPadding(com.dauvalter.mapflare.core/MapPadding) // com.dauvalter.mapflare.testing/FakeMapEngine.setPadding|setPadding(com.dauvalter.mapflare.core.MapPadding){}[0]
     final fun toLatLng(com.dauvalter.mapflare.core/ScreenPoint): com.dauvalter.mapflare.core/LatLng? // com.dauvalter.mapflare.testing/FakeMapEngine.toLatLng|toLatLng(com.dauvalter.mapflare.core.ScreenPoint){}[0]
     final fun toScreen(com.dauvalter.mapflare.core/LatLng): com.dauvalter.mapflare.core/ScreenPoint? // com.dauvalter.mapflare.testing/FakeMapEngine.toScreen|toScreen(com.dauvalter.mapflare.core.LatLng){}[0]
     final fun updateObject(com.dauvalter.mapflare.core/MapObject, com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.testing/FakeMapEngine.updateObject|updateObject(com.dauvalter.mapflare.core.MapObject;com.dauvalter.mapflare.core.MapObject){}[0]
@@ -53,9 +58,16 @@ final class com.dauvalter.mapflare.testing/FakeMapProvider : com.dauvalter.mapfl
 final class com.dauvalter.mapflare.testing/MapEngineContract { // com.dauvalter.mapflare.testing/MapEngineContract|null[0]
     constructor <init>(kotlin/Function2<kotlin/Double, kotlin/Double, com.dauvalter.mapflare.core/MapEngine>) // com.dauvalter.mapflare.testing/MapEngineContract.<init>|<init>(kotlin.Function2<kotlin.Double,kotlin.Double,com.dauvalter.mapflare.core.MapEngine>){}[0]
 
+    final var awaitFrame // com.dauvalter.mapflare.testing/MapEngineContract.awaitFrame|{}awaitFrame[0]
+        final fun <get-awaitFrame>(): kotlin/Function0<kotlin/Unit>? // com.dauvalter.mapflare.testing/MapEngineContract.awaitFrame.<get-awaitFrame>|<get-awaitFrame>(){}[0]
+        final fun <set-awaitFrame>(kotlin/Function0<kotlin/Unit>?) // com.dauvalter.mapflare.testing/MapEngineContract.awaitFrame.<set-awaitFrame>|<set-awaitFrame>(kotlin.Function0<kotlin.Unit>?){}[0]
+
     final fun cameraPositionRoundTrips() // com.dauvalter.mapflare.testing/MapEngineContract.cameraPositionRoundTrips|cameraPositionRoundTrips(){}[0]
+    final fun changingThePaddingKeepsTheCameraPosition() // com.dauvalter.mapflare.testing/MapEngineContract.changingThePaddingKeepsTheCameraPosition|changingThePaddingKeepsTheCameraPosition(){}[0]
     final fun fitCrossesTheAntimeridian() // com.dauvalter.mapflare.testing/MapEngineContract.fitCrossesTheAntimeridian|fitCrossesTheAntimeridian(){}[0]
     final fun fitShowsTheWholeBounds() // com.dauvalter.mapflare.testing/MapEngineContract.fitShowsTheWholeBounds|fitShowsTheWholeBounds(){}[0]
+    final fun fitStaysInsideThePadding() // com.dauvalter.mapflare.testing/MapEngineContract.fitStaysInsideThePadding|fitStaysInsideThePadding(){}[0]
+    final fun paddingMovesTheTarget() // com.dauvalter.mapflare.testing/MapEngineContract.paddingMovesTheTarget|paddingMovesTheTarget(){}[0]
     final fun screenPointsRoundTrip() // com.dauvalter.mapflare.testing/MapEngineContract.screenPointsRoundTrip|screenPointsRoundTrip(){}[0]
     final fun zoomHasTheWebMercatorScale() // com.dauvalter.mapflare.testing/MapEngineContract.zoomHasTheWebMercatorScale|zoomHasTheWebMercatorScale(){}[0]
 }

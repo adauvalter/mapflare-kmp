@@ -11,6 +11,7 @@ import com.dauvalter.mapflare.core.MapColorScheme
 import com.dauvalter.mapflare.core.MapEngine
 import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
+import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MapType
 import com.dauvalter.mapflare.core.MarkerIcon
@@ -93,6 +94,19 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
             isTiltGesturesEnabled = settings.isTiltEnabled
             isMapToolbarEnabled = false
         }
+    }
+
+    override fun setPadding(padding: MapPadding) {
+        val position = cameraPosition
+        with(padding) {
+            map.setPadding(
+                left.toPx().roundToInt(),
+                top.toPx().roundToInt(),
+                right.toPx().roundToInt(),
+                bottom.toPx().roundToInt(),
+            )
+        }
+        moveCamera(CameraUpdate.To(position))
     }
 
     override fun moveCamera(update: CameraUpdate) {

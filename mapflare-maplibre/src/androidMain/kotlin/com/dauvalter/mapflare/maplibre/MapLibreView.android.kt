@@ -11,6 +11,7 @@ import com.dauvalter.mapflare.compose.NativeMapHost
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
+import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.ScreenPoint
@@ -74,6 +75,32 @@ internal class AndroidMapLibrePlatform(val map: MapLibreMap, private val density
     override var listener: MapLibrePlatform.Listener? = null
     private var style: Style? = null
 
+    private val ornaments = with(map.uiSettings) {
+        listOf(
+            Ornament(compassMarginLeft, compassMarginTop, compassMarginRight, compassMarginBottom, ::setCompassMargins),
+            Ornament(logoMarginLeft, logoMarginTop, logoMarginRight, logoMarginBottom, ::setLogoMargins),
+            Ornament(
+                attributionMarginLeft,
+                attributionMarginTop,
+                attributionMarginRight,
+                attributionMarginBottom,
+                ::setAttributionMargins,
+            ),
+        )
+    }
+
+    /** The compass, the logo or the credits with the margins they have without padding. */
+    private class Ornament(
+        val left: Int,
+        val top: Int,
+        val right: Int,
+        val bottom: Int,
+        val set: (Int, Int, Int, Int) -> Unit,
+    ) {
+        fun setMargins(padding: IntArray) =
+            set(left + padding[0], top + padding[1], right + padding[2], bottom + padding[3])
+    }
+
     private val loadedStyle: Style get() = checkNotNull(style) { "The style has not loaded yet" }
 
     init {
@@ -110,6 +137,13 @@ internal class AndroidMapLibrePlatform(val map: MapLibreMap, private val density
             isRotateGesturesEnabled = settings.isRotateEnabled
             isTiltGesturesEnabled = settings.isTiltEnabled
         }
+    }
+
+    override fun setPadding(padding: MapPadding) {
+        val edges = with(padding) { intArrayOf(left.toIntPx(), top.toIntPx(), right.toIntPx(), bottom.toIntPx()) }
+        map.setPadding(edges[0], edges[1], edges[2], edges[3])
+        // The SDK moves the camera target only.
+        for (ornament in ornaments) ornament.setMargins(edges)
     }
 
     override fun moveCamera(update: CameraUpdate) {
@@ -218,20 +252,26 @@ internal class AndroidMapLibrePlatform(val map: MapLibreMap, private val density
 
     private fun Double.toPx(): Float = (this * density).toFloat()
 
-    private fun CameraUpdate.toMapLibre() = when (this) {
-        is CameraUpdate.To -> CameraUpdateFactory.newCameraPosition(position.toMapLibre())
+    private fun Double.toIntPx(): Int = toPx().roundToInt()
 
-        is CameraUpdate.Fit -> CameraUpdateFactory.newLatLngBounds(
-            LatLngBounds.from(
-                bounds.northeast.latitude,
-                bounds.northeast.longitude + if (bounds.crossesAntimeridian) 360.0 else 0.0,
-                bounds.southwest.latitude,
-                bounds.southwest.longitude,
-            ),
-            0.0,
-            0.0,
-            padding.toPx().roundToInt(),
+    private fun CameraUpdate.toMapLibre() = CameraUpdateFactory.newCameraPosition(
+        when (this) {
+            is CameraUpdate.To -> position.toMapLibre()
+            is CameraUpdate.Fit -> toCameraPosition()
+        },
+    )
+
+    /** The SDK's own update for bounds replaces the padding of the map instead of adding to it. */
+    private fun CameraUpdate.Fit.toCameraPosition(): MapLibreCameraPosition {
+        val area = LatLngBounds.from(
+            bounds.northeast.latitude,
+            bounds.northeast.longitude + if (bounds.crossesAntimeridian) 360.0 else 0.0,
+            bounds.southwest.latitude,
+            bounds.southwest.longitude,
         )
+        val edges = map.padding.map { it + padding.toIntPx() }.toIntArray()
+        val fitted = checkNotNull(map.getCameraForLatLngBounds(area, edges, 0.0, 0.0)) { "$bounds do not fit the map" }
+        return MapLibreCameraPosition.Builder().target(fitted.target).zoom(fitted.zoom).bearing(0.0).tilt(0.0).build()
     }
 }
 

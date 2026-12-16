@@ -12,6 +12,7 @@ import com.dauvalter.mapflare.core.MapColorScheme
 import com.dauvalter.mapflare.core.MapEngine
 import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
+import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.MarkerImageCache
@@ -107,6 +108,12 @@ public class MapLibreEngine internal constructor(
         styleUrl = url
         isStyleLoaded = false
         platform.loadStyle(url)
+    }
+
+    override fun setPadding(padding: MapPadding) {
+        val position = cameraPosition
+        platform.setPadding(padding)
+        platform.moveCamera(CameraUpdate.To(position))
     }
 
     override fun moveCamera(update: CameraUpdate): Unit = platform.moveCamera(update)

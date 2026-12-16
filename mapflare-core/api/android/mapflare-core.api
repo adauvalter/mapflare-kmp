@@ -196,6 +196,7 @@ public abstract interface class com/dauvalter/mapflare/core/MapEngine {
 	public abstract fun moveCamera (Lcom/dauvalter/mapflare/core/CameraUpdate;)V
 	public abstract fun removeObject (Lcom/dauvalter/mapflare/core/MapObject;)V
 	public abstract fun setListener (Lcom/dauvalter/mapflare/core/MapEngineListener;)V
+	public abstract fun setPadding (Lcom/dauvalter/mapflare/core/MapPadding;)V
 	public abstract fun toLatLng (Lcom/dauvalter/mapflare/core/ScreenPoint;)Lcom/dauvalter/mapflare/core/LatLng;
 	public abstract fun toScreen (Lcom/dauvalter/mapflare/core/LatLng;)Lcom/dauvalter/mapflare/core/ScreenPoint;
 	public abstract fun updateObject (Lcom/dauvalter/mapflare/core/MapObject;Lcom/dauvalter/mapflare/core/MapObject;)V
@@ -295,6 +296,30 @@ public final class com/dauvalter/mapflare/core/MapObject$Polyline : com/dauvalte
 	public fun getZIndex ()F
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/MapPadding {
+	public static final field Companion Lcom/dauvalter/mapflare/core/MapPadding$Companion;
+	public fun <init> ()V
+	public fun <init> (DDDD)V
+	public synthetic fun <init> (DDDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun copy (DDDD)Lcom/dauvalter/mapflare/core/MapPadding;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/MapPadding;DDDDILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MapPadding;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBottom ()D
+	public final fun getLeft ()D
+	public final fun getRight ()D
+	public final fun getTop ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/MapPadding$Companion {
+	public final fun getZero ()Lcom/dauvalter/mapflare/core/MapPadding;
 }
 
 public final class com/dauvalter/mapflare/core/MapSettings {

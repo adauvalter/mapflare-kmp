@@ -55,6 +55,7 @@ abstract interface com.dauvalter.mapflare.core/MapEngine { // com.dauvalter.mapf
     abstract fun moveCamera(com.dauvalter.mapflare.core/CameraUpdate) // com.dauvalter.mapflare.core/MapEngine.moveCamera|moveCamera(com.dauvalter.mapflare.core.CameraUpdate){}[0]
     abstract fun removeObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.core/MapEngine.removeObject|removeObject(com.dauvalter.mapflare.core.MapObject){}[0]
     abstract fun setListener(com.dauvalter.mapflare.core/MapEngineListener?) // com.dauvalter.mapflare.core/MapEngine.setListener|setListener(com.dauvalter.mapflare.core.MapEngineListener?){}[0]
+    abstract fun setPadding(com.dauvalter.mapflare.core/MapPadding) // com.dauvalter.mapflare.core/MapEngine.setPadding|setPadding(com.dauvalter.mapflare.core.MapPadding){}[0]
     abstract fun toLatLng(com.dauvalter.mapflare.core/ScreenPoint): com.dauvalter.mapflare.core/LatLng? // com.dauvalter.mapflare.core/MapEngine.toLatLng|toLatLng(com.dauvalter.mapflare.core.ScreenPoint){}[0]
     abstract fun toScreen(com.dauvalter.mapflare.core/LatLng): com.dauvalter.mapflare.core/ScreenPoint? // com.dauvalter.mapflare.core/MapEngine.toScreen|toScreen(com.dauvalter.mapflare.core.LatLng){}[0]
     abstract fun updateObject(com.dauvalter.mapflare.core/MapObject, com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.core/MapEngine.updateObject|updateObject(com.dauvalter.mapflare.core.MapObject;com.dauvalter.mapflare.core.MapObject){}[0]
@@ -376,6 +377,33 @@ final class com.dauvalter.mapflare.core/LineDash { // com.dauvalter.mapflare.cor
     final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.core/LineDash.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.core/LineDash.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.dauvalter.mapflare.core/LineDash.toString|toString(){}[0]
+}
+
+final class com.dauvalter.mapflare.core/MapPadding { // com.dauvalter.mapflare.core/MapPadding|null[0]
+    constructor <init>(kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ...) // com.dauvalter.mapflare.core/MapPadding.<init>|<init>(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+
+    final val bottom // com.dauvalter.mapflare.core/MapPadding.bottom|{}bottom[0]
+        final fun <get-bottom>(): kotlin/Double // com.dauvalter.mapflare.core/MapPadding.bottom.<get-bottom>|<get-bottom>(){}[0]
+    final val left // com.dauvalter.mapflare.core/MapPadding.left|{}left[0]
+        final fun <get-left>(): kotlin/Double // com.dauvalter.mapflare.core/MapPadding.left.<get-left>|<get-left>(){}[0]
+    final val right // com.dauvalter.mapflare.core/MapPadding.right|{}right[0]
+        final fun <get-right>(): kotlin/Double // com.dauvalter.mapflare.core/MapPadding.right.<get-right>|<get-right>(){}[0]
+    final val top // com.dauvalter.mapflare.core/MapPadding.top|{}top[0]
+        final fun <get-top>(): kotlin/Double // com.dauvalter.mapflare.core/MapPadding.top.<get-top>|<get-top>(){}[0]
+
+    final fun component1(): kotlin/Double // com.dauvalter.mapflare.core/MapPadding.component1|component1(){}[0]
+    final fun component2(): kotlin/Double // com.dauvalter.mapflare.core/MapPadding.component2|component2(){}[0]
+    final fun component3(): kotlin/Double // com.dauvalter.mapflare.core/MapPadding.component3|component3(){}[0]
+    final fun component4(): kotlin/Double // com.dauvalter.mapflare.core/MapPadding.component4|component4(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ...): com.dauvalter.mapflare.core/MapPadding // com.dauvalter.mapflare.core/MapPadding.copy|copy(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.core/MapPadding.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.core/MapPadding.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.dauvalter.mapflare.core/MapPadding.toString|toString(){}[0]
+
+    final object Companion { // com.dauvalter.mapflare.core/MapPadding.Companion|null[0]
+        final val Zero // com.dauvalter.mapflare.core/MapPadding.Companion.Zero|{}Zero[0]
+            final fun <get-Zero>(): com.dauvalter.mapflare.core/MapPadding // com.dauvalter.mapflare.core/MapPadding.Companion.Zero.<get-Zero>|<get-Zero>(){}[0]
+    }
 }
 
 final class com.dauvalter.mapflare.core/MapSettings { // com.dauvalter.mapflare.core/MapSettings|null[0]

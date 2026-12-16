@@ -11,6 +11,7 @@ import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.MapColor
+import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.ScreenPoint
@@ -111,6 +112,10 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
         mapView.zoomEnabled = settings.isZoomEnabled
         mapView.rotateEnabled = settings.isRotateEnabled
         mapView.pitchEnabled = settings.isTiltEnabled
+    }
+
+    override fun setPadding(padding: MapPadding) {
+        mapView.contentInset = with(padding) { UIEdgeInsetsMake(top, left, bottom, right) }
     }
 
     override fun moveCamera(update: CameraUpdate) = mapView.setCamera(update.toCamera(), animated = false)

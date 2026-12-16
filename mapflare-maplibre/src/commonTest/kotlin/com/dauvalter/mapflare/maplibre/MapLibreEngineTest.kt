@@ -8,6 +8,7 @@ import com.dauvalter.mapflare.core.MapColor
 import com.dauvalter.mapflare.core.MapColorScheme
 import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
+import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MapType
 import com.dauvalter.mapflare.core.MarkerAnchor
@@ -231,6 +232,8 @@ private class FakePlatform : MapLibrePlatform {
     override var cameraPosition = CameraPosition(LatLng(0.0, 0.0), zoom = 3.0)
 
     override fun applyGestures(settings: MapSettings) = Unit
+
+    override fun setPadding(padding: MapPadding) = Unit
 
     override fun moveCamera(update: CameraUpdate) = Unit
 

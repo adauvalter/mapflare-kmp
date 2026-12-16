@@ -13,6 +13,11 @@ import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.testing.MapEngineContract
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.CoreGraphics.CGRectMake
+import platform.Foundation.NSDate
+import platform.Foundation.NSRunLoop
+import platform.Foundation.dateByAddingTimeInterval
+import platform.Foundation.runUntilDate
+import platform.UIKit.UIWindow
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSMapView
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSMapViewOptions
 import kotlin.math.pow
@@ -22,13 +27,23 @@ import kotlin.test.assertTrue
 
 class GoogleMapEngineTest {
     private val berlin = LatLng(52.52, 13.40)
-    private val contract = MapEngineContract(::engine)
+    private val contract = MapEngineContract(::engine).apply {
+        awaitFrame = { NSRunLoop.currentRunLoop.runUntilDate(NSDate().dateByAddingTimeInterval(0.05)) }
+    }
+
+    /** Only a map in a window draws frames. A view does not keep its window. */
+    private val windows = mutableListOf<UIWindow>()
 
     private fun engine(width: Double = 400.0, height: Double = 800.0): GoogleMapEngine {
         // Any text will do: the SDK checks the key only when it loads tiles.
         GoogleMaps.provideApiKey("test")
         val options = GMSMapViewOptions().apply { frame = CGRectMake(0.0, 0.0, width, height) }
-        return GoogleMapEngine(GMSMapView(options))
+        val view = GMSMapView(options)
+        windows += UIWindow(CGRectMake(0.0, 0.0, width, height)).apply {
+            addSubview(view)
+            hidden = false
+        }
+        return GoogleMapEngine(view)
     }
 
     @Test
@@ -42,6 +57,15 @@ class GoogleMapEngineTest {
 
     @Test
     fun fitCrossesTheAntimeridian() = contract.fitCrossesTheAntimeridian()
+
+    @Test
+    fun paddingMovesTheTarget() = contract.paddingMovesTheTarget()
+
+    @Test
+    fun changingThePaddingKeepsTheCameraPosition() = contract.changingThePaddingKeepsTheCameraPosition()
+
+    @Test
+    fun fitStaysInsideThePadding() = contract.fitStaysInsideThePadding()
 
     @Test
     fun screenPointsRoundTrip() = contract.screenPointsRoundTrip()

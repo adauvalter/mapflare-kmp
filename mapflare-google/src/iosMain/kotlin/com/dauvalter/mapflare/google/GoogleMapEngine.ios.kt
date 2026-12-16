@@ -12,6 +12,7 @@ import com.dauvalter.mapflare.core.MapColorScheme
 import com.dauvalter.mapflare.core.MapEngine
 import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
+import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MapType
 import com.dauvalter.mapflare.core.MarkerIcon
@@ -28,6 +29,7 @@ import platform.CoreLocation.CLLocationCoordinate2DMake
 import platform.Foundation.NSNumber
 import platform.QuartzCore.CATransaction
 import platform.UIKit.UIColor
+import platform.UIKit.UIEdgeInsetsMake
 import platform.UIKit.UIUserInterfaceStyle
 import platform.darwin.NSObject
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSCameraPosition
@@ -100,6 +102,13 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
             rotateGestures = settings.isRotateEnabled
             tiltGestures = settings.isTiltEnabled
         }
+    }
+
+    /** The SDK shows it in its next frame, but already reckons with it when it fits bounds. */
+    override fun setPadding(padding: MapPadding) {
+        val position = cameraPosition
+        mapView.padding = with(padding) { UIEdgeInsetsMake(top, left, bottom, right) }
+        moveCamera(CameraUpdate.To(position))
     }
 
     override fun moveCamera(update: CameraUpdate) {

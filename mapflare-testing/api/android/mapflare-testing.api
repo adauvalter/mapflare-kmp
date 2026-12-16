@@ -11,12 +11,15 @@ public final class com/dauvalter/mapflare/testing/FakeMapEngine : com/dauvalter/
 	public final fun getLastCameraUpdate ()Lcom/dauvalter/mapflare/core/CameraUpdate;
 	public final fun getListener ()Lcom/dauvalter/mapflare/core/MapEngineListener;
 	public final fun getObjects ()Ljava/util/Map;
+	public final fun getPadding ()Lcom/dauvalter/mapflare/core/MapPadding;
+	public final fun getPaddingChanges ()I
 	public final fun getSettings ()Lcom/dauvalter/mapflare/core/MapSettings;
 	public fun isGestureActive ()Z
 	public fun moveCamera (Lcom/dauvalter/mapflare/core/CameraUpdate;)V
 	public fun removeObject (Lcom/dauvalter/mapflare/core/MapObject;)V
 	public fun setGestureActive (Z)V
 	public fun setListener (Lcom/dauvalter/mapflare/core/MapEngineListener;)V
+	public fun setPadding (Lcom/dauvalter/mapflare/core/MapPadding;)V
 	public fun toLatLng (Lcom/dauvalter/mapflare/core/ScreenPoint;)Lcom/dauvalter/mapflare/core/LatLng;
 	public fun toScreen (Lcom/dauvalter/mapflare/core/LatLng;)Lcom/dauvalter/mapflare/core/ScreenPoint;
 	public fun updateObject (Lcom/dauvalter/mapflare/core/MapObject;Lcom/dauvalter/mapflare/core/MapObject;)V
@@ -36,9 +39,14 @@ public final class com/dauvalter/mapflare/testing/MapEngineContract {
 	public static final field $stable I
 	public fun <init> (Lkotlin/jvm/functions/Function2;)V
 	public final fun cameraPositionRoundTrips ()V
+	public final fun changingThePaddingKeepsTheCameraPosition ()V
 	public final fun fitCrossesTheAntimeridian ()V
 	public final fun fitShowsTheWholeBounds ()V
+	public final fun fitStaysInsideThePadding ()V
+	public final fun getAwaitFrame ()Lkotlin/jvm/functions/Function0;
+	public final fun paddingMovesTheTarget ()V
 	public final fun screenPointsRoundTrip ()V
+	public final fun setAwaitFrame (Lkotlin/jvm/functions/Function0;)V
 	public final fun zoomHasTheWebMercatorScale ()V
 }
 
