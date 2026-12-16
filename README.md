@@ -138,6 +138,18 @@ Turn a picture with `rotation`. With `isFlat` it lies on the map, turns and tilt
 Marker("car", car.position, carIcon, rotation = car.heading, isFlat = true)
 ```
 
+## Camera limits
+
+```kotlin
+MapView(
+    provider = provider,
+    camera = camera,
+    settings = MapSettings(cameraLimits = CameraLimits(minZoom = 10.0, maxZoom = 17.0, bounds = berlin)),
+)
+```
+
+Neither fingers nor code get the camera out of the limits. `bounds` hold the middle of the map, so what lies just outside can still be seen at the edges.
+
 ## Moving markers by hand
 
 ```kotlin
