@@ -16,6 +16,9 @@ final class com.dauvalter.mapflare.testing/FakeMapEngine : com.dauvalter.mapflar
 
     final var cameraPosition // com.dauvalter.mapflare.testing/FakeMapEngine.cameraPosition|{}cameraPosition[0]
         final fun <get-cameraPosition>(): com.dauvalter.mapflare.core/CameraPosition // com.dauvalter.mapflare.testing/FakeMapEngine.cameraPosition.<get-cameraPosition>|<get-cameraPosition>(){}[0]
+    final var height // com.dauvalter.mapflare.testing/FakeMapEngine.height|{}height[0]
+        final fun <get-height>(): kotlin/Double // com.dauvalter.mapflare.testing/FakeMapEngine.height.<get-height>|<get-height>(){}[0]
+        final fun <set-height>(kotlin/Double) // com.dauvalter.mapflare.testing/FakeMapEngine.height.<set-height>|<set-height>(kotlin.Double){}[0]
     final var isGestureActive // com.dauvalter.mapflare.testing/FakeMapEngine.isGestureActive|{}isGestureActive[0]
         final fun <get-isGestureActive>(): kotlin/Boolean // com.dauvalter.mapflare.testing/FakeMapEngine.isGestureActive.<get-isGestureActive>|<get-isGestureActive>(){}[0]
         final fun <set-isGestureActive>(kotlin/Boolean) // com.dauvalter.mapflare.testing/FakeMapEngine.isGestureActive.<set-isGestureActive>|<set-isGestureActive>(kotlin.Boolean){}[0]
@@ -29,6 +32,9 @@ final class com.dauvalter.mapflare.testing/FakeMapEngine : com.dauvalter.mapflar
         final fun <get-paddingChanges>(): kotlin/Int // com.dauvalter.mapflare.testing/FakeMapEngine.paddingChanges.<get-paddingChanges>|<get-paddingChanges>(){}[0]
     final var settings // com.dauvalter.mapflare.testing/FakeMapEngine.settings|{}settings[0]
         final fun <get-settings>(): com.dauvalter.mapflare.core/MapSettings? // com.dauvalter.mapflare.testing/FakeMapEngine.settings.<get-settings>|<get-settings>(){}[0]
+    final var width // com.dauvalter.mapflare.testing/FakeMapEngine.width|{}width[0]
+        final fun <get-width>(): kotlin/Double // com.dauvalter.mapflare.testing/FakeMapEngine.width.<get-width>|<get-width>(){}[0]
+        final fun <set-width>(kotlin/Double) // com.dauvalter.mapflare.testing/FakeMapEngine.width.<set-width>|<set-width>(kotlin.Double){}[0]
 
     final fun addObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.testing/FakeMapEngine.addObject|addObject(com.dauvalter.mapflare.core.MapObject){}[0]
     final fun applySettings(com.dauvalter.mapflare.core/MapSettings) // com.dauvalter.mapflare.testing/FakeMapEngine.applySettings|applySettings(com.dauvalter.mapflare.core.MapSettings){}[0]

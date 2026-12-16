@@ -3,7 +3,16 @@ package com.dauvalter.mapflare.testing
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.toSize
 import com.dauvalter.mapflare.compose.MapProvider
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
@@ -15,17 +24,29 @@ import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.ScreenPoint
+import kotlin.math.PI
+import kotlin.math.ln
+import kotlin.math.pow
+import kotlin.math.tan
 
 /** A provider for UI tests: shows nothing and records everything in [engine]. */
 public class FakeMapProvider(override val capabilities: Set<MapCapability> = emptySet()) : MapProvider {
     /** The live map, or null before [Host] enters the composition. */
-    public var engine: FakeMapEngine? = null
+    public var engine: FakeMapEngine? by mutableStateOf(null)
         private set
 
     @Composable
     override fun Host(initialCamera: CameraPosition, modifier: Modifier, onReady: (MapEngine) -> Unit) {
-        Box(modifier)
+        val density = LocalDensity.current
+        var size by remember { mutableStateOf(IntSize.Zero) }
+        Box(modifier.onSizeChanged { size = it })
         LaunchedEffect(Unit) { onReady(FakeMapEngine(initialCamera).also { engine = it }) }
+        val viewSize = with(density) { size.toSize().toDpSize() }
+        val current = engine
+        SideEffect {
+            current?.width = viewSize.width.value.toDouble()
+            current?.height = viewSize.height.value.toDouble()
+        }
     }
 }
 
@@ -57,6 +78,10 @@ public class FakeMapEngine(initialCamera: CameraPosition) : MapEngine {
 
     override var cameraPosition: CameraPosition = initialCamera
         private set
+
+    /** The size of the view in dp. [FakeMapProvider] keeps it up to date. */
+    public var width: Double by mutableStateOf(0.0)
+    public var height: Double by mutableStateOf(0.0)
 
     /** Set it to act like an SDK that tells about a gesture only when asked. */
     override var isGestureActive: Boolean = false
@@ -111,7 +136,17 @@ public class FakeMapEngine(initialCamera: CameraPosition) : MapEngine {
         mutableChanges += "remove ${obj.id}"
     }
 
-    override fun toScreen(position: LatLng): ScreenPoint? = null
+    /** In a view of [width] by [height] dp, ignoring bearing, tilt and padding. */
+    override fun toScreen(position: LatLng): ScreenPoint? {
+        val world = 256 * 2.0.pow(cameraPosition.zoom)
+        val target = cameraPosition.target
+        return ScreenPoint(
+            x = width / 2 + (position.longitude - target.longitude) / 360 * world,
+            y = height / 2 + (northing(target) - northing(position)) * world,
+        )
+    }
+
+    private fun northing(position: LatLng) = ln(tan(PI / 4 + position.latitude * PI / 360)) / (2 * PI)
 
     override fun toLatLng(point: ScreenPoint): LatLng? = null
 
