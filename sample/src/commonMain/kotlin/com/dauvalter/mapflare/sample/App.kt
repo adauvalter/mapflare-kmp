@@ -33,7 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -63,6 +66,7 @@ import com.dauvalter.mapflare.sample.race.RaceReplay
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -127,6 +131,7 @@ private fun Playground() {
         val bikeIcon = rememberMarkerIcon(BikePainter, DpSize(18.dp, 18.dp), anchor = MarkerAnchor.Center)
         var event by remember { mutableStateOf("Tap something") }
         var bus by remember { mutableStateOf(route.first()) }
+        var busHeading by remember { mutableStateOf(0f) }
 
         val location by rememberUserLocation()
         val requestLocation = rememberLocationRequest()
@@ -146,7 +151,13 @@ private fun Playground() {
             }
         }
         LaunchedEffect(Unit) {
-            while (true) withFrameMillis { bus = pointOnRoute((it % 10_000) / 10_000.0) }
+            while (true) {
+                withFrameMillis {
+                    val next = pointOnRoute((it % 10_000) / 10_000.0)
+                    if (next != bus) busHeading = headingOf(bus, next)
+                    bus = next
+                }
+            }
         }
 
         Box(Modifier.fillMaxSize()) {
@@ -161,7 +172,15 @@ private fun Playground() {
             ) {
                 Marker("alex", alexanderplatz, title = "Alexanderplatz", snippet = "Shows a callout")
                 Marker("gate", brandenburgGate, color = Color(0xFF2E7D32), onClick = { event = "Marker gate" })
-                Marker("bus", bus, busIcon, zIndex = 1f, onClick = { event = "Marker bus" })
+                Marker(
+                    id = "bus",
+                    position = bus,
+                    icon = busIcon,
+                    rotation = busHeading,
+                    isFlat = true,
+                    zIndex = 1f,
+                    onClick = { event = "Marker bus" },
+                )
                 location?.let {
                     UserLocationMarker(
                         location = it,
@@ -250,14 +269,21 @@ private fun PriceTag(text: String) {
     }
 }
 
-/** A dot in a translucent halo. */
+/** An arrow that points north in a translucent halo. */
 private object BusPainter : Painter() {
     override val intrinsicSize = Size.Unspecified
 
     override fun DrawScope.onDraw() {
         drawCircle(Color(0x551565C0))
-        drawCircle(Color.White, radius = size.minDimension * 0.3f)
-        drawCircle(Color(0xFF1565C0), radius = size.minDimension * 0.22f)
+        val arrow = Path().apply {
+            moveTo(size.width * 0.5f, size.height * 0.1f)
+            lineTo(size.width * 0.8f, size.height * 0.82f)
+            lineTo(size.width * 0.5f, size.height * 0.66f)
+            lineTo(size.width * 0.2f, size.height * 0.82f)
+            close()
+        }
+        drawPath(arrow, Color(0xFF1565C0))
+        drawPath(arrow, Color.White, style = Stroke(size.width * 0.05f, join = StrokeJoin.Round))
     }
 }
 
@@ -290,6 +316,12 @@ private fun pointOnRoute(progress: Double): LatLng {
         from.latitude + (to.latitude - from.latitude) * t,
         from.longitude + (to.longitude - from.longitude) * t,
     )
+}
+
+/** Degrees clockwise from north. Good enough for a few metres. */
+private fun headingOf(from: LatLng, to: LatLng): Float {
+    val east = (to.longitude - from.longitude) * cos(from.latitude * PI / 180)
+    return (atan2(east, to.latitude - from.latitude) * 180 / PI).toFloat()
 }
 
 private fun Double.short(): String = ((this * 1000).roundToInt() / 1000.0).toString()
