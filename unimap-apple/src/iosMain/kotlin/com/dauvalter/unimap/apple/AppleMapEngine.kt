@@ -1,0 +1,448 @@
+@file:OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+
+package com.dauvalter.unimap.apple
+
+import com.dauvalter.unimap.core.CameraPosition
+import com.dauvalter.unimap.core.CameraUpdate
+import com.dauvalter.unimap.core.LatLng
+import com.dauvalter.unimap.core.MapColor
+import com.dauvalter.unimap.core.MapColorScheme
+import com.dauvalter.unimap.core.MapEngine
+import com.dauvalter.unimap.core.MapEngineListener
+import com.dauvalter.unimap.core.MapObject
+import com.dauvalter.unimap.core.MapSettings
+import com.dauvalter.unimap.core.MapType
+import com.dauvalter.unimap.core.ScreenPoint
+import com.dauvalter.unimap.core.cutIntoDashes
+import com.dauvalter.unimap.core.hitTestShapes
+import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.CValue
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCAction
+import kotlinx.cinterop.ObjCSignatureOverride
+import kotlinx.cinterop.useContents
+import kotlinx.coroutines.suspendCancellableCoroutine
+import platform.CoreGraphics.CGLineCap
+import platform.CoreGraphics.CGPoint
+import platform.CoreGraphics.CGPointMake
+import platform.MapKit.MKAnnotationProtocol
+import platform.MapKit.MKAnnotationView
+import platform.MapKit.MKMapCamera
+import platform.MapKit.MKMapTypeHybrid
+import platform.MapKit.MKMapTypeSatellite
+import platform.MapKit.MKMapTypeStandard
+import platform.MapKit.MKMapView
+import platform.MapKit.MKMapViewDelegateProtocol
+import platform.MapKit.MKMarkerAnnotationView
+import platform.MapKit.MKMultiPolyline
+import platform.MapKit.MKMultiPolylineRenderer
+import platform.MapKit.MKOverlayPathRenderer
+import platform.MapKit.MKOverlayProtocol
+import platform.MapKit.MKOverlayRenderer
+import platform.MapKit.MKPointAnnotation
+import platform.MapKit.MKPolygon
+import platform.MapKit.MKPolygonRenderer
+import platform.MapKit.MKPolyline
+import platform.MapKit.MKPolylineRenderer
+import platform.MapKit.insertOverlay
+import platform.MapKit.removeOverlay
+import platform.MapKit.rendererForOverlay
+import platform.UIKit.UIColor
+import platform.UIKit.UIEdgeInsetsMake
+import platform.UIKit.UIGestureRecognizer
+import platform.UIKit.UIGestureRecognizerDelegateProtocol
+import platform.UIKit.UIGestureRecognizerStateBegan
+import platform.UIKit.UIGestureRecognizerStateChanged
+import platform.UIKit.UIGestureRecognizerStateEnded
+import platform.UIKit.UILongPressGestureRecognizer
+import platform.UIKit.UITapGestureRecognizer
+import platform.UIKit.UIUserInterfaceStyle
+import platform.UIKit.UIView
+import platform.UIKit.UIViewAnimationOptionAllowUserInteraction
+import platform.UIKit.UIViewAnimationOptionCurveEaseInOut
+import platform.UIKit.gestureRecognizers
+import platform.darwin.NSObject
+import platform.Foundation.NSSelectorFromString
+import kotlin.coroutines.resume
+import kotlin.math.abs
+
+/** @property mapView The native map, for anything the common API does not cover. Its delegate is taken. */
+public class AppleMapEngine internal constructor(public val mapView: MKMapView) : MapEngine {
+    /** [overlays] lie next to each other on the map, bottom first. */
+    private class Shape(var obj: MapObject, var overlays: List<MKOverlayProtocol>)
+
+    private var listener: MapEngineListener? = null
+    private val annotations = HashMap<String, ObjectAnnotation>()
+
+    /** In drawing order, the same as the map's own overlay list. */
+    private val shapes = mutableListOf<Shape>()
+    private var dashZoom = 0.0
+
+    // MapKit and UIKit hold both weakly.
+    private val delegate = MapDelegate(this)
+    private val gestures = MapGestures(this)
+
+    init {
+        mapView.delegate = delegate
+        gestures.install(mapView)
+    }
+
+    override val cameraPosition: CameraPosition
+        get() {
+            val camera = mapView.camera
+            val target = camera.centerCoordinate.toCoreOrNull() ?: LatLng(0.0, 0.0)
+            return CameraPosition(
+                target = target,
+                zoom = distanceToZoom(camera.centerCoordinateDistance, target.latitude, viewHeight),
+                bearing = camera.heading,
+                tilt = camera.pitch.coerceIn(0.0, 90.0),
+            )
+        }
+
+    private val viewHeight: Double get() = mapView.bounds.useContents { size.height }
+
+    override fun setListener(listener: MapEngineListener?) {
+        this.listener = listener
+    }
+
+    override fun applySettings(settings: MapSettings) {
+        mapView.mapType = when (settings.mapType) {
+            MapType.Standard, MapType.Terrain -> MKMapTypeStandard
+            MapType.Satellite -> MKMapTypeSatellite
+            MapType.Hybrid -> MKMapTypeHybrid
+        }
+        mapView.overrideUserInterfaceStyle = when (settings.colorScheme) {
+            MapColorScheme.System -> UIUserInterfaceStyle.UIUserInterfaceStyleUnspecified
+            MapColorScheme.Light -> UIUserInterfaceStyle.UIUserInterfaceStyleLight
+            MapColorScheme.Dark -> UIUserInterfaceStyle.UIUserInterfaceStyleDark
+        }
+        mapView.showsTraffic = settings.isTrafficEnabled
+        mapView.showsCompass = settings.isCompassEnabled
+        mapView.scrollEnabled = settings.isScrollEnabled
+        mapView.zoomEnabled = settings.isZoomEnabled
+        mapView.rotateEnabled = settings.isRotateEnabled
+        mapView.pitchEnabled = settings.isTiltEnabled
+    }
+
+    override fun moveCamera(update: CameraUpdate) {
+        when (update) {
+            is CameraUpdate.To -> mapView.setCamera(update.position.toCamera(), animated = false)
+            is CameraUpdate.Fit -> {
+                val inset = update.padding
+                mapView.setVisibleMapRect(
+                    update.bounds.toMapRect(),
+                    edgePadding = UIEdgeInsetsMake(inset, inset, inset, inset),
+                    animated = false,
+                )
+            }
+        }
+    }
+
+    override suspend fun animateCamera(update: CameraUpdate, durationMillis: Int) {
+        if (durationMillis <= 0) return moveCamera(update)
+        suspendCancellableCoroutine { continuation ->
+            UIView.animateWithDuration(
+                duration = durationMillis / 1000.0,
+                delay = 0.0,
+                options = UIViewAnimationOptionCurveEaseInOut or UIViewAnimationOptionAllowUserInteraction,
+                animations = { moveCamera(update) },
+                completion = { if (continuation.isActive) continuation.resume(Unit) },
+            )
+            continuation.invokeOnCancellation { mapView.setCamera(mapView.camera, animated = false) }
+        }
+    }
+
+    override fun addObject(obj: MapObject) {
+        when (obj) {
+            is MapObject.Marker -> {
+                val annotation = ObjectAnnotation(obj)
+                annotations[obj.id] = annotation
+                mapView.addAnnotation(annotation)
+            }
+            else -> addShape(obj)
+        }
+    }
+
+    override fun updateObject(old: MapObject, new: MapObject) {
+        if (new is MapObject.Marker) {
+            val annotation = annotations.getValue(new.id)
+            annotation.update(new)
+            (mapView.viewForAnnotation(annotation) as? MKMarkerAnnotationView)?.style(new)
+            return
+        }
+        val shape = shapes.first { it.obj.id == new.id }
+        if (old.zIndex == new.zIndex && old.hasGeometryOf(new)) {
+            shape.obj = new
+            for (overlay in shape.overlays) {
+                (mapView.rendererForOverlay(overlay) as? MKOverlayPathRenderer)?.let {
+                    it.style(new)
+                    it.setNeedsDisplay()
+                }
+            }
+        } else {
+            // MapKit overlays cannot change their points.
+            removeObject(old)
+            addShape(new)
+        }
+    }
+
+    override fun removeObject(obj: MapObject) {
+        if (obj is MapObject.Marker) {
+            annotations.remove(obj.id)?.let(mapView::removeAnnotation)
+        } else {
+            val index = shapes.indexOfFirst { it.obj.id == obj.id }
+            if (index >= 0) shapes.removeAt(index).overlays.forEach(mapView::removeOverlay)
+        }
+    }
+
+    private fun addShape(obj: MapObject) {
+        val index = shapes.indexOfFirst { it.obj.zIndex > obj.zIndex }.let { if (it < 0) shapes.size else it }
+        val shape = Shape(obj, createOverlays(obj))
+        shapes.add(index, shape)
+        insertOverlays(shape)
+    }
+
+    /**
+     * MapKit draws dashed lines and outlined polygons as bitmaps, which it stretches up to twice
+     * between zoom levels, so their lines get too thick. Solid lines and plain fills stay sharp:
+     * dashes become short solid lines and an outline becomes a line of its own.
+     */
+    private fun createOverlays(obj: MapObject): List<MKOverlayProtocol> = when (obj) {
+        is MapObject.Polyline -> {
+            val dash = obj.dash
+            if (dash == null) {
+                listOf(obj.points.toPolyline())
+            } else {
+                listOf(cutIntoDashes(obj.points, dash, currentDashZoom()).toMultiPolyline())
+            }
+        }
+        is MapObject.Polygon -> {
+            val rings = (listOf(obj.points) + obj.holes).filter { it.isNotEmpty() }
+            listOf(obj.points.toPolygon(obj.holes), rings.map { it + it.first() }.toMultiPolyline())
+        }
+        is MapObject.Marker -> error("Markers are annotations, not overlays")
+    }
+
+    private fun insertOverlays(shape: Shape) {
+        val start = shapes.takeWhile { it !== shape }.sumOf { it.overlays.size }
+        shape.overlays.forEachIndexed { i, overlay -> mapView.insertOverlay(overlay, atIndex = (start + i).toULong()) }
+    }
+
+    /** All dashed lines share one zoom, so that a line added later looks the same. */
+    private fun currentDashZoom(): Double {
+        if (shapes.none { it.isDashed }) dashZoom = cameraPosition.zoom
+        return dashZoom
+    }
+
+    private val Shape.isDashed: Boolean get() = (obj as? MapObject.Polyline)?.dash != null
+
+    private fun refreshDashes(minZoomChange: Double) {
+        if (shapes.none { it.isDashed }) return
+        val zoom = cameraPosition.zoom
+        if (abs(zoom - dashZoom) < minZoomChange) return
+        dashZoom = zoom
+        for (shape in shapes) {
+            if (!shape.isDashed) continue
+            val old = shape.overlays
+            shape.overlays = createOverlays(shape.obj)
+            // In this order the line never disappears.
+            insertOverlays(shape)
+            old.forEach(mapView::removeOverlay)
+        }
+    }
+
+    override fun toScreen(position: LatLng): ScreenPoint? =
+        mapView.convertCoordinate(position.toApple(), toPointToView = mapView).useContents {
+            if (x.isFinite() && y.isFinite()) ScreenPoint(x, y) else null
+        }
+
+    override fun toLatLng(point: ScreenPoint): LatLng? = toLatLng(CGPointMake(point.x, point.y))
+
+    private fun toLatLng(point: CValue<CGPoint>): LatLng? =
+        mapView.convertPoint(point, toCoordinateFromView = mapView).toCoreOrNull()
+
+    private fun CameraPosition.toCamera(): MKMapCamera = MKMapCamera.cameraLookingAtCenterCoordinate(
+        centerCoordinate = target.toApple(),
+        fromDistance = zoomToDistance(zoom, target.latitude, viewHeight),
+        pitch = tilt,
+        heading = bearing,
+    )
+
+    internal fun onMoveStarted() {
+        // MapKit does not say who moves the camera, so look whether one of its recognizers is active.
+        val byGesture = (listOf(mapView) + mapView.subviews).any { view ->
+            (view as UIView).gestureRecognizers.orEmpty().any {
+                val state = (it as UIGestureRecognizer).state
+                state == UIGestureRecognizerStateBegan || state == UIGestureRecognizerStateChanged ||
+                    state == UIGestureRecognizerStateEnded
+            }
+        }
+        listener?.onCameraMoveStarted(byGesture)
+    }
+
+    internal fun onMove() {
+        refreshDashes(minZoomChange = 0.25)
+        listener?.onCameraMove(cameraPosition)
+    }
+
+    internal fun onIdle() {
+        refreshDashes(minZoomChange = 0.01)
+        listener?.onCameraIdle(cameraPosition)
+    }
+
+    internal fun rendererFor(overlay: MKOverlayProtocol): MKOverlayRenderer {
+        val shape = shapes.firstOrNull { overlay in it.overlays } ?: return MKOverlayRenderer(overlay)
+        val renderer = when (overlay) {
+            is MKPolyline -> MKPolylineRenderer(polyline = overlay)
+            is MKMultiPolyline -> MKMultiPolylineRenderer(multiPolyline = overlay)
+            is MKPolygon -> MKPolygonRenderer(polygon = overlay)
+            else -> return MKOverlayRenderer(overlay)
+        }
+        renderer.style(shape.obj)
+        return renderer
+    }
+
+    internal fun viewFor(annotation: ObjectAnnotation): MKAnnotationView {
+        val view = mapView.dequeueReusableAnnotationViewWithIdentifier(MARKER_REUSE_ID) as? MKMarkerAnnotationView
+            ?: MKMarkerAnnotationView(annotation, MARKER_REUSE_ID)
+        view.annotation = annotation
+        view.style(annotation.obj)
+        return view
+    }
+
+    internal fun onMarkerSelected(annotation: ObjectAnnotation) {
+        if (!annotation.obj.clickable) return
+        // Otherwise the pin stays selected and the next tap on it is not reported.
+        mapView.deselectAnnotation(annotation, animated = false)
+        listener?.onObjectClick(annotation.obj.id)
+    }
+
+    internal fun onTap(point: CValue<CGPoint>) {
+        val tap = point.useContents { ScreenPoint(x, y) }
+        val shape = hitTestShapes(shapes.map { it.obj }, tap, toScreen = ::toScreen)
+        if (shape != null) {
+            listener?.onObjectClick(shape.id)
+        } else {
+            toLatLng(point)?.let { listener?.onMapClick(it) }
+        }
+    }
+
+    internal fun onLongPress(point: CValue<CGPoint>) {
+        toLatLng(point)?.let { listener?.onMapLongClick(it) }
+    }
+}
+
+private const val MARKER_REUSE_ID = "unimap-marker"
+
+internal class ObjectAnnotation(obj: MapObject.Marker) : MKPointAnnotation() {
+    var obj: MapObject.Marker = obj
+        private set
+
+    init {
+        update(obj)
+    }
+
+    fun update(new: MapObject.Marker) {
+        obj = new
+        setCoordinate(new.position.toApple())
+        setTitle(new.title)
+        setSubtitle(new.snippet)
+    }
+}
+
+private fun MKMarkerAnnotationView.style(marker: MapObject.Marker) {
+    markerTintColor = marker.color?.toUIColor()
+    alpha = marker.alpha.toDouble()
+    zPriority = marker.zIndex
+    canShowCallout = !marker.clickable && marker.title != null
+    // MapKit otherwise hides pins that overlap, which other SDKs do not do.
+    displayPriority = platform.MapKit.MKFeatureDisplayPriorityRequired
+}
+
+private fun MKOverlayPathRenderer.style(obj: MapObject) {
+    when (obj) {
+        is MapObject.Polyline -> {
+            stroke(obj.color, obj.width)
+            lineCap = if (obj.dash == null) CGLineCap.kCGLineCapRound else CGLineCap.kCGLineCapButt
+        }
+        is MapObject.Polygon ->
+            if (this is MKPolygonRenderer) {
+                fillColor = obj.fillColor.toUIColor()
+            } else {
+                stroke(obj.strokeColor, obj.strokeWidth)
+            }
+        is MapObject.Marker -> Unit
+    }
+}
+
+/** MapKit takes a width of 0 for the width of a road. */
+private fun MKOverlayPathRenderer.stroke(color: MapColor, width: Double) {
+    strokeColor = if (width > 0) color.toUIColor() else UIColor.clearColor
+    lineWidth = width
+}
+
+private fun MapObject.hasGeometryOf(other: MapObject): Boolean = when (this) {
+    is MapObject.Polyline -> other is MapObject.Polyline && points == other.points && dash == other.dash
+    is MapObject.Polygon -> other is MapObject.Polygon && points == other.points && holes == other.holes
+    is MapObject.Marker -> false
+}
+
+private class MapDelegate(private val engine: AppleMapEngine) : NSObject(), MKMapViewDelegateProtocol {
+    @ObjCSignatureOverride
+    override fun mapView(mapView: MKMapView, regionWillChangeAnimated: Boolean) = engine.onMoveStarted()
+
+    override fun mapViewDidChangeVisibleRegion(mapView: MKMapView) = engine.onMove()
+
+    @ObjCSignatureOverride
+    override fun mapView(mapView: MKMapView, regionDidChangeAnimated: Boolean) = engine.onIdle()
+
+    override fun mapView(mapView: MKMapView, viewForAnnotation: MKAnnotationProtocol): MKAnnotationView? =
+        (viewForAnnotation as? ObjectAnnotation)?.let(engine::viewFor)
+
+    override fun mapView(mapView: MKMapView, rendererForOverlay: MKOverlayProtocol): MKOverlayRenderer =
+        engine.rendererFor(rendererForOverlay)
+
+    override fun mapView(mapView: MKMapView, didSelectAnnotationView: MKAnnotationView) {
+        (didSelectAnnotationView.annotation as? ObjectAnnotation)?.let(engine::onMarkerSelected)
+    }
+}
+
+/** MapKit reports taps on pins only, so taps on the map and on shapes are recognized here. */
+private class MapGestures(private val engine: AppleMapEngine) : NSObject(), UIGestureRecognizerDelegateProtocol {
+    fun install(mapView: MKMapView) {
+        val doubleTap = UITapGestureRecognizer(this, null).apply { numberOfTapsRequired = 2u }
+        val tap = UITapGestureRecognizer(this, NSSelectorFromString("onTap:"))
+        // A double tap zooms, so it must not count as a click.
+        tap.requireGestureRecognizerToFail(doubleTap)
+        val longPress = UILongPressGestureRecognizer(this, NSSelectorFromString("onLongPress:"))
+        for (recognizer in listOf(doubleTap, tap, longPress)) {
+            recognizer.delegate = this
+            recognizer.cancelsTouchesInView = false
+            mapView.addGestureRecognizer(recognizer)
+        }
+    }
+
+    @ObjCAction
+    fun onTap(recognizer: UITapGestureRecognizer) {
+        val point = recognizer.locationInView(engine.mapView)
+        if (!isOnAnnotation(point)) engine.onTap(point)
+    }
+
+    @ObjCAction
+    fun onLongPress(recognizer: UILongPressGestureRecognizer) {
+        if (recognizer.state != UIGestureRecognizerStateBegan) return
+        val point = recognizer.locationInView(engine.mapView)
+        if (!isOnAnnotation(point)) engine.onLongPress(point)
+    }
+
+    private fun isOnAnnotation(point: CValue<CGPoint>): Boolean {
+        val touched = engine.mapView.hitTest(point, withEvent = null)
+        return generateSequence(touched) { it.superview }.any { it is MKAnnotationView }
+    }
+
+    @ObjCSignatureOverride
+    override fun gestureRecognizer(
+        gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWithGestureRecognizer: UIGestureRecognizer,
+    ): Boolean = true
+}

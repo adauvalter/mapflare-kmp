@@ -18,3 +18,4 @@ rootProject.name = "kmp-unimap"
 include(":unimap-core")
 include(":unimap-compose")
 include(":unimap-testing")
+include(":unimap-apple")

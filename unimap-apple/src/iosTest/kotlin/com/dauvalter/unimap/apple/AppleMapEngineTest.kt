@@ -1,0 +1,88 @@
+@file:OptIn(ExperimentalForeignApi::class)
+
+package com.dauvalter.unimap.apple
+
+import com.dauvalter.unimap.core.LatLng
+import com.dauvalter.unimap.core.LineDash
+import com.dauvalter.unimap.core.MapColor
+import com.dauvalter.unimap.core.MapObject
+import com.dauvalter.unimap.testing.MapEngineContract
+import kotlinx.cinterop.ExperimentalForeignApi
+import platform.CoreGraphics.CGRectMake
+import platform.MapKit.MKMapView
+import platform.MapKit.MKMultiPolyline
+import platform.MapKit.MKPolygon
+import platform.MapKit.MKPolyline
+import platform.MapKit.overlays
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+class AppleMapEngineTest {
+    private val berlin = LatLng(52.52, 13.40)
+
+    private fun engine(width: Double = 400.0, height: Double = 800.0) =
+        AppleMapEngine(MKMapView(CGRectMake(0.0, 0.0, width, height)))
+
+    private val contract = MapEngineContract(::engine)
+
+    @Test
+    fun zoomHasTheWebMercatorScale() = contract.zoomHasTheWebMercatorScale()
+
+    @Test
+    fun cameraPositionRoundTrips() = contract.cameraPositionRoundTrips()
+
+    @Test
+    fun fitShowsTheWholeBounds() = contract.fitShowsTheWholeBounds()
+
+    @Test
+    fun screenPointsRoundTrip() = contract.screenPointsRoundTrip()
+
+    @Test
+    fun shapesAreOrderedByZIndexAndKeepTheirOverlayOnRestyle() {
+        val engine = engine()
+        val points = listOf(berlin, LatLng(52.53, 13.41), LatLng(52.50, 13.45))
+        val line = MapObject.Polyline("line", points, MapColor(-1), 4.0, zIndex = 2f)
+        val area = MapObject.Polygon(
+            "area", points, fillColor = MapColor(-1), strokeColor = MapColor(-1), strokeWidth = 1.0, zIndex = 1f,
+        )
+        engine.addObject(line)
+        engine.addObject(area)
+        val before = engine.mapView.overlays
+        assertEquals(listOf("MKPolygon", "MKMultiPolyline", "MKPolyline"), engine.overlayTypes())
+
+        val red = line.copy(color = MapColor(0xFFFF0000.toInt()))
+        engine.updateObject(line, red)
+        assertEquals(before, engine.mapView.overlays)
+
+        val dashedBelow = red.copy(dash = LineDash(4.0, 4.0), zIndex = 0f)
+        engine.updateObject(red, dashedBelow)
+        assertEquals(listOf("MKMultiPolyline", "MKPolygon", "MKMultiPolyline"), engine.overlayTypes())
+        engine.removeObject(area)
+        assertEquals(listOf("MKMultiPolyline"), engine.overlayTypes())
+        engine.removeObject(dashedBelow)
+        assertEquals(emptyList(), engine.overlayTypes())
+    }
+
+    private fun AppleMapEngine.overlayTypes() = mapView.overlays.map {
+        when (it) {
+            is MKPolyline -> "MKPolyline"
+            is MKMultiPolyline -> "MKMultiPolyline"
+            is MKPolygon -> "MKPolygon"
+            else -> "other"
+        }
+    }
+
+    @Test
+    fun movingAMarkerKeepsItsAnnotation() {
+        val engine = engine()
+        val marker = MapObject.Marker("a", berlin)
+        engine.addObject(marker)
+        val before = engine.mapView.annotations.single()
+        engine.updateObject(marker, marker.copy(position = LatLng(1.0, 2.0)))
+        assertSame(before, engine.mapView.annotations.single())
+        engine.removeObject(marker)
+        assertEquals(0, engine.mapView.annotations.size)
+    }
+}
