@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "kmp-unimap"
 
+include(":unimap-core")
