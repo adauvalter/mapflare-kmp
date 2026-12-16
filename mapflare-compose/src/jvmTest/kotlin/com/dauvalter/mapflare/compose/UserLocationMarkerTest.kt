@@ -16,7 +16,6 @@ import com.dauvalter.mapflare.testing.FakeMapEngine
 import com.dauvalter.mapflare.testing.FakeMapProvider
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -156,8 +155,9 @@ class UserLocationMarkerTest {
         show()
         val east: MarkerIcon = engine().dot.icon
         camera.moveTo(camera.position.copy(zoom = 12.0))
+        assertEquals(90f, engine().dot.rotation)
+        camera.moveTo(camera.position.copy(bearing = 100.0))
+        assertEquals(350f, engine().dot.rotation)
         assertSame(east, engine().dot.icon)
-        camera.moveTo(camera.position.copy(bearing = 90.0))
-        assertNotSame(east, engine().dot.icon)
     }
 }
