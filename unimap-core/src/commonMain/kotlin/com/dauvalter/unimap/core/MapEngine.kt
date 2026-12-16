@@ -27,6 +27,9 @@ public interface MapEngine {
 
     public fun removeObject(obj: MapObject)
 
+    /** Ends a batch of object calls. An engine that draws many objects at once can wait for it. */
+    public fun flush() {}
+
     /** Null while the map cannot project the point. */
     public fun toScreen(position: LatLng): ScreenPoint?
 

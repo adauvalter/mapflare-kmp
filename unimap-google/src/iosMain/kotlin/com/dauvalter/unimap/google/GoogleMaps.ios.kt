@@ -17,7 +17,7 @@ public actual object GoogleMaps : MapProvider {
     private var hasApiKey = false
 
     actual override val capabilities: Set<MapCapability> =
-        setOf(MapCapability.Terrain, MapCapability.ExactMarkerColor)
+        MapCapability.entries.toSet()
 
     /**
      * Call it on the main thread before the first map is shown, for example when the app starts.

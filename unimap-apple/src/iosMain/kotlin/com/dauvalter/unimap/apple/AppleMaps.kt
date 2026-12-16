@@ -14,7 +14,8 @@ import platform.MapKit.MKMapView
 
 /** Apple Maps (MapKit) on iOS. Needs no key. */
 public object AppleMaps : MapProvider {
-    override val capabilities: Set<MapCapability> = setOf(MapCapability.ExactMarkerColor)
+    override val capabilities: Set<MapCapability> =
+        setOf(MapCapability.Satellite, MapCapability.Traffic, MapCapability.ExactMarkerColor)
 
     @OptIn(ExperimentalForeignApi::class)
     @Composable

@@ -39,6 +39,13 @@ class SceneReconcilerTest {
     }
 
     @Test
+    fun everyBatchEndsWithOneFlush() {
+        applied(marker("a"), marker("b"))
+        applied(marker("c"))
+        assertEquals(2, engine.flushes)
+    }
+
+    @Test
     fun duplicateIdsFail() {
         val error = assertFailsWith<IllegalStateException> { applied(marker("a"), marker("a", latitude = 1.0)) }
         assertEquals(true, error.message?.contains("\"a\""))
@@ -47,6 +54,11 @@ class SceneReconcilerTest {
 
 private class LoggingEngine : MapEngine {
     val log = mutableListOf<String>()
+    var flushes = 0
+
+    override fun flush() {
+        flushes++
+    }
 
     override val cameraPosition = CameraPosition(LatLng(0.0, 0.0))
 

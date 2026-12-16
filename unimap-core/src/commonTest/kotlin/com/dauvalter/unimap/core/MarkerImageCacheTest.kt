@@ -8,7 +8,8 @@ import kotlin.test.assertSame
 
 class MarkerImageCacheTest {
     private var created = 0
-    private val cache = MarkerImageCache {
+    private val removed = mutableListOf<Any>()
+    private val cache = MarkerImageCache(onRemoved = { removed += it }) {
         created++
         Any()
     }
@@ -31,7 +32,9 @@ class MarkerImageCacheTest {
         cache.release(image)
         assertSame(first, cache.acquire(image))
         cache.release(image)
+        assertEquals(emptyList(), removed)
         cache.release(image)
+        assertEquals(listOf(first), removed)
         assertNotSame(first, cache.acquire(image))
     }
 

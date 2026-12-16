@@ -43,7 +43,10 @@ public data class MarkerAnchor(val x: Float, val y: Float) {
  * For provider authors: the native pictures of the markers on one map. Markers with the same image
  * share one native picture, which goes away with the last of them.
  */
-public class MarkerImageCache<N : Any>(private val create: (MarkerIcon.Image) -> N) {
+public class MarkerImageCache<N : Any>(
+    private val onRemoved: (N) -> Unit = {},
+    private val create: (MarkerIcon.Image) -> N,
+) {
     private class Entry<N>(val native: N, var users: Int)
 
     private val entries = HashMap<MarkerIcon.Image, Entry<N>>()
@@ -57,6 +60,8 @@ public class MarkerImageCache<N : Any>(private val create: (MarkerIcon.Image) ->
 
     public fun release(image: MarkerIcon.Image) {
         val entry = checkNotNull(entries[image]) { "released an image that was not acquired" }
-        if (--entry.users == 0) entries.remove(image)
+        if (--entry.users > 0) return
+        entries.remove(image)
+        onRemoved(entry.native)
     }
 }

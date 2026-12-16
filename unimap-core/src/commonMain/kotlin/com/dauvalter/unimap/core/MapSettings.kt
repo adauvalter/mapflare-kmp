@@ -20,6 +20,12 @@ public enum class MapCapability {
     /** [MapType.Terrain]. Without it the map shows [MapType.Standard]. */
     Terrain,
 
+    /** [MapType.Satellite] and [MapType.Hybrid]. Without it the map shows [MapType.Standard]. */
+    Satellite,
+
+    /** [MapSettings.isTrafficEnabled]. Without it nothing happens. */
+    Traffic,
+
     /** Pins take the exact marker colour, not just its hue. */
     ExactMarkerColor,
 }

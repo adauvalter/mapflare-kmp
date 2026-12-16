@@ -21,7 +21,8 @@ import com.google.android.gms.maps.GoogleMapOptions
 import com.google.android.gms.maps.MapView
 
 public actual object GoogleMaps : MapProvider {
-    actual override val capabilities: Set<MapCapability> = setOf(MapCapability.Terrain)
+    actual override val capabilities: Set<MapCapability> =
+        setOf(MapCapability.Terrain, MapCapability.Satellite, MapCapability.Traffic)
 
     @Composable
     actual override fun Host(initialCamera: CameraPosition, modifier: Modifier, onReady: (MapEngine) -> Unit) {

@@ -25,6 +25,7 @@ public class SceneReconciler(private val engine: MapEngine) {
             }
         }
         current = next
+        engine.flush()
     }
 
     private fun MapObject.hasTypeOf(other: MapObject): Boolean = type == other.type
