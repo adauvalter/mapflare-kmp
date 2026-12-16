@@ -1,0 +1,74 @@
+public final class com/dauvalter/mapflare/geojson/GeoJson {
+	public static final field $stable I
+	public static final field Companion Lcom/dauvalter/mapflare/geojson/GeoJson$Companion;
+	public fun <init> (Ljava/util/List;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Lcom/dauvalter/mapflare/geojson/GeoJson;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/geojson/GeoJson;Ljava/util/List;ILjava/lang/Object;)Lcom/dauvalter/mapflare/geojson/GeoJson;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAreas ()Ljava/util/List;
+	public final fun getBounds ()Lcom/dauvalter/mapflare/core/LatLngBounds;
+	public final fun getFeatures ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/geojson/GeoJson$Companion {
+	public final fun parse (Ljava/lang/String;)Lcom/dauvalter/mapflare/geojson/GeoJson;
+}
+
+public final class com/dauvalter/mapflare/geojson/GeoJsonFeature {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;)Lcom/dauvalter/mapflare/geojson/GeoJsonFeature;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/geojson/GeoJsonFeature;Ljava/lang/String;Ljava/util/List;Ljava/util/List;Ljava/util/List;Ljava/util/Map;ILjava/lang/Object;)Lcom/dauvalter/mapflare/geojson/GeoJsonFeature;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAreas ()Ljava/util/List;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLines ()Ljava/util/List;
+	public final fun getPoints ()Ljava/util/List;
+	public final fun getProperties ()Ljava/util/Map;
+	public fun hashCode ()I
+	public final fun number (Ljava/lang/String;)Ljava/lang/Double;
+	public final fun string (Ljava/lang/String;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/geojson/GeoJsonLayerKt {
+	public static final fun GeoJsonLayer (Lcom/dauvalter/mapflare/compose/MapScope;Lcom/dauvalter/mapflare/geojson/GeoJson;Ljava/lang/String;FLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/dauvalter/mapflare/geojson/GeoJsonStyle {
+	public static final field $stable I
+	public static final field Companion Lcom/dauvalter/mapflare/geojson/GeoJsonStyle$Companion;
+	public fun <init> ()V
+	public synthetic fun <init> (JFJJLcom/dauvalter/mapflare/core/MarkerIcon$Image;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JFJJLcom/dauvalter/mapflare/core/MarkerIcon$Image;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2-D9Ej5fM ()F
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun component5 ()Lcom/dauvalter/mapflare/core/MarkerIcon$Image;
+	public final fun copy-Lh3a_2c (JFJJLcom/dauvalter/mapflare/core/MarkerIcon$Image;)Lcom/dauvalter/mapflare/geojson/GeoJsonStyle;
+	public static synthetic fun copy-Lh3a_2c$default (Lcom/dauvalter/mapflare/geojson/GeoJsonStyle;JFJJLcom/dauvalter/mapflare/core/MarkerIcon$Image;ILjava/lang/Object;)Lcom/dauvalter/mapflare/geojson/GeoJsonStyle;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFillColor-0d7_KjU ()J
+	public final fun getIcon ()Lcom/dauvalter/mapflare/core/MarkerIcon$Image;
+	public final fun getMarkerColor-0d7_KjU ()J
+	public final fun getStrokeColor-0d7_KjU ()J
+	public final fun getStrokeWidth-D9Ej5fM ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/geojson/GeoJsonStyle$Companion {
+	public final fun of (Lcom/dauvalter/mapflare/geojson/GeoJsonFeature;)Lcom/dauvalter/mapflare/geojson/GeoJsonStyle;
+}
+
