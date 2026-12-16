@@ -2,6 +2,7 @@
 
 package com.dauvalter.mapflare.google
 
+import com.dauvalter.mapflare.compose.TileLoader
 import com.dauvalter.mapflare.compose.takeMapSnapshot
 import com.dauvalter.mapflare.compose.toUIImage
 import com.dauvalter.mapflare.core.CameraLimits
@@ -34,8 +35,12 @@ import platform.Foundation.NSNumber
 import platform.QuartzCore.CATransaction
 import platform.UIKit.UIColor
 import platform.UIKit.UIEdgeInsetsMake
+import platform.UIKit.UIImage
+import platform.UIKit.UIScreen
 import platform.UIKit.UIUserInterfaceStyle
 import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSCameraPosition
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSCameraUpdate
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSCoordinateBounds
@@ -51,7 +56,10 @@ import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSPolyline
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSStrokeStyle
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSStyleSpan
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSStyleSpans
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSTileLayer
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSTileReceiverProtocol
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.animateWithCameraUpdate
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.kGMSTileLayerNoTile
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.kGMSTypeHybrid
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.kGMSTypeNormal
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.kGMSTypeSatellite
@@ -68,6 +76,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
     private val overlays = HashMap<String, GMSOverlay>()
     private val images = MarkerImageCache { it.toUIImage() }
     private val clickableMarkers = HashSet<String>()
+    private val tileLayers = HashMap<String, GMSTileLayer>()
     private val dashedLines = HashMap<String, MapObject.Polyline>()
     private var dashZoom = mapView.camera.zoom.toDouble()
 
@@ -148,7 +157,16 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
     }
 
     override fun addObject(obj: MapObject) {
+        if (obj is MapObject.Tiles) {
+            tileLayers[obj.id] = UrlTileLayer(obj).apply {
+                tileSize = (TILE_SIZE * UIScreen.mainScreen.scale).toLong()
+                setLook(obj)
+                map = mapView
+            }
+            return
+        }
         val overlay = when (obj) {
+            is MapObject.Tiles -> error("Tiles are no overlays")
             is MapObject.Marker -> GMSMarker()
             is MapObject.Polyline -> GMSPolyline()
             is MapObject.Polygon -> GMSPolygon()
@@ -158,13 +176,31 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
         overlay.map = mapView
     }
 
-    override fun updateObject(old: MapObject, new: MapObject): Unit = overlays.getValue(new.id).set(new, old)
+    override fun updateObject(old: MapObject, new: MapObject) {
+        if (new !is MapObject.Tiles) {
+            overlays.getValue(new.id).set(new, old)
+        } else if (new.copy(alpha = old.alphaOfTiles, zIndex = old.zIndex) == old) {
+            tileLayers.getValue(new.id).setLook(new)
+        } else {
+            removeObject(old)
+            addObject(new)
+        }
+    }
+
+    private val MapObject.alphaOfTiles: Float get() = (this as MapObject.Tiles).alpha
+
+    private fun GMSTileLayer.setLook(tiles: MapObject.Tiles) {
+        opacity = tiles.alpha
+        // The SDK orders them together with lines and areas.
+        zIndex = TILES_Z_INDEX + (tiles.zIndex * Z_INDEX_STEPS).toInt()
+    }
 
     override fun removeObject(obj: MapObject) {
         dashedLines.remove(obj.id)
         clickableMarkers.remove(obj.id)
         ((obj as? MapObject.Marker)?.icon as? MarkerIcon.Image)?.let(images::release)
         overlays.remove(obj.id)?.map = null
+        tileLayers.remove(obj.id)?.map = null
     }
 
     override suspend fun snapshot(): MapSnapshot? = mapView.takeMapSnapshot()
@@ -187,6 +223,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
             is MapObject.Marker -> (this as GMSMarker).setMarker(new, old as MapObject.Marker?)
             is MapObject.Polyline -> (this as GMSPolyline).setLine(new, old as MapObject.Polyline?)
             is MapObject.Polygon -> (this as GMSPolygon).setArea(new, old as MapObject.Polygon?)
+            is MapObject.Tiles -> error("Tiles are no overlays")
         }
         CATransaction.commit()
     }
@@ -318,6 +355,12 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
 }
 
 private const val Z_INDEX_STEPS = 1000
+
+/** Below everything that has a sensible index. */
+private const val TILES_Z_INDEX = -1_000_000_000
+
+/** In points. */
+private const val TILE_SIZE = 256
 private const val DASH_ZOOM_STEP = 0.1
 
 /** The most dashes in one line. Each is an object in the SDK, so a long line seen closely needs a limit. */
@@ -331,6 +374,24 @@ internal fun projectedDashScale(dash: LineDash, pathLength: Double, zoom: Double
     val exact = 2 / (256 * 2.0.pow(zoom))
     val smallestAllowed = pathLength / (MAX_DASHES * (dash.length + dash.gap))
     return maxOf(exact, smallestAllowed)
+}
+
+private class UrlTileLayer(tiles: MapObject.Tiles) : GMSTileLayer() {
+    private val loader = TileLoader(tiles)
+
+    override fun requestTileForX(x: ULong, y: ULong, zoom: ULong, receiver: GMSTileReceiverProtocol) {
+        loader.load(x.toInt(), y.toInt(), zoom.toInt()) { result ->
+            val image = when (result) {
+                is TileLoader.Result.Picture -> UIImage.imageWithData(result.data)
+
+                TileLoader.Result.Nothing -> kGMSTileLayerNoTile
+
+                // The SDK asks again.
+                TileLoader.Result.Failure -> null
+            }
+            dispatch_async(dispatch_get_main_queue()) { receiver.receiveTileWithX(x, y, zoom, image) }
+        }
+    }
 }
 
 private class MapDelegate(private val engine: GoogleMapEngine) :

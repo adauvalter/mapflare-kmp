@@ -77,7 +77,38 @@ public sealed interface MapObject {
         override val zIndex: Float = 0f,
         override val clickable: Boolean = false,
     ) : MapObject
+
+    /**
+     * Pictures from a server over the map, but below all other objects.
+     *
+     * @property url With `{z}`, `{x}` and `{y}` for the zoom, the column and the row from the north.
+     * @property minZoom The first zoom that the server has. Nothing is shown before it.
+     * @property maxZoom The last zoom that the server has. Closer up its tiles are enlarged.
+     */
+    public data class Tiles(
+        override val id: String,
+        val url: String,
+        val minZoom: Int = 0,
+        val maxZoom: Int = 22,
+        val alpha: Float = 1f,
+        override val zIndex: Float = 0f,
+    ) : MapObject {
+        override val clickable: Boolean get() = false
+
+        init {
+            require(PLACEHOLDERS.all { it in url }) { "the tile url needs {z}, {x} and {y}, was $url" }
+            require(minZoom in 0..maxZoom) { "minZoom must be in 0..maxZoom ($maxZoom), was $minZoom" }
+        }
+
+        private companion object {
+            val PLACEHOLDERS = listOf("{z}", "{x}", "{y}")
+        }
+    }
 }
+
+/** For provider authors: whether the object is drawn over [other]. Among equals the later one is. */
+public fun MapObject.isAbove(other: MapObject): Boolean =
+    if ((this is MapObject.Tiles) == (other is MapObject.Tiles)) zIndex > other.zIndex else other is MapObject.Tiles
 
 /** Lengths in dp. */
 public data class LineDash(val length: Double, val gap: Double) {

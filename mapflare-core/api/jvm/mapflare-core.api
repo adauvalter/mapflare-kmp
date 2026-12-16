@@ -374,6 +374,33 @@ public final class com/dauvalter/mapflare/core/MapObject$Polyline : com/dauvalte
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/dauvalter/mapflare/core/MapObject$Tiles : com/dauvalter/mapflare/core/MapObject {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;IIFF)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;IIFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun component5 ()F
+	public final fun component6 ()F
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;IIFF)Lcom/dauvalter/mapflare/core/MapObject$Tiles;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/MapObject$Tiles;Ljava/lang/String;Ljava/lang/String;IIFFILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MapObject$Tiles;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlpha ()F
+	public fun getClickable ()Z
+	public fun getId ()Ljava/lang/String;
+	public final fun getMaxZoom ()I
+	public final fun getMinZoom ()I
+	public final fun getUrl ()Ljava/lang/String;
+	public fun getZIndex ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/MapObjectKt {
+	public static final fun isAbove (Lcom/dauvalter/mapflare/core/MapObject;Lcom/dauvalter/mapflare/core/MapObject;)Z
+}
+
 public final class com/dauvalter/mapflare/core/MapPadding {
 	public static final field Companion Lcom/dauvalter/mapflare/core/MapPadding$Companion;
 	public fun <init> ()V
@@ -520,6 +547,28 @@ public final class com/dauvalter/mapflare/core/ScreenPoint {
 	public final fun getY ()D
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/TileRequest {
+	public fun <init> (Ljava/lang/String;III)V
+	public synthetic fun <init> (Ljava/lang/String;IIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()I
+	public final fun copy (Ljava/lang/String;III)Lcom/dauvalter/mapflare/core/TileRequest;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/TileRequest;Ljava/lang/String;IIIILjava/lang/Object;)Lcom/dauvalter/mapflare/core/TileRequest;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()I
+	public final fun getParts ()I
+	public final fun getRow ()I
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/TileRequestKt {
+	public static final fun request (Lcom/dauvalter/mapflare/core/MapObject$Tiles;III)Lcom/dauvalter/mapflare/core/TileRequest;
 }
 
 public final class com/dauvalter/mapflare/core/UserLocation {

@@ -13,6 +13,7 @@ import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.MapColor
+import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MapSnapshot
@@ -51,6 +52,8 @@ import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNLineStyleLayer
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNMapCamera
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNMapView
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNMapViewDelegateProtocol
+import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNRasterStyleLayer
+import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNRasterTileSource
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNShape
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNShapeSource
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNShapeSourceOptionLineDistanceMetrics
@@ -58,6 +61,9 @@ import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNShapeSourceOpti
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNStyle
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNStyleLayer
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNSymbolStyleLayer
+import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNTileSourceOptionMaximumZoomLevel
+import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNTileSourceOptionMinimumZoomLevel
+import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNTileSourceOptionTileSize
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.expressionWithMLNJSONObject
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.predicateWithMLNJSONObject
 import kotlin.coroutines.resume
@@ -239,6 +245,15 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
         loadedStyle.addSource(MLNShapeSource(id, shape = geoJson.toShape(), options = options))
     }
 
+    override fun addTileSource(id: String, tiles: MapObject.Tiles) {
+        val options = mapOf<Any?, Any?>(
+            MLNTileSourceOptionMinimumZoomLevel to tiles.minZoom,
+            MLNTileSourceOptionMaximumZoomLevel to tiles.maxZoom,
+            MLNTileSourceOptionTileSize to TILE_SIZE,
+        )
+        loadedStyle.addSource(MLNRasterTileSource(id, tileURLTemplates = listOf(tiles.url), options = options))
+    }
+
     override fun setSource(id: String, geoJson: String) {
         (loadedStyle.sourceWithIdentifier(id) as MLNShapeSource).shape = geoJson.toShape()
     }
@@ -253,6 +268,8 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
             is StyleLayer.Line -> MLNLineStyleLayer(layer.id, source)
 
             is StyleLayer.Fill -> MLNFillStyleLayer(layer.id, source)
+
+            is StyleLayer.Raster -> MLNRasterStyleLayer(layer.id, source)
 
             is StyleLayer.Markers -> MLNSymbolStyleLayer(layer.id, source).apply {
                 predicate = NSPredicate.predicateWithMLNJSONObject(layer.filter.toJson())
@@ -285,6 +302,8 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
                 lineCap = constant(if (layer.hasRoundEnds) "round" else "butt")
                 layer.gradientExpression?.let { lineGradient = json(it) }
             }
+
+            is StyleLayer.Raster -> (this as MLNRasterStyleLayer).rasterOpacity = constant(layer.alpha)
 
             is StyleLayer.Fill -> with(this as MLNFillStyleLayer) {
                 fillColor = constant(layer.color.toUIColor())

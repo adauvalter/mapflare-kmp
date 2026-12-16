@@ -22,6 +22,7 @@ import com.dauvalter.mapflare.core.MarkerImageCache
 import com.dauvalter.mapflare.core.ScreenPoint
 import com.dauvalter.mapflare.core.colorStops
 import com.dauvalter.mapflare.core.hitTestShapes
+import com.dauvalter.mapflare.core.isAbove
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -165,7 +166,7 @@ public class MapLibreEngine internal constructor(
             return
         }
         val shape = Shape(obj, newName())
-        val index = shapes.indexOfFirst { it.obj.zIndex > obj.zIndex }.let { if (it < 0) shapes.size else it }
+        val index = shapes.indexOfFirst { it.obj.isAbove(obj) }.let { if (it < 0) shapes.size else it }
         shapes.add(index, shape)
         if (isStyleLoaded) draw(shape)
     }
@@ -182,7 +183,7 @@ public class MapLibreEngine internal constructor(
             areMarkersOutdated = true
             return
         }
-        if (old.zIndex != new.zIndex || old.hasGradient != new.hasGradient) {
+        if (old.zIndex != new.zIndex || old.hasGradient != new.hasGradient || old.hasOtherTilesThan(new)) {
             removeObject(old)
             addObject(new)
             return
@@ -190,8 +191,10 @@ public class MapLibreEngine internal constructor(
         val shape = shapes.first { it.obj.id == new.id }
         shape.obj = new
         if (!isStyleLoaded) return
-        val geoJson = new.geoJson()
-        if (geoJson != old.geoJson()) platform.setSource(shape.key, geoJson)
+        if (new !is MapObject.Tiles) {
+            val geoJson = new.geoJson()
+            if (geoJson != old.geoJson()) platform.setSource(shape.key, geoJson)
+        }
         (shape.layers(new) - shape.layers(old).toSet()).forEach(platform::setLayer)
     }
 
@@ -255,12 +258,17 @@ public class MapLibreEngine internal constructor(
 
     /** Shapes above this one may be drawn already or not. */
     private fun draw(shape: Shape) {
-        platform.addSource(
-            shape.key,
-            shape.obj.geoJson(),
-            isImmediate = shape.obj.pointCount <= MAX_IMMEDIATE_POINTS,
-            hasGradient = shape.obj.hasGradient,
-        )
+        val obj = shape.obj
+        if (obj is MapObject.Tiles) {
+            platform.addTileSource(shape.key, obj)
+        } else {
+            platform.addSource(
+                shape.key,
+                obj.geoJson(),
+                isImmediate = obj.pointCount <= MAX_IMMEDIATE_POINTS,
+                hasGradient = obj.hasGradient,
+            )
+        }
         val above = shapes.drop(shapes.indexOf(shape) + 1).firstOrNull { it.isDrawn }
         val below = above?.let { it.layers(it.obj).first().id } ?: flatLayer(MARKERS)
         for (layer in shape.layers(shape.obj)) platform.addLayer(layer, below)
@@ -287,17 +295,21 @@ public class MapLibreEngine internal constructor(
 
     private val MapObject.hasGradient: Boolean get() = (this as? MapObject.Polyline)?.colors != null
 
+    private fun MapObject.hasOtherTilesThan(other: MapObject): Boolean =
+        this is MapObject.Tiles && copy(alpha = (other as MapObject.Tiles).alpha) != other
+
     private val MapObject.pointCount: Int
         get() = when (this) {
             is MapObject.Polyline -> points.size
             is MapObject.Polygon -> points.size + holes.sumOf { it.size }
-            is MapObject.Marker -> 1
+            is MapObject.Marker, is MapObject.Tiles -> 1
         }
 
     private fun MapObject.geoJson(): String = when (this) {
         is MapObject.Polyline -> toGeoJson(dashZoom)
         is MapObject.Polygon -> toGeoJson()
         is MapObject.Marker -> error("Markers share their sources")
+        is MapObject.Tiles -> error("Tiles come from a server")
     }
 
     /** From the bottom up, and always the same number for one type of object. */
@@ -317,6 +329,8 @@ public class MapLibreEngine internal constructor(
             StyleLayer.Fill("$key-fill", key, obj.fillColor),
             StyleLayer.Line("$key-line", key, obj.strokeColor, obj.strokeWidth),
         )
+
+        is MapObject.Tiles -> listOf(StyleLayer.Raster(key, key, obj.alpha))
 
         is MapObject.Marker -> error("Markers share their layers")
     }
