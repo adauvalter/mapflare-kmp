@@ -19,11 +19,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TestTimeSource
 
 class MapLibreEngineTest {
     private val platform = FakePlatform()
+    private val clock = TestTimeSource()
     private val styles = MapLibreStyles(standard = "light", dark = "dark", satellite = "space")
-    private val engine = MapLibreEngine(platform, styles) { image() }
+    private val engine = MapLibreEngine(platform, styles, clock) { image() }
     private val scene = SceneReconciler(engine)
     private val black = MapColor(0xFF000000.toInt())
 
@@ -56,7 +59,7 @@ class MapLibreEngineTest {
         scene.apply(listOf(line("a"), marker("m")))
         assertTrue(platform.layers.isEmpty())
         platform.finishLoading()
-        assertEquals(listOf("Line", "Markers"), platform.layerTypes())
+        assertEquals(listOf("Line", "Markers", "Markers"), platform.layerTypes())
         assertEquals(1, platform.images.size)
     }
 
@@ -99,12 +102,12 @@ class MapLibreEngineTest {
     fun shapesAreOrderedByZIndexBelowTheMarkers() {
         load()
         scene.apply(listOf(line("top", zIndex = 2f), area("middle", zIndex = 1f), line("bottom")))
-        assertEquals(listOf("Line", "Fill", "Line", "Line", "Markers"), platform.layerTypes())
+        assertEquals(listOf("Line", "Fill", "Line", "Line", "Markers", "Markers"), platform.layerTypes())
         val widths = platform.layers.filterIsInstance<StyleLayer.Line>().map { it.width }
         assertEquals(listOf(2.0, 1.0, 2.0), widths)
         scene.apply(emptyList())
-        assertEquals(listOf("Markers"), platform.layerTypes())
-        assertEquals(setOf(MARKERS), platform.sources.keys)
+        assertEquals(listOf("Markers", "Markers"), platform.layerTypes())
+        assertEquals(setOf(MARKERS, MOVING_MARKERS), platform.sources.keys)
     }
 
     @Test
@@ -138,16 +141,47 @@ class MapLibreEngineTest {
     }
 
     @Test
-    fun replacedPictureLeavesTheStyleOneBatchLater() {
+    fun replacedPictureLeavesTheStyleOnceTheMapHasLetGoOfIt() {
         load()
-        scene.apply(listOf(marker("a", icon = image())))
-        scene.apply(listOf(marker("a", icon = image())))
-        assertEquals(2, platform.images.size)
+        repeat(5) { scene.apply(listOf(marker("a", icon = image()))) }
+        assertEquals(5, platform.images.size)
+        clock += 2.seconds
         scene.apply(listOf(marker("a", at = 1.0, icon = image())))
+        // The current one and the one it has just replaced.
         assertEquals(2, platform.images.size)
-        scene.apply(emptyList())
-        scene.apply(listOf(marker("b", icon = image())))
-        assertEquals(1, platform.images.size)
+    }
+
+    private fun shown(source: String) = Regex("\\[([0-9.]+),").findAll(platform.sources.getValue(source))
+        .map { it.groupValues[1].toDouble() }.toList().filterIndexed { i, _ -> i % 2 == 0 }
+
+    @Test
+    fun movingMarkersAndThoseAboveThemAreShownAtOnce() {
+        load()
+        fun scene(step: Int) = listOf(
+            marker("still", at = 40.0),
+            marker("mover", at = step.toDouble(), zIndex = 1f),
+            marker("above", at = 50.0, zIndex = 2f),
+        )
+        scene.apply(scene(0))
+        assertEquals(listOf(40.0, 0.0, 50.0), shown(MARKERS))
+        for (step in 1..3) scene.apply(scene(step))
+        assertEquals(listOf(40.0), shown(MARKERS))
+        assertEquals(listOf(3.0, 50.0), shown(MOVING_MARKERS))
+
+        platform.log.clear()
+        scene.apply(scene(4))
+        // What stands still is not sent again.
+        assertEquals(listOf("setSource"), platform.log)
+        scene.apply(listOf(marker("still", at = 40.0)))
+        assertEquals(emptyList(), shown(MOVING_MARKERS))
+    }
+
+    @Test
+    fun crowdsMoveInTheBackground() {
+        load()
+        for (step in 0..5) scene.apply(List(100) { marker("$it", at = step.toDouble()) })
+        assertEquals(emptyList(), shown(MOVING_MARKERS))
+        assertEquals(100, shown(MARKERS).size)
     }
 
     @Test
@@ -257,7 +291,7 @@ private class FakePlatform : MapLibrePlatform {
         log += name
     }
 
-    override fun addSource(id: String, geoJson: String) {
+    override fun addSource(id: String, geoJson: String, isImmediate: Boolean) {
         call("addSource")
         check(sources.put(id, geoJson) == null) { "source $id exists" }
     }

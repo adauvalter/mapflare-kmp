@@ -31,6 +31,7 @@ import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.layers.TransitionOptions
+import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
@@ -187,7 +188,8 @@ internal class AndroidMapLibrePlatform(val map: MapLibreMap, private val density
         }
     }
 
-    override fun addSource(id: String, geoJson: String) = loadedStyle.addSource(GeoJsonSource(id, geoJson))
+    override fun addSource(id: String, geoJson: String, isImmediate: Boolean) =
+        loadedStyle.addSource(GeoJsonSource(id, geoJson, GeoJsonOptions().withSynchronousUpdate(isImmediate)))
 
     override fun setSource(id: String, geoJson: String) {
         (loadedStyle.getSource(id) as GeoJsonSource).setGeoJson(geoJson)
