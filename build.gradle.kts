@@ -43,6 +43,7 @@ val libraries = mapOf(
     "mapflare-google" to "Google Maps provider for Mapflare on Android and iOS",
     "mapflare-apple" to "Apple Maps provider for Mapflare on iOS",
     "mapflare-maplibre" to "MapLibre provider for Mapflare on Android and iOS",
+    "mapflare-location" to "The user's location for Mapflare on Android and iOS",
     "mapflare-testing" to "A fake map for UI tests and checks for authors of Mapflare providers",
 )
 
