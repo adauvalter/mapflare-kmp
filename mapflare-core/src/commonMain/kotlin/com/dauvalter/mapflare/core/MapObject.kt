@@ -43,7 +43,11 @@ public sealed interface MapObject {
         val isDraggable: Boolean = false,
     ) : MapObject
 
-    /** @property width Line width in dp. */
+    /**
+     * @property width Line width in dp.
+     * @property colors One for every point, in place of [color]. Between the points they blend. Not
+     * possible together with [dash].
+     */
     public data class Polyline(
         override val id: String,
         val points: List<LatLng>,
@@ -52,7 +56,15 @@ public sealed interface MapObject {
         val dash: LineDash? = null,
         override val zIndex: Float = 0f,
         override val clickable: Boolean = false,
-    ) : MapObject
+        val colors: List<MapColor>? = null,
+    ) : MapObject {
+        init {
+            require(colors == null || colors.size == points.size) {
+                "line $id has ${points.size} points but ${colors?.size} colors"
+            }
+            require(colors == null || dash == null) { "line $id cannot have both colors and dashes" }
+        }
+    }
 
     /** @property strokeWidth Outline width in dp. */
     public data class Polygon(

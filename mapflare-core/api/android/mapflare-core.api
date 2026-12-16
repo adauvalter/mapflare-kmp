@@ -110,6 +110,19 @@ public final class com/dauvalter/mapflare/core/ClusterViewport$Companion {
 	public final fun of (Lcom/dauvalter/mapflare/core/CameraPosition;DD)Lcom/dauvalter/mapflare/core/ClusterViewport;
 }
 
+public final class com/dauvalter/mapflare/core/ColorStop {
+	public synthetic fun <init> (DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()D
+	public final fun component2-8AAm5QM ()I
+	public final fun copy-UzePLtA (DI)Lcom/dauvalter/mapflare/core/ColorStop;
+	public static synthetic fun copy-UzePLtA$default (Lcom/dauvalter/mapflare/core/ColorStop;DIILjava/lang/Object;)Lcom/dauvalter/mapflare/core/ColorStop;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-8AAm5QM ()I
+	public final fun getFraction ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/dauvalter/mapflare/core/DashesKt {
 	public static final fun cutIntoDashes (Ljava/util/List;Lcom/dauvalter/mapflare/core/LineDash;DI)Ljava/util/List;
 	public static synthetic fun cutIntoDashes$default (Ljava/util/List;Lcom/dauvalter/mapflare/core/LineDash;DIILjava/lang/Object;)Ljava/util/List;
@@ -119,6 +132,11 @@ public final class com/dauvalter/mapflare/core/DistancesKt {
 	public static final fun circle (Lcom/dauvalter/mapflare/core/LatLng;DI)Ljava/util/List;
 	public static synthetic fun circle$default (Lcom/dauvalter/mapflare/core/LatLng;DIILjava/lang/Object;)Ljava/util/List;
 	public static final fun distanceTo (Lcom/dauvalter/mapflare/core/LatLng;Lcom/dauvalter/mapflare/core/LatLng;)D
+}
+
+public final class com/dauvalter/mapflare/core/GradientsKt {
+	public static final fun colorStops (Lcom/dauvalter/mapflare/core/MapObject$Polyline;I)Ljava/util/List;
+	public static synthetic fun colorStops$default (Lcom/dauvalter/mapflare/core/MapObject$Polyline;IILjava/lang/Object;)Ljava/util/List;
 }
 
 public final class com/dauvalter/mapflare/core/HitTestKt {
@@ -314,8 +332,8 @@ public final class com/dauvalter/mapflare/core/MapObject$Polygon : com/dauvalter
 }
 
 public final class com/dauvalter/mapflare/core/MapObject$Polyline : com/dauvalter/mapflare/core/MapObject {
-	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;IDLcom/dauvalter/mapflare/core/LineDash;FZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;IDLcom/dauvalter/mapflare/core/LineDash;FZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;IDLcom/dauvalter/mapflare/core/LineDash;FZLjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;IDLcom/dauvalter/mapflare/core/LineDash;FZLjava/util/List;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/util/List;
 	public final fun component3-8AAm5QM ()I
@@ -323,11 +341,13 @@ public final class com/dauvalter/mapflare/core/MapObject$Polyline : com/dauvalte
 	public final fun component5 ()Lcom/dauvalter/mapflare/core/LineDash;
 	public final fun component6 ()F
 	public final fun component7 ()Z
-	public final fun copy-DvijwK0 (Ljava/lang/String;Ljava/util/List;IDLcom/dauvalter/mapflare/core/LineDash;FZ)Lcom/dauvalter/mapflare/core/MapObject$Polyline;
-	public static synthetic fun copy-DvijwK0$default (Lcom/dauvalter/mapflare/core/MapObject$Polyline;Ljava/lang/String;Ljava/util/List;IDLcom/dauvalter/mapflare/core/LineDash;FZILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MapObject$Polyline;
+	public final fun component8 ()Ljava/util/List;
+	public final fun copy-Q1gk8Zo (Ljava/lang/String;Ljava/util/List;IDLcom/dauvalter/mapflare/core/LineDash;FZLjava/util/List;)Lcom/dauvalter/mapflare/core/MapObject$Polyline;
+	public static synthetic fun copy-Q1gk8Zo$default (Lcom/dauvalter/mapflare/core/MapObject$Polyline;Ljava/lang/String;Ljava/util/List;IDLcom/dauvalter/mapflare/core/LineDash;FZLjava/util/List;ILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MapObject$Polyline;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun getClickable ()Z
 	public final fun getColor-8AAm5QM ()I
+	public final fun getColors ()Ljava/util/List;
 	public final fun getDash ()Lcom/dauvalter/mapflare/core/LineDash;
 	public fun getId ()Ljava/lang/String;
 	public final fun getPoints ()Ljava/util/List;

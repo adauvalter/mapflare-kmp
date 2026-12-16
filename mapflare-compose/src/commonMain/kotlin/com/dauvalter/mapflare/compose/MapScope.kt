@@ -211,6 +211,35 @@ public fun MapScope.Polyline(
     )
 }
 
+/**
+ * A line that changes its color on the way, for example with the pace or the height.
+ *
+ * @param colors One for every point. Between the points they blend.
+ */
+@Composable
+public fun MapScope.Polyline(
+    id: String,
+    points: List<LatLng>,
+    colors: List<Color>,
+    width: Dp = 4.dp,
+    zIndex: Float = 0f,
+    onClick: (() -> Unit)? = null,
+) {
+    val mapColors = remember(colors) { colors.map { it.toMapColor() } }
+    MapNode(
+        MapObject.Polyline(
+            id = id,
+            points = points,
+            color = mapColors.firstOrNull() ?: Color.Transparent.toMapColor(),
+            width = width.value.toDouble(),
+            zIndex = zIndex,
+            clickable = onClick != null,
+            colors = mapColors,
+        ),
+        MapActions(onClick),
+    )
+}
+
 /** [holes] are rings inside [points] that stay empty. */
 @Composable
 public fun MapScope.Polygon(

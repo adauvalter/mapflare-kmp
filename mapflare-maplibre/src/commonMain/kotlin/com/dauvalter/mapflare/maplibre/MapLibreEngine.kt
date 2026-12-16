@@ -19,6 +19,7 @@ import com.dauvalter.mapflare.core.MarkerDrag
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.MarkerImageCache
 import com.dauvalter.mapflare.core.ScreenPoint
+import com.dauvalter.mapflare.core.colorStops
 import com.dauvalter.mapflare.core.hitTestShapes
 import kotlin.math.PI
 import kotlin.math.abs
@@ -178,7 +179,7 @@ public class MapLibreEngine internal constructor(
             areMarkersOutdated = true
             return
         }
-        if (old.zIndex != new.zIndex) {
+        if (old.zIndex != new.zIndex || old.hasGradient != new.hasGradient) {
             removeObject(old)
             addObject(new)
             return
@@ -239,8 +240,8 @@ public class MapLibreEngine internal constructor(
         for ((name, image) in images) platform.addImage(name, image)
         shownMoving = emptyList()
         shownStill = emptyList()
-        platform.addSource(MARKERS, EMPTY_GEO_JSON, isImmediate = false)
-        platform.addSource(MOVING_MARKERS, EMPTY_GEO_JSON, isImmediate = true)
+        platform.addSource(MARKERS, EMPTY_GEO_JSON, isImmediate = false, hasGradient = false)
+        platform.addSource(MOVING_MARKERS, EMPTY_GEO_JSON, isImmediate = true, hasGradient = false)
         for (source in listOf(MARKERS, MOVING_MARKERS)) {
             platform.addLayer(StyleLayer.Markers(flatLayer(source), source, isFlat = true), below = null)
             platform.addLayer(StyleLayer.Markers(source, source, isFlat = false), below = null)
@@ -251,7 +252,12 @@ public class MapLibreEngine internal constructor(
 
     /** Shapes above this one may be drawn already or not. */
     private fun draw(shape: Shape) {
-        platform.addSource(shape.key, shape.obj.geoJson(), isImmediate = shape.obj.pointCount <= MAX_IMMEDIATE_POINTS)
+        platform.addSource(
+            shape.key,
+            shape.obj.geoJson(),
+            isImmediate = shape.obj.pointCount <= MAX_IMMEDIATE_POINTS,
+            hasGradient = shape.obj.hasGradient,
+        )
         val above = shapes.drop(shapes.indexOf(shape) + 1).firstOrNull { it.isDrawn }
         val below = above?.let { it.layers(it.obj).first().id } ?: flatLayer(MARKERS)
         for (layer in shape.layers(shape.obj)) platform.addLayer(layer, below)
@@ -276,6 +282,8 @@ public class MapLibreEngine internal constructor(
         is MarkerIcon.Pin -> (icon.color ?: DEFAULT_PIN_COLOR).let { pins.getOrPut(it) { createPin(it) } }
     }
 
+    private val MapObject.hasGradient: Boolean get() = (this as? MapObject.Polyline)?.colors != null
+
     private val MapObject.pointCount: Int
         get() = when (this) {
             is MapObject.Polyline -> points.size
@@ -292,7 +300,14 @@ public class MapLibreEngine internal constructor(
     /** From the bottom up, and always the same number for one type of object. */
     private fun Shape.layers(obj: MapObject): List<StyleLayer> = when (obj) {
         is MapObject.Polyline -> listOf(
-            StyleLayer.Line(key, key, obj.color, obj.width, hasRoundEnds = obj.dash == null),
+            StyleLayer.Line(
+                key,
+                key,
+                obj.color,
+                obj.width,
+                hasRoundEnds = obj.dash == null,
+                gradient = obj.colorStops(),
+            ),
         )
 
         is MapObject.Polygon -> listOf(

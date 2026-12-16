@@ -126,6 +126,27 @@ class MapLibreEngineTest {
     }
 
     @Test
+    fun gradientsNeedASourceThatMeasuresTheLine() {
+        load()
+        val plain = line("a")
+        scene.apply(listOf(plain, line("above", zIndex = 1f)))
+        assertTrue(platform.gradientSources.isEmpty())
+        val colored = plain.copy(colors = listOf(black, MapColor(0x80FF0000.toInt())))
+        scene.apply(listOf(colored, line("above", zIndex = 1f)))
+        val layer = platform.layers.first() as StyleLayer.Line
+        assertEquals(setOf(layer.source), platform.gradientSources)
+        assertEquals(
+            """["interpolate",["linear"],["line-progress"],0.0,["rgba",0,0,0,1.0],1.0,["rgba",255,0,0,0.5019607843137255]]""",
+            layer.gradientExpression,
+        )
+
+        // Other colors need no other source.
+        platform.log.clear()
+        scene.apply(listOf(colored.copy(colors = listOf(black, black)), line("above", zIndex = 1f)))
+        assertEquals(listOf("setLayer"), platform.log)
+    }
+
+    @Test
     fun dashesAreCutAgainWhenTheZoomChanges() {
         load()
         scene.apply(listOf(line("solid"), line("dashed").copy(dash = LineDash(8.0, 6.0))))
@@ -311,6 +332,7 @@ private class FakePlatform : MapLibrePlatform {
     val log = mutableListOf<String>()
     val sources = LinkedHashMap<String, String>()
     val layers = mutableListOf<StyleLayer>()
+    val gradientSources = HashSet<String>()
     val images = HashMap<String, MarkerIcon.Image>()
     var styleUrl: String? = null
     var styleLoads = 0
@@ -353,7 +375,8 @@ private class FakePlatform : MapLibrePlatform {
         log += name
     }
 
-    override fun addSource(id: String, geoJson: String, isImmediate: Boolean) {
+    override fun addSource(id: String, geoJson: String, isImmediate: Boolean, hasGradient: Boolean) {
+        if (hasGradient) gradientSources += id
         call("addSource")
         check(sources.put(id, geoJson) == null) { "source $id exists" }
     }

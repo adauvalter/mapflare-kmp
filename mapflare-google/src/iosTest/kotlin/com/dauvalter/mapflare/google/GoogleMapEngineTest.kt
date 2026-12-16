@@ -110,7 +110,11 @@ class GoogleMapEngineTest {
         val picture = MarkerIcon.Image(IntArray(6 * 4) { -1 }, width = 6, height = 4, density = 2f, MarkerAnchor.Center)
         val pictured = marker.copy(position = points[1], icon = picture, rotation = 30f, isFlat = true)
         engine.updateObject(marker, pictured)
-        engine.updateObject(line, line.copy(dash = null))
+        val plain = line.copy(dash = null)
+        val gradient = plain.copy(colors = points.map { white })
+        engine.updateObject(line, plain)
+        engine.updateObject(plain, gradient)
+        engine.updateObject(gradient, plain)
         engine.updateObject(area, area.copy(holes = emptyList()))
         // Reaches the dash refresh with and without dashed lines.
         engine.moveCamera(CameraUpdate.To(CameraPosition(berlin, zoom = 15.0)))

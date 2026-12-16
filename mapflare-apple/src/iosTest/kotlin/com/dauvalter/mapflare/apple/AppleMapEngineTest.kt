@@ -10,6 +10,7 @@ import com.dauvalter.mapflare.core.MapColor
 import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MarkerAnchor
 import com.dauvalter.mapflare.core.MarkerIcon
+import com.dauvalter.mapflare.core.colorStops
 import com.dauvalter.mapflare.testing.MapEngineContract
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
@@ -65,6 +66,25 @@ class AppleMapEngineTest {
 
     @Test
     fun screenPointsRoundTrip() = contract.screenPointsRoundTrip()
+
+    @Test
+    fun longGradientsAreSplitIntoSharpParts() {
+        for (count in listOf(2, 16, 17, 31, 5000)) {
+            val points = List(count) { LatLng(50.0, it * 0.001) }
+            val line = MapObject.Polyline("a", points, MapColor(-1), 4.0, colors = List(count) { MapColor(it) })
+            val parts = line.splitGradient()
+            assertTrue(parts.size <= 24)
+            assertTrue(parts.all { it.colorStops(MAX_SHARP_STOPS - 1).size in 2..MAX_SHARP_STOPS })
+            assertEquals(points, parts.first().points + parts.drop(1).flatMap { it.points.drop(1) })
+        }
+        val engine = engine()
+        val line = MapObject.Polyline("a", List(40) { LatLng(50.0, it * 0.1) }, MapColor(-1), 4.0)
+        val colored = line.copy(colors = List(40) { MapColor(it) })
+        engine.addObject(line)
+        engine.updateObject(line, colored)
+        engine.removeObject(colored)
+        assertTrue(engine.nativeMap.overlays.isEmpty())
+    }
 
     @Test
     fun flatMarkersTurnWithTheMapAroundTheirAnchor() {

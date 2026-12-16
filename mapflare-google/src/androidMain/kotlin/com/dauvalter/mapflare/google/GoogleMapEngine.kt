@@ -8,6 +8,7 @@ import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.LineDash
+import com.dauvalter.mapflare.core.MapColor
 import com.dauvalter.mapflare.core.MapColorScheme
 import com.dauvalter.mapflare.core.MapEngine
 import com.dauvalter.mapflare.core.MapEngineListener
@@ -32,6 +33,8 @@ import com.google.android.gms.maps.model.Polygon
 import com.google.android.gms.maps.model.PolygonOptions
 import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
+import com.google.android.gms.maps.model.StrokeStyle
+import com.google.android.gms.maps.model.StyleSpan
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
@@ -234,6 +237,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
         tag = new.id
         points = new.points.toGoogle()
         color = new.color.argb
+        setSpans(new.colors?.zipWithNext { from, to -> from.blendInto(to) }.orEmpty())
         width = new.width.toPx()
         pattern = new.dash?.toPattern()
         zIndex = new.zIndex
@@ -278,6 +282,9 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
         )
     }
 }
+
+/** One segment of a line. */
+private fun MapColor.blendInto(other: MapColor) = StyleSpan(StrokeStyle.gradientBuilder(argb, other.argb).build())
 
 /** The stock pin can only be recoloured by hue. */
 private fun MarkerIcon.Pin.toDescriptor(): BitmapDescriptor {
