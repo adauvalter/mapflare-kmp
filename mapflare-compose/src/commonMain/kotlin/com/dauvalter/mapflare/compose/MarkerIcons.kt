@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.Layout
@@ -81,7 +82,8 @@ public fun rememberMarkerIcon(
         content = {
             Layout(
                 content = content,
-                modifier = Modifier.clearAndSetSemantics {}.drawWithContent {
+                // A layer of its own, or every redraw of the map would take a new picture.
+                modifier = Modifier.graphicsLayer().clearAndSetSemantics {}.drawWithContent {
                     if (size.width < 1 || size.height < 1) return@drawWithContent
                     layer.record { this@drawWithContent.drawContent() }
                     drawn.trySend(Unit)

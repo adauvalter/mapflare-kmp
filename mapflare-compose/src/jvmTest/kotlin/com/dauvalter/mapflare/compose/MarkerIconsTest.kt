@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.test.ComposeUiTest
@@ -81,6 +82,29 @@ class MarkerIconsTest {
         color = Color.Blue
         assertFilled(0xFF0000FF, engine().image("a"))
         assertEquals(listOf("add a", "update a"), engine().changes)
+    }
+
+    @Test
+    fun redrawnMapDoesNotDrawTheIconsAgain() = runComposeUiTest {
+        var background by mutableStateOf(Color.Red)
+        var draws = 0
+        setContent {
+            Box(Modifier.size(100.dp).drawBehind { drawRect(background) }) {
+                MapView(provider, camera) {
+                    val icon =
+                        rememberMarkerIcon { Box(Modifier.size(8.dp).drawBehind { draws++ }.background(Color.Green)) }
+                    if (icon != null) Marker("a", berlin, icon)
+                }
+            }
+        }
+        engine()
+        val before = draws
+        assertTrue(before > 0)
+        repeat(5) {
+            background = if (background == Color.Red) Color.Blue else Color.Red
+            waitForIdle()
+        }
+        assertEquals(before, draws)
     }
 
     @Test
