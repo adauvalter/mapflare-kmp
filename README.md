@@ -172,6 +172,22 @@ MapView(provider, camera, onMapClick = { mayPark = zone.areas.any { area -> it i
 
 <br clear="right">
 
+## Your own tiles
+
+<img align="right" width="220" src="docs/media/tiles.jpg" alt="Europe at night, from tiles by NASA">
+
+```kotlin
+MapView(provider, camera) {
+    TileLayer("rain", url = "https://example.com/rain/{z}/{x}/{y}.png", maxZoom = 12, alpha = 0.6f)
+}
+```
+
+For weather, relief or old maps, from any server with Web Mercator tiles. They lie over the map but below your lines, areas and markers. Closer up than `maxZoom`, the last tiles are enlarged, on every SDK. Show the credits that the server asks for.
+
+The picture shows the lights of Europe. We acknowledge the use of imagery provided by services from NASA's [Global Imagery Browse Services (GIBS)](https://nasa-gibs.github.io/gibs-api-docs/), part of NASA's Earth Science Data and Information System (ESDIS).
+
+<br clear="right">
+
 ## Cards over a place
 
 <img align="right" width="260" src="docs/media/callout.png" alt="A card with height and slope over a route">
@@ -314,7 +330,7 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 
 ## Not there yet
 
-Own tiles, heat maps, and desktop and web maps.
+Heat maps, and desktop and web maps.
 
 ## Contributing
 

@@ -5,7 +5,10 @@
 - `Mask` covers the whole world except for some areas, for example to show where a service works.
 - `Area` is a territory with holes that knows which places lie in it.
 - The new module `mapflare-geojson` reads GeoJSON files, and `GeoJsonLayer` shows them in the colors of the file or your own.
+- `TileLayer` shows your own tiles over the map: weather, relief, old maps. Closer up than the server goes, its last tiles are enlarged.
 - Fixed: on MapLibre, lines and areas cross the antimeridian instead of going around the world.
+
+For authors of providers: `MapObject.Tiles` is a new kind of object, `isAbove` orders it below all others, and `MapObject.Tiles.request` and `TileLoader` help where an SDK does not enlarge tiles itself.
 
 ## 0.2.0
 
