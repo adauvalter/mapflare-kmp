@@ -13,6 +13,7 @@ import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.location.LocationRequest
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
@@ -46,11 +47,21 @@ internal class LocationTracker(private val context: Context, private val display
         if (wanted.isEmpty()) return
         wanted.mapNotNull { locations.getLastKnownLocation(it) }.maxByOrNull { it.elapsedRealtimeNanos }
             ?.takeIf { it.ageMillis < MAX_OLD_FIX_MILLIS }?.let(::onFix)
-        for (provider in wanted) {
-            locations.requestLocationUpdates(provider, INTERVAL_MILLIS, 0f, locationListener, Looper.getMainLooper())
-        }
+        wanted.forEach(::requestUpdates)
         sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)?.let {
             sensors.registerListener(sensorListener, it, SensorManager.SENSOR_DELAY_UI)
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun requestUpdates(provider: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Otherwise the fused provider saves power and leaves GPS off.
+            val request =
+                LocationRequest.Builder(INTERVAL_MILLIS).setQuality(LocationRequest.QUALITY_HIGH_ACCURACY).build()
+            locations.requestLocationUpdates(provider, request, context.mainExecutor, locationListener)
+        } else {
+            locations.requestLocationUpdates(provider, INTERVAL_MILLIS, 0f, locationListener, Looper.getMainLooper())
         }
     }
 
