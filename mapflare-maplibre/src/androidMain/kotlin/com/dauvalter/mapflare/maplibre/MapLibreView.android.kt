@@ -29,6 +29,7 @@ import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.layers.TransitionOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
@@ -146,6 +147,8 @@ internal class AndroidMapLibrePlatform(val map: MapLibreMap, private val density
         style = null
         map.setStyle(url) {
             style = it
+            // Otherwise a marker fades between its old and its new icon and shows both for a moment.
+            it.transition = TransitionOptions(it.transition.duration, it.transition.delay, false)
             listener?.onStyleLoaded()
         }
     }

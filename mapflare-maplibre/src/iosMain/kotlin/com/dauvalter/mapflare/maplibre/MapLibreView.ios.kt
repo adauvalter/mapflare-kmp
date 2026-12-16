@@ -174,6 +174,8 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
     internal fun onStyleLoaded(loaded: MLNStyle) {
         if (loaded.layers.isEmpty()) return
         style = loaded
+        // Otherwise a marker fades between its old and its new icon and shows both for a moment.
+        loaded.performsPlacementTransitions = false
         listener?.onStyleLoaded()
     }
 
