@@ -5,10 +5,15 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
-val localProperties = Properties().apply {
-    val text = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText.orNull
-    if (text != null) load(text.reader())
-}
+/** From .env, see CONTRIBUTING.md, or from the environment. */
+val mapsApiKey: String = providers
+    .fileContents(rootProject.layout.projectDirectory.file(".env"))
+    .asText
+    .map { text -> Properties().apply { load(text.reader()) }.getProperty("MAPS_API_KEY").orEmpty() }
+    .orElse(providers.environmentVariable("MAPS_API_KEY"))
+    .orNull
+    .orEmpty()
+    .ifBlank { "MISSING" }
 
 android {
     namespace = "com.dauvalter.mapflare.sample.android"
@@ -23,7 +28,7 @@ android {
         targetSdk = libs.versions.android.compileSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
-        manifestPlaceholders["mapsApiKey"] = localProperties.getProperty("MAPS_API_KEY", "MISSING")
+        manifestPlaceholders["mapsApiKey"] = mapsApiKey
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
