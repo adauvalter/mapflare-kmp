@@ -44,7 +44,7 @@ private fun distanceToSegment(p: ScreenPoint, a: ScreenPoint, b: ScreenPoint): D
 }
 
 /** Ray casting. */
-private fun isInside(ring: List<ScreenPoint>, p: ScreenPoint): Boolean {
+internal fun isInside(ring: List<ScreenPoint>, p: ScreenPoint): Boolean {
     var inside = false
     var j = ring.size - 1
     for (i in ring.indices) {

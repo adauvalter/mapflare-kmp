@@ -306,6 +306,23 @@ final class <#A: kotlin/Any?> com.dauvalter.mapflare.core/ClusterItem : com.dauv
         final fun <get-position>(): com.dauvalter.mapflare.core/LatLng // com.dauvalter.mapflare.core/ClusterItem.position.<get-position>|<get-position>(){}[0]
 }
 
+final class com.dauvalter.mapflare.core/Area { // com.dauvalter.mapflare.core/Area|null[0]
+    constructor <init>(kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>, kotlin.collections/List<kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>> = ...) // com.dauvalter.mapflare.core/Area.<init>|<init>(kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>;kotlin.collections.List<kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>>){}[0]
+
+    final val holes // com.dauvalter.mapflare.core/Area.holes|{}holes[0]
+        final fun <get-holes>(): kotlin.collections/List<kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>> // com.dauvalter.mapflare.core/Area.holes.<get-holes>|<get-holes>(){}[0]
+    final val outline // com.dauvalter.mapflare.core/Area.outline|{}outline[0]
+        final fun <get-outline>(): kotlin.collections/List<com.dauvalter.mapflare.core/LatLng> // com.dauvalter.mapflare.core/Area.outline.<get-outline>|<get-outline>(){}[0]
+
+    final fun component1(): kotlin.collections/List<com.dauvalter.mapflare.core/LatLng> // com.dauvalter.mapflare.core/Area.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>> // com.dauvalter.mapflare.core/Area.component2|component2(){}[0]
+    final fun contains(com.dauvalter.mapflare.core/LatLng): kotlin/Boolean // com.dauvalter.mapflare.core/Area.contains|contains(com.dauvalter.mapflare.core.LatLng){}[0]
+    final fun copy(kotlin.collections/List<com.dauvalter.mapflare.core/LatLng> = ..., kotlin.collections/List<kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>> = ...): com.dauvalter.mapflare.core/Area // com.dauvalter.mapflare.core/Area.copy|copy(kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>;kotlin.collections.List<kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.core/Area.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.core/Area.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.dauvalter.mapflare.core/Area.toString|toString(){}[0]
+}
+
 final class com.dauvalter.mapflare.core/CameraLimits { // com.dauvalter.mapflare.core/CameraLimits|null[0]
     constructor <init>(kotlin/Double? = ..., kotlin/Double? = ..., com.dauvalter.mapflare.core/LatLngBounds? = ...) // com.dauvalter.mapflare.core/CameraLimits.<init>|<init>(kotlin.Double?;kotlin.Double?;com.dauvalter.mapflare.core.LatLngBounds?){}[0]
 
