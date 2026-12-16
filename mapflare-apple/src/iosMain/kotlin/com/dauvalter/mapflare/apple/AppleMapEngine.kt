@@ -4,6 +4,7 @@ package com.dauvalter.mapflare.apple
 
 import com.dauvalter.mapflare.compose.MapTapRecognizer
 import com.dauvalter.mapflare.compose.toUIImage
+import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
@@ -33,6 +34,8 @@ import platform.CoreGraphics.CGRectMake
 import platform.MapKit.MKAnnotationProtocol
 import platform.MapKit.MKAnnotationView
 import platform.MapKit.MKMapCamera
+import platform.MapKit.MKMapCameraBoundary
+import platform.MapKit.MKMapCameraZoomRange
 import platform.MapKit.MKMapTypeHybrid
 import platform.MapKit.MKMapTypeSatellite
 import platform.MapKit.MKMapTypeStandard
@@ -106,6 +109,10 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
     private val delegate = MapDelegate(this)
 
     private val markerDrag = MarkerDrag(this)
+    private var limits = CameraLimits.None
+
+    /** Metres from the ground, closest and farthest. */
+    private var zoomRange = 0.0 to Double.MAX_VALUE
 
     // MapKit reports taps on pins only.
     private val gestures = MapTapRecognizer(
@@ -155,6 +162,25 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         mapView.zoomEnabled = settings.isZoomEnabled
         mapView.rotateEnabled = settings.isRotateEnabled
         mapView.pitchEnabled = settings.isTiltEnabled
+        applyLimits(settings.cameraLimits)
+    }
+
+    private fun applyLimits(new: CameraLimits) {
+        if (new == limits) return
+        limits = new
+        val position = cameraPosition
+        mapView.setCameraBoundary(new.bounds?.let { MKMapCameraBoundary(it.toMapRect()) }, animated = false)
+        limitZoom(position.target.latitude)
+        if (new.coerce(position) != position) moveCamera(CameraUpdate.To(position))
+    }
+
+    /** MapKit limits the distance to the ground, which means another zoom at another latitude or size. */
+    private fun limitZoom(latitude: Double) {
+        val closest = limits.maxZoom?.let { zoomToDistance(it, latitude, viewHeight) } ?: 0.0
+        val farthest = limits.minZoom?.let { zoomToDistance(it, latitude, viewHeight) } ?: Double.MAX_VALUE
+        if (viewHeight <= 0 || closest to farthest == zoomRange) return
+        zoomRange = closest to farthest
+        mapView.setCameraZoomRange(MKMapCameraZoomRange(closest, farthest), animated = false)
     }
 
     override fun setPadding(padding: MapPadding) {
@@ -163,11 +189,17 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         moveCamera(CameraUpdate.To(position))
     }
 
-    override fun moveCamera(update: CameraUpdate) {
+    override fun moveCamera(update: CameraUpdate): Unit = moveWithin(limits.coerce(update))
+
+    private fun moveWithin(update: CameraUpdate) {
         when (update) {
-            is CameraUpdate.To -> mapView.setCamera(update.position.toCamera(), animated = false)
+            is CameraUpdate.To -> {
+                limitZoom(update.position.target.latitude)
+                mapView.setCamera(update.position.toCamera(), animated = false)
+            }
 
             is CameraUpdate.Fit -> {
+                limitZoom(update.bounds.center.latitude)
                 val inset = update.padding
                 mapView.setVisibleMapRect(
                     update.bounds.toMapRect(),
@@ -370,6 +402,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
     }
 
     internal fun onIdle() {
+        limitZoom(cameraPosition.target.latitude)
         refreshDashes(minZoomChange = 0.01)
         listener?.onCameraIdle(cameraPosition)
     }

@@ -13,6 +13,7 @@ public data class MapSettings(
     val isZoomEnabled: Boolean = true,
     val isRotateEnabled: Boolean = true,
     val isTiltEnabled: Boolean = true,
+    val cameraLimits: CameraLimits = CameraLimits.None,
 )
 
 /** What a provider can do beyond the features every provider must have. */

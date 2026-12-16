@@ -45,6 +45,7 @@ public final class com/dauvalter/mapflare/testing/MapEngineContract {
 	public final fun fitShowsTheWholeBounds ()V
 	public final fun fitStaysInsideThePadding ()V
 	public final fun getAwaitFrame ()Lkotlin/jvm/functions/Function0;
+	public final fun limitsHoldTheCamera ()V
 	public final fun paddingMovesTheTarget ()V
 	public final fun screenPointsRoundTrip ()V
 	public final fun setAwaitFrame (Lkotlin/jvm/functions/Function0;)V

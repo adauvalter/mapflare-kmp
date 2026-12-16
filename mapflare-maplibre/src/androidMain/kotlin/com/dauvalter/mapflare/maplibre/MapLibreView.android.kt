@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import com.dauvalter.mapflare.compose.NativeMapHost
+import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
@@ -82,6 +83,8 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
 
     /** Whether the finger on the map moves a marker. */
     private var isDragging = false
+    private val widestZoom = map.minZoomLevel
+    private val closestZoom = map.maxZoomLevel
 
     private val ornaments = with(map.uiSettings) {
         listOf(
@@ -172,6 +175,12 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
             isRotateGesturesEnabled = settings.isRotateEnabled
             isTiltGesturesEnabled = settings.isTiltEnabled
         }
+    }
+
+    override fun setLimits(limits: CameraLimits) {
+        map.setMinZoomPreference(limits.minZoom?.let { it - ZOOM_OFFSET }?.coerceAtLeast(0.0) ?: widestZoom)
+        map.setMaxZoomPreference(limits.maxZoom?.let { it - ZOOM_OFFSET }?.coerceAtLeast(0.0) ?: closestZoom)
+        map.setLatLngBoundsForCameraTarget(limits.bounds?.toMapLibre())
     }
 
     override fun setPadding(padding: MapPadding) {
@@ -303,14 +312,11 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
 
     /** The SDK's own update for bounds replaces the padding of the map instead of adding to it. */
     private fun CameraUpdate.Fit.toCameraPosition(): MapLibreCameraPosition {
-        val area = LatLngBounds.from(
-            bounds.northeast.latitude,
-            bounds.northeast.longitude + if (bounds.crossesAntimeridian) 360.0 else 0.0,
-            bounds.southwest.latitude,
-            bounds.southwest.longitude,
-        )
         val edges = map.padding.map { it + padding.toIntPx() }.toIntArray()
-        val fitted = checkNotNull(map.getCameraForLatLngBounds(area, edges, 0.0, 0.0)) { "$bounds do not fit the map" }
+        val fitted =
+            checkNotNull(map.getCameraForLatLngBounds(bounds.toMapLibre(), edges, 0.0, 0.0)) {
+                "$bounds do not fit the map"
+            }
         return MapLibreCameraPosition.Builder().target(fitted.target).zoom(fitted.zoom).bearing(0.0).tilt(0.0).build()
     }
 }
@@ -328,3 +334,10 @@ private fun CameraPosition.toMapLibre(): MapLibreCameraPosition = MapLibreCamera
     .bearing(bearing)
     .tilt(tilt)
     .build()
+
+private fun com.dauvalter.mapflare.core.LatLngBounds.toMapLibre() = LatLngBounds.from(
+    northeast.latitude,
+    northeast.longitude + if (crossesAntimeridian) 360.0 else 0.0,
+    southwest.latitude,
+    southwest.longitude,
+)

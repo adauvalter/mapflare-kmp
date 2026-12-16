@@ -1,5 +1,6 @@
 package com.dauvalter.mapflare.maplibre
 
+import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
@@ -19,6 +20,9 @@ internal interface MapLibrePlatform {
     val cameraPosition: CameraPosition
 
     fun applyGestures(settings: MapSettings)
+
+    /** Holds the fingers. Moves by code are within the limits already, except for [CameraUpdate.Fit]. */
+    fun setLimits(limits: CameraLimits)
 
     fun setPadding(padding: MapPadding)
 

@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import com.dauvalter.mapflare.compose.MapTapRecognizer
 import com.dauvalter.mapflare.compose.NativeMapHost
 import com.dauvalter.mapflare.compose.toUIImage
+import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
@@ -36,6 +37,9 @@ import platform.Foundation.create
 import platform.Foundation.dataUsingEncoding
 import platform.UIKit.UIColor
 import platform.UIKit.UIEdgeInsetsMake
+import platform.UIKit.UIGestureRecognizer
+import platform.UIKit.UIGestureRecognizerStateBegan
+import platform.UIKit.UIGestureRecognizerStateChanged
 import platform.darwin.NSObject
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNAltitudeForZoomLevel
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNCameraChangeReason
@@ -85,6 +89,9 @@ private const val EMPTY_STYLE = """{"version":8,"sources":{},"layers":[]}"""
 internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
     override var listener: MapLibrePlatform.Listener? = null
     private var style: MLNStyle? = null
+    private var limits = CameraLimits.None
+    private val widestZoom = mapView.minimumZoomLevel
+    private val closestZoom = mapView.maximumZoomLevel
 
     private val loadedStyle: MLNStyle get() = checkNotNull(style) { "The style has not loaded yet" }
 
@@ -116,6 +123,34 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
         mapView.zoomEnabled = settings.isZoomEnabled
         mapView.rotateEnabled = settings.isRotateEnabled
         mapView.pitchEnabled = settings.isTiltEnabled
+    }
+
+    override fun setLimits(limits: CameraLimits) {
+        // In this order the closest is never below the widest.
+        mapView.minimumZoomLevel = widestZoom
+        mapView.maximumZoomLevel = limits.maxZoom?.let { it - ZOOM_OFFSET }?.coerceAtLeast(0.0) ?: closestZoom
+        mapView.minimumZoomLevel = limits.minZoom?.let { it - ZOOM_OFFSET }?.coerceAtLeast(0.0) ?: widestZoom
+        this.limits = limits
+    }
+
+    /**
+     * The SDK can keep the edges of the screen within bounds, but not the camera target. Returns
+     * whether the fingers may move the camera to [next]. Otherwise it goes along the edge.
+     */
+    fun mayMoveTo(next: MLNMapCamera): Boolean {
+        val target = next.centerCoordinate.toCoreOrNull() ?: return true
+        val allowed = limits.coerce(CameraPosition(target)).target
+        if (allowed == target) return true
+        val along = next.copy() as MLNMapCamera
+        along.centerCoordinate = allowed.toMapLibre()
+        mapView.setCamera(along, animated = !isFingerDown())
+        return false
+    }
+
+    /** Without one the map glides on, to a place far ahead. */
+    private fun isFingerDown() = mapView.gestureRecognizers.orEmpty().any {
+        val state = (it as UIGestureRecognizer).state
+        state == UIGestureRecognizerStateBegan || state == UIGestureRecognizerStateChanged
     }
 
     override fun setPadding(padding: MapPadding) {
@@ -159,7 +194,10 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
                     bounds.northeast.let { CLLocationCoordinate2DMake(it.latitude, eastLongitude()) },
                 ),
                 edgePadding = UIEdgeInsetsMake(padding, padding, padding, padding),
-            )
+            ).apply {
+                val target = centerCoordinate.toCoreOrNull() ?: return@apply
+                centerCoordinate = limits.coerce(CameraPosition(target)).target.toMapLibre()
+            }
         }
     }
 
@@ -296,6 +334,10 @@ private class MapDelegate(private val platform: IosMapLibrePlatform) :
     override fun mapView(mapView: MLNMapView, regionWillChangeWithReason: MLNCameraChangeReason, animated: Boolean) {
         platform.listener?.onCameraMoveStarted(byGesture = regionWillChangeWithReason and GESTURES != 0uL)
     }
+
+    @ObjCSignatureOverride
+    override fun mapView(mapView: MLNMapView, shouldChangeFromCamera: MLNMapCamera, toCamera: MLNMapCamera): Boolean =
+        platform.mayMoveTo(toCamera)
 
     override fun mapViewRegionIsChanging(mapView: MLNMapView) {
         platform.listener?.onCameraMove()

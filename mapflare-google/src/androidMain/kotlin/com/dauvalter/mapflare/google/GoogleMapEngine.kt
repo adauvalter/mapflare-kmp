@@ -3,6 +3,7 @@ package com.dauvalter.mapflare.google
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Point
+import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
@@ -39,6 +40,7 @@ import kotlin.math.roundToInt
 public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMap, private val density: Float) :
     MapEngine {
     private val map = nativeMap
+    private var limits = CameraLimits.None
     private val natives = HashMap<String, Any>()
     private val images = MarkerImageCache { it.toDescriptor() }
 
@@ -110,6 +112,18 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
             isTiltGesturesEnabled = settings.isTiltEnabled
             isMapToolbarEnabled = false
         }
+        applyLimits(settings.cameraLimits)
+    }
+
+    private fun applyLimits(new: CameraLimits) {
+        if (new == limits) return
+        limits = new
+        val position = cameraPosition
+        map.resetMinMaxZoomPreference()
+        new.minZoom?.let { map.setMinZoomPreference(it.toFloat()) }
+        new.maxZoom?.let { map.setMaxZoomPreference(it.toFloat()) }
+        map.setLatLngBoundsForCameraTarget(new.bounds?.toGoogle())
+        if (new.coerce(position) != position) moveCamera(CameraUpdate.To(position))
     }
 
     override fun setPadding(padding: MapPadding) {
@@ -127,7 +141,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
 
     override fun moveCamera(update: CameraUpdate) {
         map.stopAnimation()
-        map.moveCamera(update.toGoogle())
+        map.moveCamera(limits.coerce(update).toGoogle())
     }
 
     override suspend fun animateCamera(update: CameraUpdate, durationMillis: Int) {
@@ -142,7 +156,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
                     if (continuation.isActive) continuation.resume(Unit)
                 }
             }
-            map.animateCamera(update.toGoogle(), durationMillis, callback)
+            map.animateCamera(limits.coerce(update).toGoogle(), durationMillis, callback)
             continuation.invokeOnCancellation { map.stopAnimation() }
         }
     }
@@ -259,7 +273,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
         is CameraUpdate.To -> CameraUpdateFactory.newCameraPosition(position.toGoogle())
 
         is CameraUpdate.Fit -> CameraUpdateFactory.newLatLngBounds(
-            LatLngBounds(bounds.southwest.toGoogle(), bounds.northeast.toGoogle()),
+            bounds.toGoogle(),
             padding.toPx().roundToInt(),
         )
     }
@@ -277,6 +291,9 @@ private typealias GoogleLatLng = com.google.android.gms.maps.model.LatLng
 private typealias GoogleCameraPosition = com.google.android.gms.maps.model.CameraPosition
 
 private fun LatLng.toGoogle() = GoogleLatLng(latitude, longitude)
+
+private fun com.dauvalter.mapflare.core.LatLngBounds.toGoogle() =
+    LatLngBounds(southwest.toGoogle(), northeast.toGoogle())
 
 private fun List<LatLng>.toGoogle() = map { it.toGoogle() }
 
