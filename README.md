@@ -48,6 +48,16 @@ MapView(provider = GoogleMaps, camera = camera) { … }
   </tr>
 </table>
 
+### Build a route
+
+<img align="right" width="270" src="docs/media/route-builder.gif" alt="Tapping a route together, sliding along its hills and changing the map">
+
+The sample also plans routes. Tap the map and the way there follows the streets. Slide along the hills and a dot shows where they are. Change the map and the route stays.
+
+It takes a tap handler, a line for every leg and a marker for every stop: [see the code](sample/src/commonMain/kotlin/com/dauvalter/mapflare/sample/builder/RouteBuilder.kt).
+
+<br clear="right">
+
 ## Quick start
 
 A runner on a route, in full:
@@ -173,7 +183,7 @@ Ideas, bugs and new providers are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) ex
 
 ## Credits
 
-The race, the racers and their times are invented. Its course is made with data from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The maps in the pictures come from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from OpenStreetMap, and from Apple Maps.
+The race, the racers and their times are invented. Its course is made with data from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The maps in the pictures come from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from OpenStreetMap, and from Apple Maps. The route builder asks the [FOSSGIS routing service](https://routing.openstreetmap.de), which uses OpenStreetMap data, for streets and [Open-Meteo](https://open-meteo.com) for heights.
 
 ## License
 

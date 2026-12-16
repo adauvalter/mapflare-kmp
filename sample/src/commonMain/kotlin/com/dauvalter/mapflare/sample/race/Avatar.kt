@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dauvalter.mapflare.sample.Ink
 
 internal class Look(val jersey: Color, val skin: Skin, val hair: Hair, val hairColor: Color)
 

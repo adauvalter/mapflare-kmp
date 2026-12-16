@@ -44,7 +44,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,16 +59,18 @@ import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.MapColorScheme
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MarkerAnchor
+import com.dauvalter.mapflare.sample.Demo
+import com.dauvalter.mapflare.sample.DemoTitle
+import com.dauvalter.mapflare.sample.Ink
+import com.dauvalter.mapflare.sample.Muted
+import com.dauvalter.mapflare.sample.Panel
+import com.dauvalter.mapflare.sample.Volt
+import com.dauvalter.mapflare.sample.digits
 import kotlinx.coroutines.delay
 import kotlin.math.exp
 import kotlin.math.log2
 import kotlin.math.pow
 import kotlin.math.roundToInt
-
-internal val Ink = Color(0xFF0D111B)
-private val Panel = Color(0xFF121826)
-private val Volt = Color(0xFFC8FF4D)
-private val Muted = Color(0xFF8D97AD)
 
 /** Seconds of the race per second of the replay. */
 private const val SPEED = 48.0
@@ -80,7 +81,7 @@ private val overview = CameraPosition(LatLng(37.8045, -122.4345), zoom = 12.6, b
 
 /** A race replayed on the map: everyone moves by their own times while the camera follows the front. */
 @Composable
-fun RaceReplay(providers: Map<String, MapProvider>, onOpenPlayground: () -> Unit) {
+internal fun RaceReplay(providers: Map<String, MapProvider>, onOpen: (Demo) -> Unit) {
     var providerName by remember { mutableStateOf(providers.keys.first()) }
     var time by remember { mutableDoubleStateOf(0.0) }
     var isPlaying by remember { mutableStateOf(true) }
@@ -149,7 +150,7 @@ fun RaceReplay(providers: Map<String, MapProvider>, onOpenPlayground: () -> Unit
                     val names = providers.keys.toList()
                     providerName = names[(names.indexOf(providerName) + 1) % names.size]
                 },
-                onOpenPlayground = onOpenPlayground,
+                onOpen = onOpen,
             )
         }
         Standings(
@@ -199,7 +200,7 @@ private fun Milestone(text: String, color: Color = Ink, textColor: Color = Color
 }
 
 @Composable
-private fun Header(time: Double, providerName: String, onNextProvider: () -> Unit, onOpenPlayground: () -> Unit) {
+private fun Header(time: Double, providerName: String, onNextProvider: () -> Unit, onOpen: (Demo) -> Unit) {
     Box(
         Modifier.fillMaxWidth().background(
             Brush.verticalGradient(listOf(Ink, Ink.copy(alpha = 0.7f), Color.Transparent)),
@@ -209,8 +210,8 @@ private fun Header(time: Double, providerName: String, onNextProvider: () -> Uni
             Modifier.statusBarsPadding().fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 8.dp, bottom = 36.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f).clickable(onClick = onOpenPlayground)) {
-                Text(race.name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+            Column(Modifier.weight(1f)) {
+                DemoTitle(race.name, onOpen)
                 val km = (race.route.length / 100).roundToInt() / 10.0
                 Text("${race.place} · $km km", color = Muted, fontSize = 13.sp)
             }
@@ -414,9 +415,6 @@ private class Chase(private var current: CameraPosition) {
         return current
     }
 }
-
-/** Digits of one width, so that running numbers do not jump. */
-private fun digits(size: Int) = TextStyle(fontSize = size.sp, fontFeatureSettings = "tnum")
 
 private fun Double.clock(): String {
     val seconds = toInt()

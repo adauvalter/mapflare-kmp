@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -46,6 +47,7 @@ import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MarkerAnchor
 import com.dauvalter.mapflare.maplibre.MapLibreMaps
 import com.dauvalter.mapflare.maplibre.MapLibreStyles
+import com.dauvalter.mapflare.sample.builder.RouteBuilder
 import com.dauvalter.mapflare.sample.race.RaceReplay
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -83,15 +85,19 @@ private val victoryColumn = listOf(
 @Composable
 fun App() {
     MaterialTheme {
-        var isPlayground by remember { mutableStateOf(false) }
-        if (isPlayground) Playground() else RaceReplay(raceProviders) { isPlayground = true }
+        var demo by rememberSaveable { mutableStateOf(Demo.Race) }
+        when (demo) {
+            Demo.Race -> RaceReplay(blueProviders) { demo = it }
+            Demo.Builder -> RouteBuilder(blueProviders) { demo = it }
+            Demo.Playground -> Playground()
+        }
     }
 }
 
-/** The race looks best on a blue map. */
+/** The designed screens look best on a blue map. */
 private val blueMap = MapLibreMaps(MapLibreStyles("https://tiles.openfreemap.org/styles/fiord"))
 
-private val raceProviders =
+private val blueProviders =
     mapProviders.mapValues { (_, provider) -> if (provider is MapLibreMaps) blueMap else provider }
 
 /** Every feature at once, behind plain buttons. */

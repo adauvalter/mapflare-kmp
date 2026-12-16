@@ -1,23 +1,33 @@
 package com.dauvalter.mapflare.sample.builder
 
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.dauvalter.mapflare.core.LatLng
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** The way between two waypoints. A straight line until the router answers. */
-internal data class Leg(val id: Int, val points: List<LatLng>, val state: State) {
+/**
+ * The way between two waypoints. A straight line until the router answers.
+ *
+ * @property heights Of [samples]. Null until known.
+ */
+internal data class Leg(
+    val id: Int,
+    val points: List<LatLng>,
+    val state: State,
+    val samples: List<LatLng> = emptyList(),
+    val heights: List<Double>? = null,
+) {
     enum class State { Searching, OnStreets, Straight }
 
     val length: Double = points.zipWithNext(::metersBetween).sum()
@@ -28,7 +38,6 @@ internal class RoutePlan(private val scope: CoroutineScope, private val services
     private val mutableWaypoints = mutableStateListOf<LatLng>()
     private val mutableLegs = mutableStateListOf<Leg>()
     private val searches = HashMap<Int, Job>()
-    private var elevationSearch: Job? = null
     private var nextId = 0
 
     val waypoints: List<LatLng> get() = mutableWaypoints
@@ -39,16 +48,25 @@ internal class RoutePlan(private val scope: CoroutineScope, private val services
 
     val length: Double get() = legs.sumOf { it.length }
 
-    /** Null while there is nothing to show or the answer is on its way. */
-    var profile: Profile? by mutableStateOf(null)
-        private set
+    /** Null until the heights of every leg are known. */
+    val profile: Profile? by derivedStateOf { Profile.of(legs) }
 
     val canClose: Boolean get() = waypoints.size > 2 && waypoints.first() != waypoints.last()
 
     fun add(point: LatLng) {
         val from = waypoints.lastOrNull()
         mutableWaypoints += point
-        if (from != null) connect(from, point)
+        if (from == null) return
+        // Another chance for legs whose heights did not come.
+        legs.filter { it.heights == null && it.id !in searches }.forEach { leg ->
+            search(leg.id) { findHeights(leg.id) }
+        }
+        val leg = Leg(nextId++, listOf(from, point), Leg.State.Searching)
+        mutableLegs += leg
+        search(leg.id) {
+            findWay(leg)
+            findHeights(leg.id)
+        }
     }
 
     /** Leads back to the start. */
@@ -60,65 +78,92 @@ internal class RoutePlan(private val scope: CoroutineScope, private val services
         if (waypoints.isEmpty()) return
         mutableWaypoints.removeAt(mutableWaypoints.lastIndex)
         mutableLegs.removeLastOrNull()?.let { searches.remove(it.id)?.cancel() }
-        refreshProfile()
     }
 
     fun clear() {
         while (waypoints.isNotEmpty()) undo()
     }
 
-    private fun connect(from: LatLng, to: LatLng) {
-        val id = nextId++
-        mutableLegs += Leg(id, listOf(from, to), Leg.State.Searching)
-        profile = null
+    private fun search(id: Int, action: suspend () -> Unit) {
         searches[id] = scope.launch {
-            val found = try {
-                val way = services.walk(from, to)
-                Leg(id, listOf(from) + way + to, Leg.State.OnStreets)
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                Leg(id, listOf(from, to), Leg.State.Straight)
-            }
+            action()
             searches -= id
-            mutableLegs[mutableLegs.indexOfFirst { it.id == id }] = found
-            refreshProfile()
         }
     }
 
-    private fun refreshProfile() {
-        elevationSearch?.cancel()
-        profile = null
-        if (legs.isEmpty() || legs.any { it.state == Leg.State.Searching }) return
-        val line = line
-        elevationSearch = scope.launch {
-            val samples = samplesAlong(line, PROFILE_SAMPLES)
-            profile = try {
-                Profile(samples, services.elevations(samples), line.zipWithNext(::metersBetween).sum())
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                // A route without heights is still a route.
-                null
-            }
+    private suspend fun findWay(leg: Leg) {
+        val way = orNull { services.walk(leg.points.first(), leg.points.last()) }
+        val points = if (way == null) leg.points else listOf(leg.points.first()) + way + leg.points.last()
+        val count = (points.zipWithNext(::metersBetween).sum() / SAMPLE_EVERY_METERS).toInt().coerceIn(2, MAX_SAMPLES)
+        change(leg.id) {
+            it.copy(
+                points = points,
+                state = if (way == null) Leg.State.Straight else Leg.State.OnStreets,
+                samples = samplesAlong(points, count),
+            )
         }
+    }
+
+    /** A route without heights is still a route. */
+    private suspend fun findHeights(id: Int) {
+        val leg = legs.first { it.id == id }
+        val heights = orNull { services.elevations(leg.samples) } ?: return
+        change(id) { it.copy(heights = heights) }
+    }
+
+    private fun change(id: Int, change: (Leg) -> Leg) {
+        val index = legs.indexOfFirst { it.id == id }
+        if (index >= 0) mutableLegs[index] = change(legs[index])
+    }
+
+    private suspend fun <T> orNull(request: suspend () -> T): T? = try {
+        request()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
     }
 
     private companion object {
-        /** As many as the elevation server takes at once. */
-        const val PROFILE_SAMPLES = 100
+        const val SAMPLE_EVERY_METERS = 60
+        const val MAX_SAMPLES = 50
     }
 }
 
-/** Heights at even distances along a route of [length] metres. */
-internal class Profile(val points: List<LatLng>, heights: List<Double>, val length: Double) {
+/** @property distances Metres from the start to every point. */
+internal class Profile(val points: List<LatLng>, val distances: List<Double>, heights: List<Double>) {
     /** Averaged with the neighbours, because the raw heights jump by a metre or two. */
     val heights: List<Double> = heights.indices.map { i ->
         heights.subList((i - 1).coerceAtLeast(0), (i + 2).coerceAtMost(heights.size)).average()
     }
 
+    val length: Double get() = distances.last()
+
     /** Metres climbed in total. */
     val climb: Double = this.heights.zipWithNext { a, b -> (b - a).coerceAtLeast(0.0) }.sum()
+
+    /** The index of the point closest to [fraction] of the way. */
+    fun indexAt(fraction: Float): Int = distances.indices.minBy { abs(distances[it] - fraction * length) }
+
+    companion object {
+        fun of(legs: List<Leg>): Profile? {
+            if (legs.isEmpty() || legs.any { it.heights == null }) return null
+            val points = mutableListOf<LatLng>()
+            val distances = mutableListOf<Double>()
+            val heights = mutableListOf<Double>()
+            var start = 0.0
+            for (leg in legs) {
+                // The samples of a leg begin where those of the last one end.
+                for (i in (if (points.isEmpty()) 0 else 1)..leg.samples.lastIndex) {
+                    points += leg.samples[i]
+                    distances += start + leg.length * i / leg.samples.lastIndex
+                    heights += leg.heights.orEmpty()[i]
+                }
+                start += leg.length
+            }
+            return Profile(points, distances, heights)
+        }
+    }
 }
 
 /** [count] points at even distances along [line], both ends included. */
