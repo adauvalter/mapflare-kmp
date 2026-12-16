@@ -44,6 +44,9 @@ import com.dauvalter.mapflare.core.LineDash
 import com.dauvalter.mapflare.core.MapColorScheme
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MarkerAnchor
+import com.dauvalter.mapflare.maplibre.MapLibreMaps
+import com.dauvalter.mapflare.maplibre.MapLibreStyles
+import com.dauvalter.mapflare.sample.race.RaceReplay
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -80,6 +83,21 @@ private val victoryColumn = listOf(
 @Composable
 fun App() {
     MaterialTheme {
+        var isPlayground by remember { mutableStateOf(false) }
+        if (isPlayground) Playground() else RaceReplay(raceProviders) { isPlayground = true }
+    }
+}
+
+/** The race looks best on a blue map. */
+private val blueMap = MapLibreMaps(MapLibreStyles("https://tiles.openfreemap.org/styles/fiord"))
+
+private val raceProviders =
+    mapProviders.mapValues { (_, provider) -> if (provider is MapLibreMaps) blueMap else provider }
+
+/** Every feature at once, behind plain buttons. */
+@Composable
+private fun Playground() {
+    Box {
         val camera = rememberCameraState(alexanderplatz, zoom = 13.0)
         val scope = rememberCoroutineScope()
         var providerName by remember { mutableStateOf(mapProviders.keys.first()) }
