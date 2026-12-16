@@ -61,11 +61,29 @@ internal class RoutePlan(private val scope: CoroutineScope, private val services
         legs.filter { it.heights == null && it.id !in searches }.forEach { leg ->
             search(leg.id) { findHeights(leg.id) }
         }
-        val leg = Leg(nextId++, listOf(from, point), Leg.State.Searching)
-        mutableLegs += leg
-        search(leg.id) {
-            findWay(leg)
-            findHeights(leg.id)
+        mutableLegs += Leg(nextId++, listOf(from, point), Leg.State.Searching)
+        findWays()
+    }
+
+    /** Moves a waypoint. Its legs are straight lines until [findWays]. */
+    fun move(index: Int, point: LatLng) {
+        val old = waypoints[index]
+        // The end of a closed loop moves with its start.
+        for (i in waypoints.indices) if (waypoints[i] == old) mutableWaypoints[i] = point
+        for (i in legs.indices) {
+            val ends = listOf(waypoints[i], waypoints[i + 1])
+            if (legs[i].points.first() == ends[0] && legs[i].points.last() == ends[1]) continue
+            searches.remove(legs[i].id)?.cancel()
+            mutableLegs[i] = Leg(legs[i].id, ends, Leg.State.Searching)
+        }
+    }
+
+    fun findWays() {
+        for (leg in legs.filter { it.state == Leg.State.Searching && it.id !in searches }) {
+            search(leg.id) {
+                findWay(leg)
+                findHeights(leg.id)
+            }
         }
     }
 

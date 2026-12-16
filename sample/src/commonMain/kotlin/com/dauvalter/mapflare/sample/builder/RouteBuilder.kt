@@ -99,9 +99,9 @@ internal fun RouteBuilder(providers: Map<String, MapProvider>, onOpen: (Demo) ->
             Header(
                 hint = when {
                     plan.waypoints.isEmpty() -> "Tap the map to set the start"
-                    plan.profile != null -> "Slide along the hills below"
+                    plan.profile != null -> "Hold a point to move it, or slide along the hills"
                     plan.waypoints.size == 1 -> "Tap where to go next"
-                    else -> "Keep tapping, or close the loop"
+                    else -> "Keep tapping, or hold a point to move it"
                 },
                 providerName = providerName,
                 onNextProvider = {
@@ -152,7 +152,16 @@ private fun MapScope.PlannedRoute(plan: RoutePlan) {
             val icon = rememberMarkerIcon(MarkerAnchor.Center) {
                 if (isStart) Dot(Volt, Ink, 24) else Dot(Ink, Volt, 24, "$i")
             }
-            if (icon != null) Marker("waypoint-$i", point, icon, zIndex = 10f + i)
+            if (icon != null) {
+                Marker(
+                    id = "waypoint-$i",
+                    position = point,
+                    icon = icon,
+                    zIndex = 10f + i,
+                    onDrag = { plan.move(i, it) },
+                    onDragEnd = { plan.findWays() },
+                )
+            }
         }
     }
 }
