@@ -61,12 +61,12 @@ class AppleMapEngineTest {
         )
         engine.addObject(line)
         engine.addObject(area)
-        val before = engine.mapView.overlays
+        val before = engine.nativeMap.overlays
         assertEquals(listOf("MKPolygon", "MKMultiPolyline", "MKPolyline"), engine.overlayTypes())
 
         val red = line.copy(color = MapColor(0xFFFF0000.toInt()))
         engine.updateObject(line, red)
-        assertEquals(before, engine.mapView.overlays)
+        assertEquals(before, engine.nativeMap.overlays)
 
         val dashedBelow = red.copy(dash = LineDash(4.0, 4.0), zIndex = 0f)
         engine.updateObject(red, dashedBelow)
@@ -77,7 +77,7 @@ class AppleMapEngineTest {
         assertEquals(emptyList(), engine.overlayTypes())
     }
 
-    private fun AppleMapEngine.overlayTypes() = mapView.overlays.map {
+    private fun AppleMapEngine.overlayTypes() = nativeMap.overlays.map {
         when (it) {
             is MKPolyline -> "MKPolyline"
             is MKMultiPolyline -> "MKMultiPolyline"
@@ -91,23 +91,23 @@ class AppleMapEngineTest {
         val engine = engine()
         val marker = MapObject.Marker("a", berlin)
         engine.addObject(marker)
-        val before = engine.mapView.annotations.single()
+        val before = engine.nativeMap.annotations.single()
         engine.updateObject(marker, marker.copy(position = LatLng(1.0, 2.0)))
-        assertSame(before, engine.mapView.annotations.single())
+        assertSame(before, engine.nativeMap.annotations.single())
         val moved = marker.copy(position = LatLng(1.0, 2.0))
 
         fun picture() = MarkerIcon.Image(IntArray(6 * 4) { -1 }, width = 6, height = 4, density = 2f)
         val pictured = moved.copy(icon = picture())
         engine.updateObject(moved, pictured)
-        val annotation = engine.mapView.annotations.single() as ObjectAnnotation
+        val annotation = engine.nativeMap.annotations.single() as ObjectAnnotation
         val image = assertNotNull(annotation.image)
         assertEquals(3.0 to 2.0, image.size.useContents { width to height })
 
         val other = pictured.copy(icon = picture())
         engine.updateObject(pictured, other)
-        assertSame(annotation, engine.mapView.annotations.single())
+        assertSame(annotation, engine.nativeMap.annotations.single())
         assertNotSame(image, annotation.image)
         engine.removeObject(other)
-        assertEquals(0, engine.mapView.annotations.size)
+        assertEquals(0, engine.nativeMap.annotations.size)
     }
 }

@@ -22,7 +22,7 @@ class ClusterIndexTest {
     private fun <T> List<ClusterNode<T>>.itemCount() = sumOf {
         when (it) {
             is Cluster -> it.size
-            is Single -> 1
+            is ClusterItem -> 1
         }
     }
 
@@ -35,8 +35,8 @@ class ClusterIndexTest {
         assertEquals(listOf("a", "b"), cluster.items.map { it.id })
         assertEquals(13.405, cluster.position.longitude, 1e-9)
         assertEquals(14.0, cluster.expansionZoom)
-        assertTrue(index.query(view(cluster.expansionZoom)).all { it is Single })
-        assertTrue(index.query(view(cluster.expansionZoom - 1e-4)).all { it is Single })
+        assertTrue(index.query(view(cluster.expansionZoom)).all { it is ClusterItem })
+        assertTrue(index.query(view(cluster.expansionZoom - 1e-4)).all { it is ClusterItem })
     }
 
     @Test

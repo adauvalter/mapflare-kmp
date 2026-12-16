@@ -28,10 +28,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dauvalter.unimap.core.Cluster
 import com.dauvalter.unimap.core.ClusterIndex
+import com.dauvalter.unimap.core.ClusterItem
 import com.dauvalter.unimap.core.ClusterViewport
 import com.dauvalter.unimap.core.LatLng
 import com.dauvalter.unimap.core.MarkerAnchor
-import com.dauvalter.unimap.core.Single
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
@@ -79,7 +79,7 @@ public fun <T> MapScope.Clustered(
         key(clustered.id) {
             when (clustered) {
                 is Cluster -> clusterContent(clustered)
-                is Single -> itemContent(clustered.item)
+                is ClusterItem -> itemContent(clustered.item)
             }
         }
     }

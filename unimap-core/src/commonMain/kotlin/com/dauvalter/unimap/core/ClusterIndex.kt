@@ -12,7 +12,7 @@ public sealed interface ClusterNode<T> {
 }
 
 /** An item that stands alone. */
-public class Single<T> internal constructor(
+public class ClusterItem<T> internal constructor(
     override val id: String,
     override val position: LatLng,
     public val item: T,
@@ -126,7 +126,7 @@ public class ClusterIndex<T>(
             val place = position(item)
             val world = place.toWorld(1.0)
             val itemId = id(item)
-            Node(world.x, world.y, 1, Single(itemId, place, item), itemId, emptyList())
+            Node(world.x, world.y, 1, ClusterItem(itemId, place, item), itemId, emptyList())
         }.sortedBy { it.firstId }
         val fromTheBottom = mutableListOf(leaves)
         for (zoom in maxZoom downTo 0) fromTheBottom += merge(fromTheBottom.last(), zoom)
@@ -176,7 +176,7 @@ public class ClusterIndex<T>(
 
     private fun MutableList<T>.addItems(node: Node<T>) {
         val result = node.result
-        if (result is Single) add(result.item) else node.children.forEach { addItems(it) }
+        if (result is ClusterItem) add(result.item) else node.children.forEach { addItems(it) }
     }
 
     /** Nodes by square cells as wide as [reach], so that neighbours are at most one cell away. */

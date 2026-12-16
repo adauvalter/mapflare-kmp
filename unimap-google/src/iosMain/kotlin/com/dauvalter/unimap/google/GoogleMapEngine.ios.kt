@@ -54,8 +54,9 @@ import kotlin.coroutines.resume
 import kotlin.math.abs
 import kotlin.math.pow
 
-/** @property mapView The native map, for anything the common API does not cover. Its delegate is taken. */
-public class GoogleMapEngine internal constructor(public val mapView: GMSMapView) : MapEngine {
+/** @property nativeMap The native map, for anything the common API does not cover. Its delegate is taken. */
+public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapView) : MapEngine {
+    private val mapView = nativeMap
     private var listener: MapEngineListener? = null
     private val overlays = HashMap<String, GMSOverlay>()
     private val images = MarkerImageCache { it.toUIImage() }

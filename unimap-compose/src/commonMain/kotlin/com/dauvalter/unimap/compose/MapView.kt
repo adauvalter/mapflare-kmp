@@ -32,7 +32,7 @@ import com.dauvalter.unimap.core.SceneReconciler
  * }
  * ```
  *
- * @param onReady Called with the live map. Cast it to the provider's engine to reach the native SDK.
+ * @param onReady Called with the live map. Cast it to the provider's engine, such as `GoogleMapEngine`, to reach its `nativeMap`.
  */
 @Composable
 public fun MapView(

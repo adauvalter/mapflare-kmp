@@ -63,8 +63,10 @@ import platform.darwin.NSObject
 import kotlin.coroutines.resume
 import kotlin.math.abs
 
-/** @property mapView The native map, for anything the common API does not cover. Its delegate is taken. */
-public class AppleMapEngine internal constructor(public val mapView: MKMapView) : MapEngine {
+/** @property nativeMap The native map, for anything the common API does not cover. Its delegate is taken. */
+public class AppleMapEngine internal constructor(public val nativeMap: MKMapView) : MapEngine {
+    private val mapView = nativeMap
+
     /** [overlays] lie next to each other on the map, bottom first. */
     private class Shape(var obj: MapObject, var overlays: List<MKOverlayProtocol>)
 

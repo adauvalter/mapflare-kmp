@@ -34,8 +34,10 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
-/** @property map The native map, for anything the common API does not cover. */
-public class GoogleMapEngine internal constructor(public val map: GoogleMap, private val density: Float) : MapEngine {
+/** @property nativeMap The native map, for anything the common API does not cover. */
+public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMap, private val density: Float) :
+    MapEngine {
+    private val map = nativeMap
     private val natives = HashMap<String, Any>()
     private val images = MarkerImageCache { it.toDescriptor() }
 
