@@ -11,12 +11,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import com.dauvalter.mapflare.compose.NativeMapHost
+import com.dauvalter.mapflare.compose.toMapSnapshot
 import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MapSnapshot
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.ScreenPoint
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -210,6 +212,10 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
             map.easeCamera(update.toMapLibre(), durationMillis, callback)
             continuation.invokeOnCancellation { map.cancelTransitions() }
         }
+    }
+
+    override suspend fun snapshot(): MapSnapshot? = suspendCancellableCoroutine { continuation ->
+        map.snapshot { if (continuation.isActive) continuation.resume(it.toMapSnapshot(density)) }
     }
 
     override fun toScreen(position: LatLng): ScreenPoint = toScreen(position.toMapLibre())

@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -19,12 +20,14 @@ import com.dauvalter.mapflare.core.LatLngBounds
 import com.dauvalter.mapflare.core.MapEngine
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.ScreenPoint
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Reads and moves the camera of one [MapView]. Use it on the main thread. */
 @Stable
@@ -107,6 +110,20 @@ public class CameraState(initialPosition: CameraPosition) {
         } finally {
             animations -= animation
         }
+    }
+
+    /**
+     * A picture of the map as it looks now, with markers, lines and areas, for example for a list of
+     * routes or to share. Waits for the map to be ready, but not for its tiles: take it once the user has
+     * seen what it should show. Null if the SDK cannot take one at the moment.
+     *
+     * The logo of the SDK is on it, [Callout]s are not. The credits that MapLibre shows behind its button
+     * belong next to the picture: most map data may be used only with them.
+     */
+    public suspend fun snapshot(): ImageBitmap? {
+        val snapshot = awaitEngine().snapshot() ?: return null
+        // Millions of pixels, too many for one frame.
+        return withContext(Dispatchers.Default) { snapshot.toImageBitmap() }
     }
 
     private suspend fun awaitEngine(): MapEngine = engine.filterNotNull().first()

@@ -23,6 +23,7 @@ import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MapSnapshot
 import com.dauvalter.mapflare.core.ScreenPoint
 import kotlin.math.PI
 import kotlin.math.ln
@@ -82,6 +83,11 @@ public class FakeMapEngine(initialCamera: CameraPosition) : MapEngine {
     /** The size of the view in dp. [FakeMapProvider] keeps it up to date. */
     public var width: Double by mutableStateOf(0.0)
     public var height: Double by mutableStateOf(0.0)
+
+    /** What [snapshot] returns. */
+    public var picture: MapSnapshot? = null
+
+    override suspend fun snapshot(): MapSnapshot? = picture
 
     /** Set it to act like an SDK that tells about a gesture only when asked. */
     override var isGestureActive: Boolean = false

@@ -22,6 +22,7 @@ final class com.dauvalter.mapflare.google/GoogleMapEngine : com.dauvalter.mapfla
     final fun toScreen(com.dauvalter.mapflare.core/LatLng): com.dauvalter.mapflare.core/ScreenPoint? // com.dauvalter.mapflare.google/GoogleMapEngine.toScreen|toScreen(com.dauvalter.mapflare.core.LatLng){}[0]
     final fun updateObject(com.dauvalter.mapflare.core/MapObject, com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.google/GoogleMapEngine.updateObject|updateObject(com.dauvalter.mapflare.core.MapObject;com.dauvalter.mapflare.core.MapObject){}[0]
     final suspend fun animateCamera(com.dauvalter.mapflare.core/CameraUpdate, kotlin/Int) // com.dauvalter.mapflare.google/GoogleMapEngine.animateCamera|animateCamera(com.dauvalter.mapflare.core.CameraUpdate;kotlin.Int){}[0]
+    final suspend fun snapshot(): com.dauvalter.mapflare.core/MapSnapshot? // com.dauvalter.mapflare.google/GoogleMapEngine.snapshot|snapshot(){}[0]
 }
 
 final object com.dauvalter.mapflare.google/GoogleMaps : com.dauvalter.mapflare.compose/MapProvider { // com.dauvalter.mapflare.google/GoogleMaps|null[0]

@@ -30,6 +30,9 @@ final class com.dauvalter.mapflare.testing/FakeMapEngine : com.dauvalter.mapflar
         final fun <get-padding>(): com.dauvalter.mapflare.core/MapPadding // com.dauvalter.mapflare.testing/FakeMapEngine.padding.<get-padding>|<get-padding>(){}[0]
     final var paddingChanges // com.dauvalter.mapflare.testing/FakeMapEngine.paddingChanges|{}paddingChanges[0]
         final fun <get-paddingChanges>(): kotlin/Int // com.dauvalter.mapflare.testing/FakeMapEngine.paddingChanges.<get-paddingChanges>|<get-paddingChanges>(){}[0]
+    final var picture // com.dauvalter.mapflare.testing/FakeMapEngine.picture|{}picture[0]
+        final fun <get-picture>(): com.dauvalter.mapflare.core/MapSnapshot? // com.dauvalter.mapflare.testing/FakeMapEngine.picture.<get-picture>|<get-picture>(){}[0]
+        final fun <set-picture>(com.dauvalter.mapflare.core/MapSnapshot?) // com.dauvalter.mapflare.testing/FakeMapEngine.picture.<set-picture>|<set-picture>(com.dauvalter.mapflare.core.MapSnapshot?){}[0]
     final var settings // com.dauvalter.mapflare.testing/FakeMapEngine.settings|{}settings[0]
         final fun <get-settings>(): com.dauvalter.mapflare.core/MapSettings? // com.dauvalter.mapflare.testing/FakeMapEngine.settings.<get-settings>|<get-settings>(){}[0]
     final var width // com.dauvalter.mapflare.testing/FakeMapEngine.width|{}width[0]
@@ -48,6 +51,7 @@ final class com.dauvalter.mapflare.testing/FakeMapEngine : com.dauvalter.mapflar
     final fun toScreen(com.dauvalter.mapflare.core/LatLng): com.dauvalter.mapflare.core/ScreenPoint? // com.dauvalter.mapflare.testing/FakeMapEngine.toScreen|toScreen(com.dauvalter.mapflare.core.LatLng){}[0]
     final fun updateObject(com.dauvalter.mapflare.core/MapObject, com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.testing/FakeMapEngine.updateObject|updateObject(com.dauvalter.mapflare.core.MapObject;com.dauvalter.mapflare.core.MapObject){}[0]
     final suspend fun animateCamera(com.dauvalter.mapflare.core/CameraUpdate, kotlin/Int) // com.dauvalter.mapflare.testing/FakeMapEngine.animateCamera|animateCamera(com.dauvalter.mapflare.core.CameraUpdate;kotlin.Int){}[0]
+    final suspend fun snapshot(): com.dauvalter.mapflare.core/MapSnapshot? // com.dauvalter.mapflare.testing/FakeMapEngine.snapshot|snapshot(){}[0]
 }
 
 final class com.dauvalter.mapflare.testing/FakeMapProvider : com.dauvalter.mapflare.compose/MapProvider { // com.dauvalter.mapflare.testing/FakeMapProvider|null[0]

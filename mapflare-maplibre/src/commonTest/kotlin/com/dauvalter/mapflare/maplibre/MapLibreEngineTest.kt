@@ -11,6 +11,7 @@ import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MapSnapshot
 import com.dauvalter.mapflare.core.MapType
 import com.dauvalter.mapflare.core.MarkerAnchor
 import com.dauvalter.mapflare.core.MarkerIcon
@@ -356,6 +357,8 @@ private class FakePlatform : MapLibrePlatform {
     override fun moveCamera(update: CameraUpdate) = Unit
 
     override suspend fun animateCamera(update: CameraUpdate, durationMillis: Int) = Unit
+
+    override suspend fun snapshot(): MapSnapshot? = null
 
     override fun toScreen(position: LatLng) = ScreenPoint(position.longitude, position.latitude)
 

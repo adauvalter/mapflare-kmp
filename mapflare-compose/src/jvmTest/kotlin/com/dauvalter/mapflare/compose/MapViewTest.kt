@@ -9,6 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ComposeUiTest
@@ -25,6 +28,7 @@ import com.dauvalter.mapflare.core.MapEngine
 import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MapSnapshot
 import com.dauvalter.mapflare.core.MapType
 import com.dauvalter.mapflare.testing.FakeMapEngine
 import com.dauvalter.mapflare.testing.FakeMapProvider
@@ -79,6 +83,23 @@ class MapViewTest {
         assertEquals(munich, position("kept"))
         assertEquals(berlin, position("returns"))
         assertEquals(berlin, position("fixed"))
+    }
+
+    @Test
+    fun snapshotKeepsColorsAndRows() = runComposeUiTest {
+        lateinit var scope: CoroutineScope
+        setContent {
+            scope = rememberCoroutineScope()
+            MapView(provider, camera)
+        }
+        val colors = listOf(0xFFFF0000, 0xFF00FF00, 0xFF0000FF, 0xFFFFFFFF, 0xFF000000, 0xFF123456).map { it.toInt() }
+        engine().picture = MapSnapshot(colors.toIntArray(), width = 2, height = 3, density = 1f)
+        var image: ImageBitmap? = null
+        scope.launch { image = camera.snapshot() }
+        // Made in the background.
+        waitUntil(timeoutMillis = 10_000) { image != null }
+        val pixels = checkNotNull(image).toPixelMap()
+        assertEquals(colors, List(6) { pixels[it % 2, it / 2].toArgb() })
     }
 
     @Test

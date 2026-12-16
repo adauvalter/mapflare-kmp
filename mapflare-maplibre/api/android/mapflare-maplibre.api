@@ -10,6 +10,7 @@ public final class com/dauvalter/mapflare/maplibre/MapLibreEngine : com/dauvalte
 	public fun removeObject (Lcom/dauvalter/mapflare/core/MapObject;)V
 	public fun setListener (Lcom/dauvalter/mapflare/core/MapEngineListener;)V
 	public fun setPadding (Lcom/dauvalter/mapflare/core/MapPadding;)V
+	public fun snapshot (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun toLatLng (Lcom/dauvalter/mapflare/core/ScreenPoint;)Lcom/dauvalter/mapflare/core/LatLng;
 	public fun toScreen (Lcom/dauvalter/mapflare/core/LatLng;)Lcom/dauvalter/mapflare/core/ScreenPoint;
 	public fun updateObject (Lcom/dauvalter/mapflare/core/MapObject;Lcom/dauvalter/mapflare/core/MapObject;)V

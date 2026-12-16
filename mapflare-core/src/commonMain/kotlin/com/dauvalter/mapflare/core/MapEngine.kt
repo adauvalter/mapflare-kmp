@@ -44,6 +44,9 @@ public interface MapEngine {
     /** Ends a batch of object calls. An engine that draws many objects at once can wait for it. */
     public fun flush() {}
 
+    /** The map as it looks now, with all objects. Null if the SDK cannot take a picture at the moment. */
+    public suspend fun snapshot(): MapSnapshot? = null
+
     /** Null while the map cannot project the point. */
     public fun toScreen(position: LatLng): ScreenPoint?
 
