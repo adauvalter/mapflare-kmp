@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (not released yet)
+
+- `UserLocationMarker` shows the user with accuracy and heading on every SDK, and the camera can follow them.
+- `rememberUserLocation()` in the new module `mapflare-location` reads the location on Android and iOS.
+- `LatLng.distanceTo` and `LatLng.circle` for distances and circles in metres.
+
 ## 0.1.0
 
 First release.
