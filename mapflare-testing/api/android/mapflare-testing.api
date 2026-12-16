@@ -12,8 +12,10 @@ public final class com/dauvalter/mapflare/testing/FakeMapEngine : com/dauvalter/
 	public final fun getListener ()Lcom/dauvalter/mapflare/core/MapEngineListener;
 	public final fun getObjects ()Ljava/util/Map;
 	public final fun getSettings ()Lcom/dauvalter/mapflare/core/MapSettings;
+	public fun isGestureActive ()Z
 	public fun moveCamera (Lcom/dauvalter/mapflare/core/CameraUpdate;)V
 	public fun removeObject (Lcom/dauvalter/mapflare/core/MapObject;)V
+	public fun setGestureActive (Z)V
 	public fun setListener (Lcom/dauvalter/mapflare/core/MapEngineListener;)V
 	public fun toLatLng (Lcom/dauvalter/mapflare/core/ScreenPoint;)Lcom/dauvalter/mapflare/core/LatLng;
 	public fun toScreen (Lcom/dauvalter/mapflare/core/LatLng;)Lcom/dauvalter/mapflare/core/ScreenPoint;

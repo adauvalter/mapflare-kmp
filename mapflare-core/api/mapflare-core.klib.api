@@ -47,6 +47,8 @@ final enum class com.dauvalter.mapflare.core/MapType : kotlin/Enum<com.dauvalter
 abstract interface com.dauvalter.mapflare.core/MapEngine { // com.dauvalter.mapflare.core/MapEngine|null[0]
     abstract val cameraPosition // com.dauvalter.mapflare.core/MapEngine.cameraPosition|{}cameraPosition[0]
         abstract fun <get-cameraPosition>(): com.dauvalter.mapflare.core/CameraPosition // com.dauvalter.mapflare.core/MapEngine.cameraPosition.<get-cameraPosition>|<get-cameraPosition>(){}[0]
+    open val isGestureActive // com.dauvalter.mapflare.core/MapEngine.isGestureActive|{}isGestureActive[0]
+        open fun <get-isGestureActive>(): kotlin/Boolean // com.dauvalter.mapflare.core/MapEngine.isGestureActive.<get-isGestureActive>|<get-isGestureActive>(){}[0]
 
     abstract fun addObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.core/MapEngine.addObject|addObject(com.dauvalter.mapflare.core.MapObject){}[0]
     abstract fun applySettings(com.dauvalter.mapflare.core/MapSettings) // com.dauvalter.mapflare.core/MapEngine.applySettings|applySettings(com.dauvalter.mapflare.core.MapSettings){}[0]

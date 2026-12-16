@@ -326,16 +326,18 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         heading = bearing,
     )
 
-    internal fun onMoveStarted() {
-        // MapKit does not say who moves the camera, so look whether one of its recognizers is active.
-        val byGesture = (listOf(mapView) + mapView.subviews).any { view ->
+    // MapKit does not say who moves the camera, so look whether one of its recognizers is active.
+    override val isGestureActive: Boolean
+        get() = (listOf(mapView) + mapView.subviews).any { view ->
             (view as UIView).gestureRecognizers.orEmpty().any {
                 val state = (it as UIGestureRecognizer).state
                 state == UIGestureRecognizerStateBegan || state == UIGestureRecognizerStateChanged ||
                     state == UIGestureRecognizerStateEnded
             }
         }
-        listener?.onCameraMoveStarted(byGesture)
+
+    internal fun onMoveStarted() {
+        listener?.onCameraMoveStarted(isGestureActive)
     }
 
     internal fun onMove() {

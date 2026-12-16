@@ -123,6 +123,18 @@ class UserLocationMarkerTest {
     }
 
     @Test
+    fun followingNeverMovesTheCameraUnderTheFingers() = runComposeUiTest {
+        follow = UserLocationFollow.Position
+        show()
+        val engine = engine()
+        engine.isGestureActive = true
+        location = UserLocation(corner)
+        waitForIdle()
+        assertEquals(home, engine.cameraPosition.target)
+        assertEquals(1, ends)
+    }
+
+    @Test
     fun aGestureEndsTheWayToTheUser() = runComposeUiTest {
         show()
         val engine = engine()
