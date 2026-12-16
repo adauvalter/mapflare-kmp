@@ -29,6 +29,7 @@ kotlin {
             api(project(":mapflare-core"))
             api(libs.compose.runtime)
             api(libs.compose.ui)
+            api(libs.compose.foundation.layout)
             implementation(libs.coroutines.core)
         }
         androidMain.dependencies { implementation(libs.lifecycle.runtime.compose) }

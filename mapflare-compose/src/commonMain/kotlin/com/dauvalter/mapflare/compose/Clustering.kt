@@ -36,6 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 
 /**
  * Places many items and replaces those that would overlap with clusters. Only what is near the
@@ -70,7 +71,13 @@ public fun <T> MapScope.Clustered(
     val viewport by remember(camera) {
         derivedStateOf {
             camera.viewportSize?.let { size ->
-                ClusterViewport.of(camera.position, size.width.value.toDouble(), size.height.value.toDouble())
+                // The padding moves the target away from the middle, so look as far as the farthest edge.
+                val padding = camera.padding
+                ClusterViewport.of(
+                    camera.position,
+                    size.width.value + abs(padding.left - padding.right),
+                    size.height.value + abs(padding.top - padding.bottom),
+                )
             }
         }
     }
