@@ -7,6 +7,7 @@
 - `LatLng.distanceTo` and `LatLng.circle` for distances and circles in metres.
 - `contentPadding` of `MapView` keeps the camera target, fitted bounds, the logo and the compass clear of sheets and bars.
 - Markers with a picture have a `rotation`, and `isFlat` lays them on the map like a car on a road.
+- Markers with `onDrag` or `onDragEnd` can be picked up with a long press and moved.
 - Providers implement `MapEngine.setPadding`, and `MapEngineContract` checks it.
 - Fixed: on MapLibre, markers that move with the camera no longer tremble, and markers no longer vanish for a frame when an icon changes.
 
