@@ -3,7 +3,6 @@
 package com.dauvalter.mapflare.apple
 
 import com.dauvalter.mapflare.compose.TileLoader
-import com.dauvalter.mapflare.core.MapObject
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readValue
@@ -32,7 +31,7 @@ import kotlin.math.log2
 import kotlin.math.roundToInt
 
 /** Covers the world. */
-internal class TileOverlay(val tiles: MapObject.Tiles) :
+internal class TileOverlay(val loader: TileLoader) :
     NSObject(),
     MKOverlayProtocol {
     override fun coordinate(): CValue<CLLocationCoordinate2D> = CLLocationCoordinate2DMake(0.0, 0.0)
@@ -47,10 +46,10 @@ internal class TileOverlay(val tiles: MapObject.Tiles) :
 internal class TileRenderer(overlay: TileOverlay) : MKOverlayRenderer(overlay) {
     private data class Place(val x: Int, val y: Int, val zoom: Int)
 
-    private val loader = TileLoader(overlay.tiles)
+    private val loader = overlay.loader
 
     /** MapKit leaves its own `alpha` to renderers that draw by themselves. */
-    var opacity: Double = overlay.tiles.alpha.toDouble()
+    var opacity: Double = 1.0
         set(value) {
             field = value
             setNeedsDisplay()
@@ -83,7 +82,7 @@ internal class TileRenderer(overlay: TileOverlay) : MKOverlayRenderer(overlay) {
         if (!isNew) return
         loader.load(place.x, place.y, place.zoom) { result ->
             val picture = when (result) {
-                is TileLoader.Result.Picture -> UIImage.imageWithData(result.data) ?: NOTHING
+                is TileLoader.Result.Picture -> result.image
 
                 TileLoader.Result.Nothing -> NOTHING
 

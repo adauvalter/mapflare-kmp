@@ -104,11 +104,37 @@ public sealed interface MapObject {
             val PLACEHOLDERS = listOf("{z}", "{x}", "{y}")
         }
     }
+
+    /**
+     * Shows where many points are close together. Lies over [Tiles] and below all other objects.
+     *
+     * @property colors From cold to hot, at even distances. The first one should be transparent.
+     */
+    public data class HeatMap(
+        override val id: String,
+        val data: HeatData,
+        val colors: List<MapColor>,
+        val alpha: Float = 1f,
+        override val zIndex: Float = 0f,
+    ) : MapObject {
+        override val clickable: Boolean get() = false
+
+        init {
+            require(colors.size >= 2) { "a heat map needs at least two colors" }
+        }
+    }
 }
 
 /** For provider authors: whether the object is drawn over [other]. Among equals the later one is. */
 public fun MapObject.isAbove(other: MapObject): Boolean =
-    if ((this is MapObject.Tiles) == (other is MapObject.Tiles)) zIndex > other.zIndex else other is MapObject.Tiles
+    if (level == other.level) zIndex > other.zIndex else level > other.level
+
+private val MapObject.level: Int
+    get() = when (this) {
+        is MapObject.Tiles -> 0
+        is MapObject.HeatMap -> 1
+        else -> 2
+    }
 
 /** Lengths in dp. */
 public data class LineDash(val length: Double, val gap: Double) {

@@ -22,6 +22,31 @@ final enum class com.dauvalter.mapflare.compose/UserLocationFollow : kotlin/Enum
     final fun values(): kotlin/Array<com.dauvalter.mapflare.compose/UserLocationFollow> // com.dauvalter.mapflare.compose/UserLocationFollow.values|values#static(){}[0]
 }
 
+abstract fun interface com.dauvalter.mapflare.compose/TileLoader { // com.dauvalter.mapflare.compose/TileLoader|null[0]
+    abstract fun load(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Function1<com.dauvalter.mapflare.compose/TileLoader.Result, kotlin/Unit>) // com.dauvalter.mapflare.compose/TileLoader.load|load(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Function1<com.dauvalter.mapflare.compose.TileLoader.Result,kotlin.Unit>){}[0]
+
+    sealed interface Result { // com.dauvalter.mapflare.compose/TileLoader.Result|null[0]
+        final class Picture : com.dauvalter.mapflare.compose/TileLoader.Result { // com.dauvalter.mapflare.compose/TileLoader.Result.Picture|null[0]
+            constructor <init>(platform.UIKit/UIImage) // com.dauvalter.mapflare.compose/TileLoader.Result.Picture.<init>|<init>(platform.UIKit.UIImage){}[0]
+
+            final val image // com.dauvalter.mapflare.compose/TileLoader.Result.Picture.image|{}image[0]
+                final fun <get-image>(): platform.UIKit/UIImage // com.dauvalter.mapflare.compose/TileLoader.Result.Picture.image.<get-image>|<get-image>(){}[0]
+        }
+
+        final object Failure : com.dauvalter.mapflare.compose/TileLoader.Result { // com.dauvalter.mapflare.compose/TileLoader.Result.Failure|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.compose/TileLoader.Result.Failure.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.compose/TileLoader.Result.Failure.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // com.dauvalter.mapflare.compose/TileLoader.Result.Failure.toString|toString(){}[0]
+        }
+
+        final object Nothing : com.dauvalter.mapflare.compose/TileLoader.Result { // com.dauvalter.mapflare.compose/TileLoader.Result.Nothing|null[0]
+            final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.compose/TileLoader.Result.Nothing.equals|equals(kotlin.Any?){}[0]
+            final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.compose/TileLoader.Result.Nothing.hashCode|hashCode(){}[0]
+            final fun toString(): kotlin/String // com.dauvalter.mapflare.compose/TileLoader.Result.Nothing.toString|toString(){}[0]
+        }
+    }
+}
+
 abstract interface com.dauvalter.mapflare.compose/MapProvider { // com.dauvalter.mapflare.compose/MapProvider|null[0]
     abstract val capabilities // com.dauvalter.mapflare.compose/MapProvider.capabilities|{}capabilities[0]
         abstract fun <get-capabilities>(): kotlin.collections/Set<com.dauvalter.mapflare.core/MapCapability> // com.dauvalter.mapflare.compose/MapProvider.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
@@ -65,43 +90,18 @@ final class com.dauvalter.mapflare.compose/MapTapRecognizer : platform.UIKit/UIG
     final fun handleTap(platform.UIKit/UITapGestureRecognizer) // com.dauvalter.mapflare.compose/MapTapRecognizer.handleTap|handleTap(recognizer:platform.UIKit.UITapGestureRecognizer){}[0]
 }
 
-final class com.dauvalter.mapflare.compose/TileLoader { // com.dauvalter.mapflare.compose/TileLoader|null[0]
-    constructor <init>(com.dauvalter.mapflare.core/MapObject.Tiles) // com.dauvalter.mapflare.compose/TileLoader.<init>|<init>(com.dauvalter.mapflare.core.MapObject.Tiles){}[0]
-
-    final fun load(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Function1<com.dauvalter.mapflare.compose/TileLoader.Result, kotlin/Unit>) // com.dauvalter.mapflare.compose/TileLoader.load|load(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Function1<com.dauvalter.mapflare.compose.TileLoader.Result,kotlin.Unit>){}[0]
-
-    sealed interface Result { // com.dauvalter.mapflare.compose/TileLoader.Result|null[0]
-        final class Picture : com.dauvalter.mapflare.compose/TileLoader.Result { // com.dauvalter.mapflare.compose/TileLoader.Result.Picture|null[0]
-            constructor <init>(platform.Foundation/NSData) // com.dauvalter.mapflare.compose/TileLoader.Result.Picture.<init>|<init>(platform.Foundation.NSData){}[0]
-
-            final val data // com.dauvalter.mapflare.compose/TileLoader.Result.Picture.data|{}data[0]
-                final fun <get-data>(): platform.Foundation/NSData // com.dauvalter.mapflare.compose/TileLoader.Result.Picture.data.<get-data>|<get-data>(){}[0]
-        }
-
-        final object Failure : com.dauvalter.mapflare.compose/TileLoader.Result { // com.dauvalter.mapflare.compose/TileLoader.Result.Failure|null[0]
-            final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.compose/TileLoader.Result.Failure.equals|equals(kotlin.Any?){}[0]
-            final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.compose/TileLoader.Result.Failure.hashCode|hashCode(){}[0]
-            final fun toString(): kotlin/String // com.dauvalter.mapflare.compose/TileLoader.Result.Failure.toString|toString(){}[0]
-        }
-
-        final object Nothing : com.dauvalter.mapflare.compose/TileLoader.Result { // com.dauvalter.mapflare.compose/TileLoader.Result.Nothing|null[0]
-            final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.compose/TileLoader.Result.Nothing.equals|equals(kotlin.Any?){}[0]
-            final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.compose/TileLoader.Result.Nothing.hashCode|hashCode(){}[0]
-            final fun toString(): kotlin/String // com.dauvalter.mapflare.compose/TileLoader.Result.Nothing.toString|toString(){}[0]
-        }
-    }
-}
-
+final val com.dauvalter.mapflare.compose/HeatColors // com.dauvalter.mapflare.compose/HeatColors|{}HeatColors[0]
+    final fun <get-HeatColors>(): kotlin.collections/List<androidx.compose.ui.graphics/Color> // com.dauvalter.mapflare.compose/HeatColors.<get-HeatColors>|<get-HeatColors>(){}[0]
 final val com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_CameraState$stableprop // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_CameraState$stableprop|#static{}com_dauvalter_mapflare_compose_CameraState$stableprop[0]
 final val com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_MapScope$stableprop // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_MapScope$stableprop|#static{}com_dauvalter_mapflare_compose_MapScope$stableprop[0]
 final val com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_MapTapRecognizer$stableprop // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_MapTapRecognizer$stableprop|#static{}com_dauvalter_mapflare_compose_MapTapRecognizer$stableprop[0]
-final val com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader$stableprop // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader$stableprop|#static{}com_dauvalter_mapflare_compose_TileLoader$stableprop[0]
 final val com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader_Result_Failure$stableprop // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader_Result_Failure$stableprop|#static{}com_dauvalter_mapflare_compose_TileLoader_Result_Failure$stableprop[0]
 final val com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader_Result_Nothing$stableprop // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader_Result_Nothing$stableprop|#static{}com_dauvalter_mapflare_compose_TileLoader_Result_Nothing$stableprop[0]
 final val com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader_Result_Picture$stableprop // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader_Result_Picture$stableprop|#static{}com_dauvalter_mapflare_compose_TileLoader_Result_Picture$stableprop[0]
 
 final fun (androidx.compose.ui.graphics.painter/Painter).com.dauvalter.mapflare.compose/toMarkerIcon(androidx.compose.ui.unit/DpSize, androidx.compose.ui.graphics/Color, com.dauvalter.mapflare.core/MarkerAnchor, androidx.compose.ui.unit/Density, androidx.compose.ui.unit/LayoutDirection): com.dauvalter.mapflare.core/MarkerIcon.Image // com.dauvalter.mapflare.compose/toMarkerIcon|toMarkerIcon@androidx.compose.ui.graphics.painter.Painter(androidx.compose.ui.unit.DpSize;androidx.compose.ui.graphics.Color;com.dauvalter.mapflare.core.MarkerAnchor;androidx.compose.ui.unit.Density;androidx.compose.ui.unit.LayoutDirection){}[0]
 final fun (com.dauvalter.mapflare.compose/MapScope).com.dauvalter.mapflare.compose/Callout(com.dauvalter.mapflare.core/LatLng, com.dauvalter.mapflare.core/MarkerAnchor?, androidx.compose.ui.unit/DpOffset, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.dauvalter.mapflare.compose/Callout|Callout@com.dauvalter.mapflare.compose.MapScope(com.dauvalter.mapflare.core.LatLng;com.dauvalter.mapflare.core.MarkerAnchor?;androidx.compose.ui.unit.DpOffset;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun (com.dauvalter.mapflare.compose/MapScope).com.dauvalter.mapflare.compose/HeatMap(kotlin/String, kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>, kotlin.collections/List<kotlin/Double>?, androidx.compose.ui.unit/Dp, kotlin.collections/List<androidx.compose.ui.graphics/Color>?, kotlin/Float, kotlin/Float, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.dauvalter.mapflare.compose/HeatMap|HeatMap@com.dauvalter.mapflare.compose.MapScope(kotlin.String;kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>;kotlin.collections.List<kotlin.Double>?;androidx.compose.ui.unit.Dp;kotlin.collections.List<androidx.compose.ui.graphics.Color>?;kotlin.Float;kotlin.Float;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun (com.dauvalter.mapflare.compose/MapScope).com.dauvalter.mapflare.compose/Marker(kotlin/String, com.dauvalter.mapflare.core/LatLng, com.dauvalter.mapflare.core/MarkerIcon.Image, kotlin/String?, kotlin/String?, kotlin/Float, kotlin/Float, kotlin/Boolean, kotlin/Float, kotlin/Function1<com.dauvalter.mapflare.core/LatLng, kotlin/Unit>?, kotlin/Function1<com.dauvalter.mapflare.core/LatLng, kotlin/Unit>?, kotlin/Function0<kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int, kotlin/Int) // com.dauvalter.mapflare.compose/Marker|Marker@com.dauvalter.mapflare.compose.MapScope(kotlin.String;com.dauvalter.mapflare.core.LatLng;com.dauvalter.mapflare.core.MarkerIcon.Image;kotlin.String?;kotlin.String?;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;kotlin.Function1<com.dauvalter.mapflare.core.LatLng,kotlin.Unit>?;kotlin.Function1<com.dauvalter.mapflare.core.LatLng,kotlin.Unit>?;kotlin.Function0<kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
 final fun (com.dauvalter.mapflare.compose/MapScope).com.dauvalter.mapflare.compose/Marker(kotlin/String, com.dauvalter.mapflare.core/LatLng, kotlin/String?, kotlin/String?, androidx.compose.ui.graphics/Color, kotlin/Float, kotlin/Float, kotlin/Function1<com.dauvalter.mapflare.core/LatLng, kotlin/Unit>?, kotlin/Function1<com.dauvalter.mapflare.core/LatLng, kotlin/Unit>?, kotlin/Function0<kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int, kotlin/Int) // com.dauvalter.mapflare.compose/Marker|Marker@com.dauvalter.mapflare.compose.MapScope(kotlin.String;com.dauvalter.mapflare.core.LatLng;kotlin.String?;kotlin.String?;androidx.compose.ui.graphics.Color;kotlin.Float;kotlin.Float;kotlin.Function1<com.dauvalter.mapflare.core.LatLng,kotlin.Unit>?;kotlin.Function1<com.dauvalter.mapflare.core.LatLng,kotlin.Unit>?;kotlin.Function0<kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
 final fun (com.dauvalter.mapflare.compose/MapScope).com.dauvalter.mapflare.compose/Mask(kotlin/String, kotlin.collections/List<com.dauvalter.mapflare.core/Area>, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp, kotlin/Float, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.dauvalter.mapflare.compose/Mask|Mask@com.dauvalter.mapflare.compose.MapScope(kotlin.String;kotlin.collections.List<com.dauvalter.mapflare.core.Area>;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;kotlin.Float;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
@@ -110,6 +110,8 @@ final fun (com.dauvalter.mapflare.compose/MapScope).com.dauvalter.mapflare.compo
 final fun (com.dauvalter.mapflare.compose/MapScope).com.dauvalter.mapflare.compose/Polyline(kotlin/String, kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>, kotlin.collections/List<androidx.compose.ui.graphics/Color>, androidx.compose.ui.unit/Dp, kotlin/Float, kotlin/Function0<kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.dauvalter.mapflare.compose/Polyline|Polyline@com.dauvalter.mapflare.compose.MapScope(kotlin.String;kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>;kotlin.collections.List<androidx.compose.ui.graphics.Color>;androidx.compose.ui.unit.Dp;kotlin.Float;kotlin.Function0<kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun (com.dauvalter.mapflare.compose/MapScope).com.dauvalter.mapflare.compose/TileLayer(kotlin/String, kotlin/String, kotlin/Int, kotlin/Int, kotlin/Float, kotlin/Float, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.dauvalter.mapflare.compose/TileLayer|TileLayer@com.dauvalter.mapflare.compose.MapScope(kotlin.String;kotlin.String;kotlin.Int;kotlin.Int;kotlin.Float;kotlin.Float;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun (com.dauvalter.mapflare.compose/MapScope).com.dauvalter.mapflare.compose/UserLocationMarker(com.dauvalter.mapflare.core/UserLocation, kotlin/String?, androidx.compose.ui.graphics/Color, kotlin/Float, com.dauvalter.mapflare.compose/UserLocationFollow?, kotlin/Double?, kotlin/Function0<kotlin/Unit>?, kotlin/Function0<kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.dauvalter.mapflare.compose/UserLocationMarker|UserLocationMarker@com.dauvalter.mapflare.compose.MapScope(com.dauvalter.mapflare.core.UserLocation;kotlin.String?;androidx.compose.ui.graphics.Color;kotlin.Float;com.dauvalter.mapflare.compose.UserLocationFollow?;kotlin.Double?;kotlin.Function0<kotlin.Unit>?;kotlin.Function0<kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun (com.dauvalter.mapflare.core/MapObject.HeatMap).com.dauvalter.mapflare.compose/loader(kotlin/Double = ...): com.dauvalter.mapflare.compose/TileLoader // com.dauvalter.mapflare.compose/loader|loader@com.dauvalter.mapflare.core.MapObject.HeatMap(kotlin.Double){}[0]
+final fun (com.dauvalter.mapflare.core/MapObject.Tiles).com.dauvalter.mapflare.compose/loader(): com.dauvalter.mapflare.compose/TileLoader // com.dauvalter.mapflare.compose/loader|loader@com.dauvalter.mapflare.core.MapObject.Tiles(){}[0]
 final fun (com.dauvalter.mapflare.core/MarkerIcon.Image).com.dauvalter.mapflare.compose/toUIImage(): platform.UIKit/UIImage // com.dauvalter.mapflare.compose/toUIImage|toUIImage@com.dauvalter.mapflare.core.MarkerIcon.Image(){}[0]
 final fun (platform.UIKit/UIView).com.dauvalter.mapflare.compose/takeMapSnapshot(): com.dauvalter.mapflare.core/MapSnapshot? // com.dauvalter.mapflare.compose/takeMapSnapshot|takeMapSnapshot@platform.UIKit.UIView(){}[0]
 final fun <#A: kotlin/Any?> (com.dauvalter.mapflare.compose/MapScope).com.dauvalter.mapflare.compose/ClusterMarker(com.dauvalter.mapflare.core/Cluster<#A>, androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, kotlin/Function0<kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.dauvalter.mapflare.compose/ClusterMarker|ClusterMarker@com.dauvalter.mapflare.compose.MapScope(com.dauvalter.mapflare.core.Cluster<0:0>;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;kotlin.Function0<kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){0§<kotlin.Any?>}[0]
@@ -119,7 +121,6 @@ final fun com.dauvalter.mapflare.compose/MapView(com.dauvalter.mapflare.compose/
 final fun com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_CameraState$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_CameraState$stableprop_getter|com_dauvalter_mapflare_compose_CameraState$stableprop_getter(){}[0]
 final fun com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_MapScope$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_MapScope$stableprop_getter|com_dauvalter_mapflare_compose_MapScope$stableprop_getter(){}[0]
 final fun com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_MapTapRecognizer$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_MapTapRecognizer$stableprop_getter|com_dauvalter_mapflare_compose_MapTapRecognizer$stableprop_getter(){}[0]
-final fun com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader$stableprop_getter|com_dauvalter_mapflare_compose_TileLoader$stableprop_getter(){}[0]
 final fun com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader_Result_Failure$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader_Result_Failure$stableprop_getter|com_dauvalter_mapflare_compose_TileLoader_Result_Failure$stableprop_getter(){}[0]
 final fun com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader_Result_Nothing$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader_Result_Nothing$stableprop_getter|com_dauvalter_mapflare_compose_TileLoader_Result_Nothing$stableprop_getter(){}[0]
 final fun com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader_Result_Picture$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.compose/com_dauvalter_mapflare_compose_TileLoader_Result_Picture$stableprop_getter|com_dauvalter_mapflare_compose_TileLoader_Result_Picture$stableprop_getter(){}[0]

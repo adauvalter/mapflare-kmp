@@ -36,6 +36,11 @@ public final class com/dauvalter/mapflare/compose/ClusteringKt {
 	public static final fun Clustered-gNPyAyM (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FIILkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/dauvalter/mapflare/compose/HeatMapKt {
+	public static final fun HeatMap-GHTll3U (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Ljava/util/List;Ljava/util/List;FLjava/util/List;FFLandroidx/compose/runtime/Composer;II)V
+	public static final fun getHeatColors ()Ljava/util/List;
+}
+
 public abstract interface annotation class com/dauvalter/mapflare/compose/MapDsl : java/lang/annotation/Annotation {
 }
 

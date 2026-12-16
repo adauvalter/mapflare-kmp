@@ -3,6 +3,7 @@ package com.dauvalter.mapflare.maplibre
 import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
+import com.dauvalter.mapflare.core.HeatData
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.LineDash
 import com.dauvalter.mapflare.core.MapColor
@@ -159,6 +160,27 @@ class MapLibreEngineTest {
         scene.apply(listOf(line("a"), tiles.copy(alpha = 0.5f, url = other)))
         assertEquals(listOf("Raster", "Line"), platform.layerTypes().take(2))
         assertTrue(other in platform.sources.values)
+    }
+
+    @Test
+    fun heatMapsLieBetweenTilesAndLinesAndSendTheirPointsOnce() {
+        load()
+        val data = HeatData(listOf(LatLng(1.0, 2.0)), weights = listOf(3.0))
+        val heat = MapObject.HeatMap("heat", data, listOf(MapColor(0), black))
+        val tiles = MapObject.Tiles("tiles", "https://tiles.test/{z}/{x}/{y}.png", zIndex = 5f)
+        scene.apply(listOf(line("a"), heat, tiles))
+        assertEquals(listOf("Raster", "Heat", "Line"), platform.layerTypes().take(3))
+        val layer = platform.layers[1] as StyleLayer.Heat
+        assertTrue(
+            platform.sources.getValue(layer.source).contains(
+                """{"weight":3.0},"geometry":{"type":"Point","coordinates":[2.0,1.0]}""",
+            ),
+        )
+        platform.log.clear()
+        scene.apply(listOf(line("a"), heat.copy(alpha = 0.5f), tiles))
+        assertEquals(listOf("setLayer"), platform.log)
+        scene.apply(listOf(line("a"), heat.copy(data = HeatData(listOf(LatLng(5.0, 5.0)))), tiles))
+        assertEquals(1, platform.log.count { it == "setSource" })
     }
 
     @Test

@@ -32,6 +32,7 @@ import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.FillLayer
+import org.maplibre.android.style.layers.HeatmapLayer
 import org.maplibre.android.style.layers.Layer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
@@ -267,6 +268,7 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
             is StyleLayer.Line -> LineLayer(layer.id, layer.source)
             is StyleLayer.Fill -> FillLayer(layer.id, layer.source)
             is StyleLayer.Raster -> RasterLayer(layer.id, layer.source)
+            is StyleLayer.Heat -> HeatmapLayer(layer.id, layer.source)
             is StyleLayer.Markers -> SymbolLayer(layer.id, layer.source).withFilter(Expression.raw(layer.filter))
         }
         native.set(layer)
@@ -299,6 +301,14 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
                 ),
                 *listOfNotNull(layer.gradientExpression?.let { PropertyFactory.lineGradient(Expression.raw(it)) })
                     .toTypedArray(),
+            )
+
+            is StyleLayer.Heat -> setProperties(
+                PropertyFactory.heatmapRadius(layer.radius.toFloat()),
+                PropertyFactory.heatmapWeight(Expression.raw(MarkerProperty.WEIGHT_EXPRESSION)),
+                PropertyFactory.heatmapIntensity(Expression.raw(layer.intensityExpression)),
+                PropertyFactory.heatmapColor(Expression.raw(layer.colorExpression)),
+                PropertyFactory.heatmapOpacity(layer.alpha),
             )
 
             is StyleLayer.Raster -> setProperties(PropertyFactory.rasterOpacity(layer.alpha))

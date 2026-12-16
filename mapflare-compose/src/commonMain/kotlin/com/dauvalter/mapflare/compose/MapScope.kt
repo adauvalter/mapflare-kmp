@@ -295,7 +295,7 @@ public fun MapScope.TileLayer(
 }
 
 @Composable
-private fun MapScope.MapNode(obj: MapObject, actions: MapActions) {
+internal fun MapScope.MapNode(obj: MapObject, actions: MapActions) {
     val owner = remember { Any() }
     SideEffect { scene.put(owner, obj, actions) }
     DisposableEffect(scene, owner) { onDispose { scene.remove(owner) } }

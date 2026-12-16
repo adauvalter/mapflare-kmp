@@ -181,7 +181,11 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
 
             is MapObject.Tiles ->
                 checkNotNull(map.addTileOverlay(TileOverlayOptions().tileProvider(UrlTileProvider(obj))))
-                    .also { it.set(obj) }
+                    .also { it.set(obj.alpha, TILES_Z_INDEX + obj.zIndex) }
+
+            is MapObject.HeatMap ->
+                checkNotNull(map.addTileOverlay(TileOverlayOptions().tileProvider(HeatTileProvider(obj))))
+                    .also { it.set(obj.alpha, HEAT_MAPS_Z_INDEX + obj.zIndex) }
         }
     }
 
@@ -189,11 +193,17 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
         val native = natives.getValue(new.id)
         when (new) {
             is MapObject.Tiles -> if (new.copy(alpha = (old as MapObject.Tiles).alpha, zIndex = old.zIndex) == old) {
-                (native as TileOverlay).set(new)
+                (native as TileOverlay).set(new.alpha, TILES_Z_INDEX + new.zIndex)
             } else {
-                removeObject(old)
-                addObject(new)
+                replace(old, new)
             }
+
+            is MapObject.HeatMap ->
+                if (new.copy(alpha = (old as MapObject.HeatMap).alpha, zIndex = old.zIndex) == old) {
+                    (native as TileOverlay).set(new.alpha, HEAT_MAPS_Z_INDEX + new.zIndex)
+                } else {
+                    replace(old, new)
+                }
 
             is MapObject.Marker -> (native as Marker).set(new, old as MapObject.Marker)
 
@@ -255,10 +265,14 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
         if (isInfoWindowShown) showInfoWindow()
     }
 
-    private fun TileOverlay.set(new: MapObject.Tiles) {
-        transparency = 1 - new.alpha
-        // The SDK orders them together with lines and areas.
-        zIndex = TILES_Z_INDEX + new.zIndex
+    private fun replace(old: MapObject, new: MapObject) {
+        removeObject(old)
+        addObject(new)
+    }
+
+    private fun TileOverlay.set(alpha: Float, newZIndex: Float) {
+        transparency = 1 - alpha
+        zIndex = newZIndex
     }
 
     private fun Polyline.set(new: MapObject.Polyline) {
@@ -311,8 +325,12 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
     }
 }
 
-/** Below everything that has a sensible index. Not lower, because a float would lose the steps between layers. */
+/**
+ * The SDK orders tiles together with lines and areas, so they go below everything that has a sensible
+ * index. Not lower, because a float would lose the steps between layers.
+ */
 private const val TILES_Z_INDEX = -10_000f
+private const val HEAT_MAPS_Z_INDEX = -5_000f
 
 /** One segment of a line. */
 private fun MapColor.blendInto(other: MapColor) = StyleSpan(StrokeStyle.gradientBuilder(argb, other.argb).build())
