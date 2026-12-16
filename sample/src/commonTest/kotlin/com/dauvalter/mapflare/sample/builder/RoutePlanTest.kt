@@ -152,6 +152,23 @@ class RoutePlanTest {
         // One degree of latitude.
         assertEquals(111_195.0, metersBetween(LatLng(0.0, 0.0), LatLng(1.0, 0.0)), 1.0)
     }
+
+    @Test
+    fun slopeComesFromTheHeightsAround() {
+        val distances = List(11) { it * 100.0 }
+        val profile =
+            Profile(List(11) { LatLng(0.0, it * 0.001) }, distances, distances.map { maxOf(0.0, it - 500) / 10 })
+        assertEquals(0.0, profile.slopeAt(100.0), 1e-9)
+        assertEquals(0.1, profile.slopeAt(800.0), 1e-9)
+    }
+
+    @Test
+    fun longStraightsGetPointsInBetween() {
+        val line = listOf(LatLng(0.0, 0.0), LatLng(0.0, 0.01), LatLng(0.0, 0.0101))
+        val dense = withPointsEvery(100.0, line)
+        assertTrue(dense.containsAll(line))
+        assertTrue(dense.zipWithNext(::metersBetween).all { it <= 100 })
+    }
 }
 
 private class FakeServices : RouteServices {
