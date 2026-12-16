@@ -1,0 +1,11 @@
+*.iml
+.gradle
+.idea
+.DS_Store
+.kotlin
+build
+captures
+local.properties
+iosApp/Local.xcconfig
+xcuserdata
+*.gpg
