@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dauvalter.mapflare.compose.Callout
+import com.dauvalter.mapflare.compose.HeatMap
 import com.dauvalter.mapflare.compose.MapProvider
 import com.dauvalter.mapflare.compose.MapView
 import com.dauvalter.mapflare.compose.Marker
@@ -59,6 +60,8 @@ internal fun SharingZone(providers: Map<String, MapProvider>, onOpen: (Demo) -> 
     val camera = rememberCameraState(LatLng(52.507, 13.392), zoom = 11.2)
     var providerName by remember { mutableStateOf(providers.keys.first()) }
     var spot by remember { mutableStateOf<LatLng?>(null) }
+    val demand = remember { demandIn(zone) }
+    var showsDemand by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(Ink)) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -73,7 +76,8 @@ internal fun SharingZone(providers: Map<String, MapProvider>, onOpen: (Demo) -> 
                 val scooter = rememberMarkerIcon(MarkerAnchor.Center) {
                     Box(Modifier.size(14.dp).background(Volt, CircleShape).border(3.dp, Ink, CircleShape))
                 }
-                if (scooter != null) {
+                if (showsDemand) HeatMap("demand", demand)
+                if (scooter != null && !showsDemand) {
                     scooters.forEachIndexed { i, place -> key(i) { Marker("scooter-$i", place, scooter, zIndex = 1f) } }
                 }
                 spot?.let { place ->
@@ -118,9 +122,20 @@ internal fun SharingZone(providers: Map<String, MapProvider>, onOpen: (Demo) -> 
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Black,
                 )
-                Text("The zone is a GeoJSON file", color = Muted, fontSize = 13.sp)
+                Text(
+                    if (showsDemand) "${demand.size} trips of a day" else "${scooters.size} scooters",
+                    color = Muted,
+                    fontSize = 13.sp,
+                )
             }
-            Text("${scooters.size} scooters", color = Volt, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(
+                if (showsDemand) "Scooters" else "Demand",
+                Modifier.clip(RoundedCornerShape(14.dp)).clickable { showsDemand = !showsDemand }.background(Volt)
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                color = Ink,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }

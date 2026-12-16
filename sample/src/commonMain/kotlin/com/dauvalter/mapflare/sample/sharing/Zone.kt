@@ -2,6 +2,9 @@ package com.dauvalter.mapflare.sample.sharing
 
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.geojson.GeoJson
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.random.Random
 
 /** Drawn by hand, roughly along the inner city. The holes are two parks where scooters must not stop. */
@@ -34,4 +37,26 @@ internal fun scootersIn(zone: GeoJson): List<LatLng> {
             random.nextDouble(bounds.southwest.longitude, bounds.northeast.longitude),
         )
     }.filter { place -> zone.areas.any { place in it } }.take(40).toList()
+}
+
+/** Made-up starts of trips, most of them around a few busy squares. */
+internal fun demandIn(zone: GeoJson): List<LatLng> {
+    val random = Random(11)
+    val squares = listOf(
+        LatLng(52.5219, 13.4132) to 900,
+        LatLng(52.5050, 13.3320) to 700,
+        LatLng(52.4992, 13.4180) to 800,
+        LatLng(52.5251, 13.3694) to 500,
+        LatLng(52.5096, 13.3759) to 400,
+        LatLng(52.5055, 13.4490) to 600,
+        LatLng(52.4870, 13.4250) to 400,
+    )
+    return squares.flatMap { (center, count) ->
+        List(count) {
+            val angle = random.nextDouble() * 2 * PI
+            // Denser towards the middle.
+            val distance = random.nextDouble() * random.nextDouble() * 0.022
+            LatLng(center.latitude + distance * sin(angle), center.longitude + distance * 1.6 * cos(angle))
+        }
+    }.filter { place -> zone.areas.any { place in it } }
 }
