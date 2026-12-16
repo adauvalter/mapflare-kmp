@@ -37,6 +37,8 @@ import com.dauvalter.mapflare.compose.MapView
 import com.dauvalter.mapflare.compose.Marker
 import com.dauvalter.mapflare.compose.Polygon
 import com.dauvalter.mapflare.compose.Polyline
+import com.dauvalter.mapflare.compose.UserLocationFollow
+import com.dauvalter.mapflare.compose.UserLocationMarker
 import com.dauvalter.mapflare.compose.rememberCameraState
 import com.dauvalter.mapflare.compose.rememberMarkerIcon
 import com.dauvalter.mapflare.core.LatLng
@@ -45,6 +47,7 @@ import com.dauvalter.mapflare.core.LineDash
 import com.dauvalter.mapflare.core.MapColorScheme
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MarkerAnchor
+import com.dauvalter.mapflare.location.rememberUserLocation
 import com.dauvalter.mapflare.maplibre.MapLibreMaps
 import com.dauvalter.mapflare.maplibre.MapLibreStyles
 import com.dauvalter.mapflare.sample.builder.RouteBuilder
@@ -59,6 +62,10 @@ import kotlin.random.Random
 
 /** The SDKs this platform offers, by the name on their button. */
 expect val mapProviders: Map<String, MapProvider>
+
+/** Returns a function that asks the user for the permission to use their location. */
+@Composable
+expect fun rememberLocationRequest(): () -> Unit
 
 private val alexanderplatz = LatLng(52.5219, 13.4132)
 private val brandenburgGate = LatLng(52.5163, 13.3777)
@@ -113,6 +120,10 @@ private fun Playground() {
         var event by remember { mutableStateOf("Tap something") }
         var bus by remember { mutableStateOf(route.first()) }
 
+        val location by rememberUserLocation()
+        val requestLocation = rememberLocationRequest()
+        var follow by remember { mutableStateOf(UserLocationFollow.Off) }
+
         var seconds by remember { mutableStateOf(0) }
         val busIcon = rememberMarkerIcon(BusPainter, DpSize(40.dp, 40.dp), anchor = MarkerAnchor.Center)
 
@@ -138,6 +149,14 @@ private fun Playground() {
                 Marker("alex", alexanderplatz, title = "Alexanderplatz", snippet = "Shows a callout")
                 Marker("gate", brandenburgGate, color = Color(0xFF2E7D32), onClick = { event = "Marker gate" })
                 Marker("bus", bus, busIcon, zIndex = 1f, onClick = { event = "Marker bus" })
+                location?.let {
+                    UserLocationMarker(
+                        location = it,
+                        follow = follow,
+                        followZoom = 16.0,
+                        onFollowEnd = { follow = UserLocationFollow.Off },
+                    )
+                }
                 val price = rememberMarkerIcon { PriceTag("$seconds €") }
                 if (price != null) {
                     Marker("hotel", LatLng(52.5230, 13.3880), price, onClick = { event = "Marker hotel" })
@@ -181,6 +200,14 @@ private fun Playground() {
                     }) { Text("Fly") }
                     Button(onClick = { dark = !dark }) { Text("Dark") }
                     Button(onClick = { showBikes = !showBikes }) { Text("Bikes") }
+                    Button(onClick = {
+                        requestLocation()
+                        follow = when (follow) {
+                            UserLocationFollow.Off -> UserLocationFollow.Position
+                            UserLocationFollow.Position -> UserLocationFollow.Heading
+                            UserLocationFollow.Heading -> UserLocationFollow.Off
+                        }
+                    }) { Text("Follow: $follow") }
                     if (mapProviders.size > 1) {
                         val names = mapProviders.keys.toList()
                         val next = names[(names.indexOf(providerName) + 1) % names.size]
