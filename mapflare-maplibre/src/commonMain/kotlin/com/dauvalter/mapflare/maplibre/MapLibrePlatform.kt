@@ -32,7 +32,11 @@ internal interface MapLibrePlatform {
 
     fun loadStyle(url: String)
 
-    fun addSource(id: String, geoJson: String)
+    /**
+     * @param isImmediate Whether changes are shown in the next frame. Otherwise the SDK prepares them in
+     * the background, some frames late, which is better for much data.
+     */
+    fun addSource(id: String, geoJson: String, isImmediate: Boolean)
 
     fun setSource(id: String, geoJson: String)
 

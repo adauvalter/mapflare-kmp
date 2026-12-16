@@ -19,10 +19,13 @@ import com.dauvalter.mapflare.core.MarkerImageCache
 import com.dauvalter.mapflare.core.ScreenPoint
 import com.dauvalter.mapflare.core.hitTestShapes
 import kotlin.math.abs
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /**
- * Draws the scene with style layers: one or two per shape, and a single layer above them for all
- * markers. A style loads in the background and takes all layers with it when it is replaced, so the
+ * Draws the scene with style layers: one or two per shape, and above them one layer for markers that
+ * stand still and one for those that move. A style loads in the background and takes all layers with it when it is replaced, so the
  * engine remembers the scene and draws it again into every new style.
  *
  * The native map is available from `nativeMap`, an extension on each platform.
@@ -30,6 +33,7 @@ import kotlin.math.abs
 public class MapLibreEngine internal constructor(
     internal val platform: MapLibrePlatform,
     private val styles: MapLibreStyles,
+    private val clock: TimeSource = TimeSource.Monotonic,
     private val createPin: (MapColor) -> MarkerIcon.Image,
 ) : MapEngine {
     /** [key] names the source and layers, because ids of objects may contain anything. */
@@ -48,16 +52,23 @@ public class MapLibreEngine internal constructor(
     private val markers = LinkedHashMap<String, StyledMarker>()
     private var areMarkersOutdated = false
 
+    /** Decides which markers must keep up with the camera. */
+    private val movers = Movers()
+
+    /** What the sources of the markers hold now. */
+    private var shownStill: List<StyledMarker> = emptyList()
+    private var shownMoving: List<StyledMarker> = emptyList()
+
     /** Pictures by their name in the style. */
     private val images = HashMap<String, MarkerIcon.Image>()
     private val pins = HashMap<MapColor, MarkerIcon.Image>()
 
     /**
-     * Pictures no marker wants any more. They stay in the style for one more batch, because the map
-     * takes a moment to stop showing them.
+     * Pictures no marker wants any more, since when. They stay in the style for a while, because the
+     * map takes some frames to stop showing them, and a marker without its picture blinks.
      */
     private var unusedImages = mutableListOf<String>()
-    private var retiredImages: List<String> = emptyList()
+    private val retiredImages = ArrayDeque<Pair<String, TimeMark>>()
     private val imageNames = MarkerImageCache(onRemoved = { unusedImages += it }) { image ->
         val name = newName()
         images[name] = image
@@ -146,6 +157,7 @@ public class MapLibreEngine internal constructor(
             val styled = StyledMarker(new, imageNames.acquire(icon), icon)
             imageNames.release(previous.icon)
             markers[new.id] = styled
+            movers.onChange(new.id)
             if (callout === previous) callout = styled.takeIf { it.hasCallout }
             areMarkersOutdated = true
             return
@@ -166,6 +178,7 @@ public class MapLibreEngine internal constructor(
     override fun removeObject(obj: MapObject) {
         if (obj is MapObject.Marker) {
             val styled = markers.remove(obj.id) ?: return
+            movers.onRemove(obj.id)
             imageNames.release(styled.icon)
             if (callout === styled) callout = null
             areMarkersOutdated = true
@@ -185,25 +198,42 @@ public class MapLibreEngine internal constructor(
         val unused = unusedImages
         unusedImages = mutableListOf()
         for (name in unused) images.remove(name)
+        movers.onFlush()
         if (!isStyleLoaded) return
-        platform.setSource(MARKERS, markers.values.toGeoJson())
-        retiredImages.forEach(platform::removeImage)
-        retiredImages = unused
+        showMarkers()
+        unused.mapTo(retiredImages) { it to clock.markNow() }
+        while (retiredImages.isNotEmpty() && retiredImages.first().second.elapsedNow() > IMAGE_RETIREMENT) {
+            platform.removeImage(retiredImages.removeFirst().first)
+        }
+    }
+
+    private fun showMarkers() {
+        val (moving, still) = movers.split(markers.values)
+        // First where they appear, so that a marker that changes sides is never missing.
+        if (moving != shownMoving) platform.setSource(MOVING_MARKERS, moving.toGeoJson())
+        if (still != shownStill) platform.setSource(MARKERS, still.toGeoJson())
+        shownMoving = moving
+        shownStill = still
     }
 
     private fun drawEverything() {
         isStyleLoaded = true
-        retiredImages = emptyList()
+        retiredImages.clear()
         shapes.forEach { it.isDrawn = false }
         for ((name, image) in images) platform.addImage(name, image)
-        platform.addSource(MARKERS, markers.values.toGeoJson())
+        shownMoving = emptyList()
+        shownStill = emptyList()
+        platform.addSource(MARKERS, EMPTY_GEO_JSON, isImmediate = false)
+        platform.addSource(MOVING_MARKERS, EMPTY_GEO_JSON, isImmediate = true)
         platform.addLayer(StyleLayer.Markers(MARKERS, MARKERS), below = null)
+        platform.addLayer(StyleLayer.Markers(MOVING_MARKERS, MOVING_MARKERS), below = null)
+        showMarkers()
         shapes.forEach(::draw)
     }
 
     /** Shapes above this one may be drawn already or not. */
     private fun draw(shape: Shape) {
-        platform.addSource(shape.key, shape.obj.geoJson())
+        platform.addSource(shape.key, shape.obj.geoJson(), isImmediate = shape.obj.pointCount <= MAX_IMMEDIATE_POINTS)
         val above = shapes.drop(shapes.indexOf(shape) + 1).firstOrNull { it.isDrawn }
         val below = above?.let { it.layers(it.obj).first().id } ?: MARKERS
         for (layer in shape.layers(shape.obj)) platform.addLayer(layer, below)
@@ -228,10 +258,17 @@ public class MapLibreEngine internal constructor(
         is MarkerIcon.Pin -> (icon.color ?: DEFAULT_PIN_COLOR).let { pins.getOrPut(it) { createPin(it) } }
     }
 
+    private val MapObject.pointCount: Int
+        get() = when (this) {
+            is MapObject.Polyline -> points.size
+            is MapObject.Polygon -> points.size + holes.sumOf { it.size }
+            is MapObject.Marker -> 1
+        }
+
     private fun MapObject.geoJson(): String = when (this) {
         is MapObject.Polyline -> toGeoJson(dashZoom)
         is MapObject.Polygon -> toGeoJson()
-        is MapObject.Marker -> error("Markers share one source")
+        is MapObject.Marker -> error("Markers share their sources")
     }
 
     /** From the bottom up, and always the same number for one type of object. */
@@ -245,15 +282,16 @@ public class MapLibreEngine internal constructor(
             StyleLayer.Line("$key-line", key, obj.strokeColor, obj.strokeWidth),
         )
 
-        is MapObject.Marker -> error("Markers share one layer")
+        is MapObject.Marker -> error("Markers share their layers")
     }
 
     private val StyledMarker.hasCallout: Boolean get() = !marker.clickable && marker.title != null
 
     private fun markerAt(point: ScreenPoint): StyledMarker? = markers.values
         .filter { it.contains(point) }
-        // Of equals the last one, which lies on top.
-        .reduceOrNull { top, next -> if (next.marker.zIndex >= top.marker.zIndex) next else top }
+        // Moving ones lie above others with the same zIndex. Of equals the last one is on top.
+        .sortedWith(compareBy({ it.marker.zIndex }, { it in shownMoving }))
+        .lastOrNull()
 
     private fun StyledMarker.contains(point: ScreenPoint): Boolean {
         val position = platform.toScreen(marker.position) ?: return false
@@ -305,4 +343,9 @@ public class MapLibreEngine internal constructor(
 }
 
 internal const val MARKERS = "mapflare-markers"
+internal const val MOVING_MARKERS = "mapflare-moving-markers"
+
+/** Larger shapes would hold up the map while they are read. */
+private const val MAX_IMMEDIATE_POINTS = 1000
+private val IMAGE_RETIREMENT = 1.seconds
 private val DEFAULT_PIN_COLOR = MapColor(0xFFE53935.toInt())
