@@ -41,5 +41,8 @@ class IosMapLibrePlatformTest {
     fun fitStaysInsideThePadding() = contract.fitStaysInsideThePadding()
 
     @Test
+    fun limitsHoldTheCamera() = contract.limitsHoldTheCamera()
+
+    @Test
     fun screenPointsRoundTrip() = contract.screenPointsRoundTrip()
 }

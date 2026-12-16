@@ -1,3 +1,27 @@
+public final class com/dauvalter/mapflare/core/CameraLimits {
+	public static final field Companion Lcom/dauvalter/mapflare/core/CameraLimits$Companion;
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/Double;Ljava/lang/Double;Lcom/dauvalter/mapflare/core/LatLngBounds;)V
+	public synthetic fun <init> (Ljava/lang/Double;Ljava/lang/Double;Lcom/dauvalter/mapflare/core/LatLngBounds;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun coerce (Lcom/dauvalter/mapflare/core/CameraPosition;)Lcom/dauvalter/mapflare/core/CameraPosition;
+	public final fun coerce (Lcom/dauvalter/mapflare/core/CameraUpdate;)Lcom/dauvalter/mapflare/core/CameraUpdate;
+	public final fun component1 ()Ljava/lang/Double;
+	public final fun component2 ()Ljava/lang/Double;
+	public final fun component3 ()Lcom/dauvalter/mapflare/core/LatLngBounds;
+	public final fun copy (Ljava/lang/Double;Ljava/lang/Double;Lcom/dauvalter/mapflare/core/LatLngBounds;)Lcom/dauvalter/mapflare/core/CameraLimits;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/CameraLimits;Ljava/lang/Double;Ljava/lang/Double;Lcom/dauvalter/mapflare/core/LatLngBounds;ILjava/lang/Object;)Lcom/dauvalter/mapflare/core/CameraLimits;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBounds ()Lcom/dauvalter/mapflare/core/LatLngBounds;
+	public final fun getMaxZoom ()Ljava/lang/Double;
+	public final fun getMinZoom ()Ljava/lang/Double;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/CameraLimits$Companion {
+	public final fun getNone ()Lcom/dauvalter/mapflare/core/CameraLimits;
+}
+
 public final class com/dauvalter/mapflare/core/CameraPosition {
 	public fun <init> (Lcom/dauvalter/mapflare/core/LatLng;DDD)V
 	public synthetic fun <init> (Lcom/dauvalter/mapflare/core/LatLng;DDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -339,8 +363,8 @@ public final class com/dauvalter/mapflare/core/MapPadding$Companion {
 
 public final class com/dauvalter/mapflare/core/MapSettings {
 	public fun <init> ()V
-	public fun <init> (Lcom/dauvalter/mapflare/core/MapType;Lcom/dauvalter/mapflare/core/MapColorScheme;ZZZZZZ)V
-	public synthetic fun <init> (Lcom/dauvalter/mapflare/core/MapType;Lcom/dauvalter/mapflare/core/MapColorScheme;ZZZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/dauvalter/mapflare/core/MapType;Lcom/dauvalter/mapflare/core/MapColorScheme;ZZZZZZLcom/dauvalter/mapflare/core/CameraLimits;)V
+	public synthetic fun <init> (Lcom/dauvalter/mapflare/core/MapType;Lcom/dauvalter/mapflare/core/MapColorScheme;ZZZZZZLcom/dauvalter/mapflare/core/CameraLimits;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lcom/dauvalter/mapflare/core/MapType;
 	public final fun component2 ()Lcom/dauvalter/mapflare/core/MapColorScheme;
 	public final fun component3 ()Z
@@ -349,9 +373,11 @@ public final class com/dauvalter/mapflare/core/MapSettings {
 	public final fun component6 ()Z
 	public final fun component7 ()Z
 	public final fun component8 ()Z
-	public final fun copy (Lcom/dauvalter/mapflare/core/MapType;Lcom/dauvalter/mapflare/core/MapColorScheme;ZZZZZZ)Lcom/dauvalter/mapflare/core/MapSettings;
-	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/MapSettings;Lcom/dauvalter/mapflare/core/MapType;Lcom/dauvalter/mapflare/core/MapColorScheme;ZZZZZZILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MapSettings;
+	public final fun component9 ()Lcom/dauvalter/mapflare/core/CameraLimits;
+	public final fun copy (Lcom/dauvalter/mapflare/core/MapType;Lcom/dauvalter/mapflare/core/MapColorScheme;ZZZZZZLcom/dauvalter/mapflare/core/CameraLimits;)Lcom/dauvalter/mapflare/core/MapSettings;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/MapSettings;Lcom/dauvalter/mapflare/core/MapType;Lcom/dauvalter/mapflare/core/MapColorScheme;ZZZZZZLcom/dauvalter/mapflare/core/CameraLimits;ILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MapSettings;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCameraLimits ()Lcom/dauvalter/mapflare/core/CameraLimits;
 	public final fun getColorScheme ()Lcom/dauvalter/mapflare/core/MapColorScheme;
 	public final fun getMapType ()Lcom/dauvalter/mapflare/core/MapType;
 	public fun hashCode ()I

@@ -67,6 +67,8 @@ public class FakeMapEngine(initialCamera: CameraPosition) : MapEngine {
 
     override fun applySettings(settings: MapSettings) {
         this.settings = settings
+        val position = settings.cameraLimits.coerce(cameraPosition)
+        if (position != cameraPosition) moveCamera(CameraUpdate.To(position))
     }
 
     /** Reports a movement like a real map. Not a [lastCameraUpdate], because the position stays. */
@@ -85,7 +87,7 @@ public class FakeMapEngine(initialCamera: CameraPosition) : MapEngine {
         cameraPosition = when (update) {
             is CameraUpdate.To -> update.position
             is CameraUpdate.Fit -> CameraPosition(update.bounds.center, cameraPosition.zoom)
-        }
+        }.let { settings?.cameraLimits?.coerce(it) ?: it }
         listener?.onCameraMove(cameraPosition)
         listener?.onCameraIdle(cameraPosition)
     }

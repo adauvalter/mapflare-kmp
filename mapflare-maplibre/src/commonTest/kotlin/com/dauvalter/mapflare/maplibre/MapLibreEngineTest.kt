@@ -1,5 +1,6 @@
 package com.dauvalter.mapflare.maplibre
 
+import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
@@ -325,6 +326,8 @@ private class FakePlatform : MapLibrePlatform {
     override var cameraPosition = CameraPosition(LatLng(0.0, 0.0), zoom = 3.0)
 
     override fun applyGestures(settings: MapSettings) = Unit
+
+    override fun setLimits(limits: CameraLimits) = Unit
 
     override fun setPadding(padding: MapPadding) = Unit
 

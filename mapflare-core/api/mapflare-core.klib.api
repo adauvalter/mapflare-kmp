@@ -302,6 +302,32 @@ final class <#A: kotlin/Any?> com.dauvalter.mapflare.core/ClusterItem : com.dauv
         final fun <get-position>(): com.dauvalter.mapflare.core/LatLng // com.dauvalter.mapflare.core/ClusterItem.position.<get-position>|<get-position>(){}[0]
 }
 
+final class com.dauvalter.mapflare.core/CameraLimits { // com.dauvalter.mapflare.core/CameraLimits|null[0]
+    constructor <init>(kotlin/Double? = ..., kotlin/Double? = ..., com.dauvalter.mapflare.core/LatLngBounds? = ...) // com.dauvalter.mapflare.core/CameraLimits.<init>|<init>(kotlin.Double?;kotlin.Double?;com.dauvalter.mapflare.core.LatLngBounds?){}[0]
+
+    final val bounds // com.dauvalter.mapflare.core/CameraLimits.bounds|{}bounds[0]
+        final fun <get-bounds>(): com.dauvalter.mapflare.core/LatLngBounds? // com.dauvalter.mapflare.core/CameraLimits.bounds.<get-bounds>|<get-bounds>(){}[0]
+    final val maxZoom // com.dauvalter.mapflare.core/CameraLimits.maxZoom|{}maxZoom[0]
+        final fun <get-maxZoom>(): kotlin/Double? // com.dauvalter.mapflare.core/CameraLimits.maxZoom.<get-maxZoom>|<get-maxZoom>(){}[0]
+    final val minZoom // com.dauvalter.mapflare.core/CameraLimits.minZoom|{}minZoom[0]
+        final fun <get-minZoom>(): kotlin/Double? // com.dauvalter.mapflare.core/CameraLimits.minZoom.<get-minZoom>|<get-minZoom>(){}[0]
+
+    final fun coerce(com.dauvalter.mapflare.core/CameraPosition): com.dauvalter.mapflare.core/CameraPosition // com.dauvalter.mapflare.core/CameraLimits.coerce|coerce(com.dauvalter.mapflare.core.CameraPosition){}[0]
+    final fun coerce(com.dauvalter.mapflare.core/CameraUpdate): com.dauvalter.mapflare.core/CameraUpdate // com.dauvalter.mapflare.core/CameraLimits.coerce|coerce(com.dauvalter.mapflare.core.CameraUpdate){}[0]
+    final fun component1(): kotlin/Double? // com.dauvalter.mapflare.core/CameraLimits.component1|component1(){}[0]
+    final fun component2(): kotlin/Double? // com.dauvalter.mapflare.core/CameraLimits.component2|component2(){}[0]
+    final fun component3(): com.dauvalter.mapflare.core/LatLngBounds? // com.dauvalter.mapflare.core/CameraLimits.component3|component3(){}[0]
+    final fun copy(kotlin/Double? = ..., kotlin/Double? = ..., com.dauvalter.mapflare.core/LatLngBounds? = ...): com.dauvalter.mapflare.core/CameraLimits // com.dauvalter.mapflare.core/CameraLimits.copy|copy(kotlin.Double?;kotlin.Double?;com.dauvalter.mapflare.core.LatLngBounds?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.core/CameraLimits.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.core/CameraLimits.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.dauvalter.mapflare.core/CameraLimits.toString|toString(){}[0]
+
+    final object Companion { // com.dauvalter.mapflare.core/CameraLimits.Companion|null[0]
+        final val None // com.dauvalter.mapflare.core/CameraLimits.Companion.None|{}None[0]
+            final fun <get-None>(): com.dauvalter.mapflare.core/CameraLimits // com.dauvalter.mapflare.core/CameraLimits.Companion.None.<get-None>|<get-None>(){}[0]
+    }
+}
+
 final class com.dauvalter.mapflare.core/CameraPosition { // com.dauvalter.mapflare.core/CameraPosition|null[0]
     constructor <init>(com.dauvalter.mapflare.core/LatLng, kotlin/Double = ..., kotlin/Double = ..., kotlin/Double = ...) // com.dauvalter.mapflare.core/CameraPosition.<init>|<init>(com.dauvalter.mapflare.core.LatLng;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
 
@@ -419,8 +445,10 @@ final class com.dauvalter.mapflare.core/MapPadding { // com.dauvalter.mapflare.c
 }
 
 final class com.dauvalter.mapflare.core/MapSettings { // com.dauvalter.mapflare.core/MapSettings|null[0]
-    constructor <init>(com.dauvalter.mapflare.core/MapType = ..., com.dauvalter.mapflare.core/MapColorScheme = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.dauvalter.mapflare.core/MapSettings.<init>|<init>(com.dauvalter.mapflare.core.MapType;com.dauvalter.mapflare.core.MapColorScheme;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    constructor <init>(com.dauvalter.mapflare.core/MapType = ..., com.dauvalter.mapflare.core/MapColorScheme = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., com.dauvalter.mapflare.core/CameraLimits = ...) // com.dauvalter.mapflare.core/MapSettings.<init>|<init>(com.dauvalter.mapflare.core.MapType;com.dauvalter.mapflare.core.MapColorScheme;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;com.dauvalter.mapflare.core.CameraLimits){}[0]
 
+    final val cameraLimits // com.dauvalter.mapflare.core/MapSettings.cameraLimits|{}cameraLimits[0]
+        final fun <get-cameraLimits>(): com.dauvalter.mapflare.core/CameraLimits // com.dauvalter.mapflare.core/MapSettings.cameraLimits.<get-cameraLimits>|<get-cameraLimits>(){}[0]
     final val colorScheme // com.dauvalter.mapflare.core/MapSettings.colorScheme|{}colorScheme[0]
         final fun <get-colorScheme>(): com.dauvalter.mapflare.core/MapColorScheme // com.dauvalter.mapflare.core/MapSettings.colorScheme.<get-colorScheme>|<get-colorScheme>(){}[0]
     final val isCompassEnabled // com.dauvalter.mapflare.core/MapSettings.isCompassEnabled|{}isCompassEnabled[0]
@@ -446,7 +474,8 @@ final class com.dauvalter.mapflare.core/MapSettings { // com.dauvalter.mapflare.
     final fun component6(): kotlin/Boolean // com.dauvalter.mapflare.core/MapSettings.component6|component6(){}[0]
     final fun component7(): kotlin/Boolean // com.dauvalter.mapflare.core/MapSettings.component7|component7(){}[0]
     final fun component8(): kotlin/Boolean // com.dauvalter.mapflare.core/MapSettings.component8|component8(){}[0]
-    final fun copy(com.dauvalter.mapflare.core/MapType = ..., com.dauvalter.mapflare.core/MapColorScheme = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): com.dauvalter.mapflare.core/MapSettings // com.dauvalter.mapflare.core/MapSettings.copy|copy(com.dauvalter.mapflare.core.MapType;com.dauvalter.mapflare.core.MapColorScheme;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun component9(): com.dauvalter.mapflare.core/CameraLimits // com.dauvalter.mapflare.core/MapSettings.component9|component9(){}[0]
+    final fun copy(com.dauvalter.mapflare.core/MapType = ..., com.dauvalter.mapflare.core/MapColorScheme = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., com.dauvalter.mapflare.core/CameraLimits = ...): com.dauvalter.mapflare.core/MapSettings // com.dauvalter.mapflare.core/MapSettings.copy|copy(com.dauvalter.mapflare.core.MapType;com.dauvalter.mapflare.core.MapColorScheme;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;com.dauvalter.mapflare.core.CameraLimits){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.core/MapSettings.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.core/MapSettings.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.dauvalter.mapflare.core/MapSettings.toString|toString(){}[0]

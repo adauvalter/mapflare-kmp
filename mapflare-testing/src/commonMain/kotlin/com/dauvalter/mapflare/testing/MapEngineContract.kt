@@ -1,11 +1,13 @@
 package com.dauvalter.mapflare.testing
 
+import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.LatLngBounds
 import com.dauvalter.mapflare.core.MapEngine
 import com.dauvalter.mapflare.core.MapPadding
+import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.ScreenPoint
 import kotlin.math.abs
 import kotlin.math.log2
@@ -70,6 +72,24 @@ public class MapEngineContract(private val createEngine: (width: Double, height:
         near("longitude", islands.center.longitude, camera.target.longitude, 0.1)
         // Ten degrees across 400 dp.
         near("zoom", log2(400.0 * 360 / 10 / 256), camera.zoom, 0.1)
+    }
+
+    /** Limits hold moves by code and bring a camera back that is outside. */
+    public fun limitsHoldTheCamera() {
+        val engine = createEngine(400.0, 800.0)
+        val around = LatLngBounds(LatLng(52.4, 13.2), LatLng(52.6, 13.6))
+        val limits = CameraLimits(minZoom = 10.0, maxZoom = 15.0, bounds = around)
+        engine.moveCamera(CameraUpdate.To(CameraPosition(munich, zoom = 17.0)))
+        engine.applySettings(MapSettings(cameraLimits = limits))
+        eventually { engine.hasCamera(CameraPosition(LatLng(52.4, 13.2), zoom = 15.0)) }
+        engine.moveCamera(CameraUpdate.To(CameraPosition(LatLng(53.0, 13.4), zoom = 5.0)))
+        eventually { engine.hasCamera(CameraPosition(LatLng(52.6, 13.4), zoom = 10.0)) }
+        engine.moveCamera(CameraUpdate.To(CameraPosition(berlin, zoom = 12.0)))
+        eventually { engine.hasCamera(CameraPosition(berlin, zoom = 12.0)) }
+
+        engine.applySettings(MapSettings())
+        engine.moveCamera(CameraUpdate.To(CameraPosition(munich, zoom = 16.0)))
+        eventually { engine.hasCamera(CameraPosition(munich, zoom = 16.0)) }
     }
 
     public fun screenPointsRoundTrip() {

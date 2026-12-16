@@ -3,9 +3,11 @@
 package com.dauvalter.mapflare.google
 
 import com.dauvalter.mapflare.compose.toUIImage
+import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
+import com.dauvalter.mapflare.core.LatLngBounds
 import com.dauvalter.mapflare.core.LineDash
 import com.dauvalter.mapflare.core.MapColor
 import com.dauvalter.mapflare.core.MapColorScheme
@@ -69,6 +71,10 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
     /** What is on screen now. During an animation `mapView.camera` may already be the destination. */
     private var visibleCamera: GMSCameraPosition = mapView.camera
 
+    private var limits = CameraLimits.None
+    private val widestZoom = mapView.minZoom
+    private val closestZoom = mapView.maxZoom
+
     // The map holds it weakly.
     private val delegate = MapDelegate(this)
 
@@ -102,6 +108,16 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
             rotateGestures = settings.isRotateEnabled
             tiltGestures = settings.isTiltEnabled
         }
+        applyLimits(settings.cameraLimits)
+    }
+
+    private fun applyLimits(new: CameraLimits) {
+        if (new == limits) return
+        limits = new
+        val position = cameraPosition
+        mapView.setMinZoom(new.minZoom?.toFloat() ?: widestZoom, maxZoom = new.maxZoom?.toFloat() ?: closestZoom)
+        mapView.cameraTargetBounds = new.bounds?.toGoogle()
+        if (new.coerce(position) != position) moveCamera(CameraUpdate.To(position))
     }
 
     /** The SDK shows it in its next frame, but already reckons with it when it fits bounds. */
@@ -112,7 +128,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
     }
 
     override fun moveCamera(update: CameraUpdate) {
-        mapView.moveCamera(update.toGoogle())
+        mapView.moveCamera(limits.coerce(update).toGoogle())
         refreshDashes()
     }
 
@@ -122,7 +138,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
             CATransaction.begin()
             CATransaction.setAnimationDuration(durationMillis / 1000.0)
             CATransaction.setCompletionBlock { if (continuation.isActive) continuation.resume(Unit) }
-            mapView.animateWithCameraUpdate(update.toGoogle())
+            mapView.animateWithCameraUpdate(limits.coerce(update).toGoogle())
             CATransaction.commit()
             continuation.invokeOnCancellation { mapView.moveCamera(GMSCameraUpdate.setCamera(visibleCamera)) }
         }
@@ -357,10 +373,12 @@ private fun CameraUpdate.toGoogle(): GMSCameraUpdate = when (this) {
     is CameraUpdate.To -> GMSCameraUpdate.setCamera(position.toGoogle())
 
     is CameraUpdate.Fit -> GMSCameraUpdate.fitBounds(
-        GMSCoordinateBounds(bounds.northeast.toGoogle(), bounds.southwest.toGoogle()),
+        bounds.toGoogle(),
         withPadding = padding,
     )
 }
+
+private fun LatLngBounds.toGoogle() = GMSCoordinateBounds(northeast.toGoogle(), southwest.toGoogle())
 
 internal fun CameraPosition.toGoogle(): GMSCameraPosition = GMSCameraPosition(
     target = target.toGoogle(),

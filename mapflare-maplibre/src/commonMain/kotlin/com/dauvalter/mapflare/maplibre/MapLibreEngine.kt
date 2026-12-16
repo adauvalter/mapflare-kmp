@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
@@ -46,6 +47,7 @@ public class MapLibreEngine internal constructor(
     private var listener: MapEngineListener? = null
     private val markerDrag = MarkerDrag(this)
     private var settings: MapSettings? = null
+    private var limits = CameraLimits.None
     private var styleUrl: String? = null
     private var isStyleLoaded = false
     private var createdNames = 0
@@ -109,7 +111,16 @@ public class MapLibreEngine internal constructor(
     override fun applySettings(settings: MapSettings) {
         this.settings = settings
         platform.applyGestures(settings)
+        applyLimits(settings.cameraLimits)
         updateStyle()
+    }
+
+    private fun applyLimits(new: CameraLimits) {
+        if (new == limits) return
+        limits = new
+        val position = cameraPosition
+        platform.setLimits(new)
+        if (new.coerce(position) != position) moveCamera(CameraUpdate.To(position))
     }
 
     private fun updateStyle() {
@@ -132,10 +143,10 @@ public class MapLibreEngine internal constructor(
         platform.moveCamera(CameraUpdate.To(position))
     }
 
-    override fun moveCamera(update: CameraUpdate): Unit = platform.moveCamera(update)
+    override fun moveCamera(update: CameraUpdate): Unit = platform.moveCamera(limits.coerce(update))
 
     override suspend fun animateCamera(update: CameraUpdate, durationMillis: Int) {
-        if (durationMillis <= 0) moveCamera(update) else platform.animateCamera(update, durationMillis)
+        if (durationMillis <= 0) moveCamera(update) else platform.animateCamera(limits.coerce(update), durationMillis)
     }
 
     override fun toScreen(position: LatLng): ScreenPoint? = platform.toScreen(position)

@@ -68,6 +68,7 @@ final class com.dauvalter.mapflare.testing/MapEngineContract { // com.dauvalter.
     final fun fitCrossesTheAntimeridian() // com.dauvalter.mapflare.testing/MapEngineContract.fitCrossesTheAntimeridian|fitCrossesTheAntimeridian(){}[0]
     final fun fitShowsTheWholeBounds() // com.dauvalter.mapflare.testing/MapEngineContract.fitShowsTheWholeBounds|fitShowsTheWholeBounds(){}[0]
     final fun fitStaysInsideThePadding() // com.dauvalter.mapflare.testing/MapEngineContract.fitStaysInsideThePadding|fitStaysInsideThePadding(){}[0]
+    final fun limitsHoldTheCamera() // com.dauvalter.mapflare.testing/MapEngineContract.limitsHoldTheCamera|limitsHoldTheCamera(){}[0]
     final fun paddingMovesTheTarget() // com.dauvalter.mapflare.testing/MapEngineContract.paddingMovesTheTarget|paddingMovesTheTarget(){}[0]
     final fun screenPointsRoundTrip() // com.dauvalter.mapflare.testing/MapEngineContract.screenPointsRoundTrip|screenPointsRoundTrip(){}[0]
     final fun zoomHasTheWebMercatorScale() // com.dauvalter.mapflare.testing/MapEngineContract.zoomHasTheWebMercatorScale|zoomHasTheWebMercatorScale(){}[0]
