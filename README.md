@@ -132,6 +132,12 @@ MapView(provider, camera) {
 
 Create shared icons outside the loop. Every call with content takes its own picture.
 
+Turn a picture with `rotation`. With `isFlat` it lies on the map, turns and tilts with it, and `rotation` is the direction from north:
+
+```kotlin
+Marker("car", car.position, carIcon, rotation = car.heading, isFlat = true)
+```
+
 ## Clustering
 
 <img align="right" width="240" src="docs/media/clusters.png" alt="5000 points in clusters">
@@ -216,7 +222,7 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 
 ## Not there yet
 
-Marker rotation and dragging, GeoJSON layers, and desktop and web maps.
+Marker dragging, GeoJSON layers, and desktop and web maps.
 
 ## Contributing
 
