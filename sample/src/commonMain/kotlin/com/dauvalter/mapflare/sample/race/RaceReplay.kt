@@ -100,7 +100,8 @@ fun RaceReplay(providers: Map<String, MapProvider>, onOpenPlayground: () -> Unit
             var last = withFrameNanos { it }
             while (time < race.longestTime) {
                 withFrameNanos { now ->
-                    val passed = (now - last) / 1e9
+                    // A frame that comes late must not make the race jump.
+                    val passed = ((now - last) / 1e9).coerceAtMost(0.1)
                     last = now
                     time = (time + passed * SPEED).coerceAtMost(race.longestTime)
                     camera.moveTo(chase.towards(chaseView(race.standings(time), focused), passed))
