@@ -86,11 +86,12 @@ LaunchedEffect(selected) {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.dauvalter.mapflare:mapflare-maplibre:0.1.0") // Android, iOS
-            implementation("com.dauvalter.mapflare:mapflare-google:0.1.0") // Android, iOS
+            implementation("com.dauvalter.mapflare:mapflare-maplibre:0.2.0") // Android, iOS
+            implementation("com.dauvalter.mapflare:mapflare-google:0.2.0") // Android, iOS
+            implementation("com.dauvalter.mapflare:mapflare-location:0.2.0") // only for the user's location
         }
         iosMain.dependencies {
-            implementation("com.dauvalter.mapflare:mapflare-apple:0.1.0")
+            implementation("com.dauvalter.mapflare:mapflare-apple:0.2.0")
         }
     }
 }

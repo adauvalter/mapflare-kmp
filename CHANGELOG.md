@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (not released yet)
+## 0.2.0
 
 - `UserLocationMarker` shows the user with accuracy and heading on every SDK, and the camera can follow them.
 - `rememberUserLocation()` in the new module `mapflare-location` reads the location on Android and iOS.
@@ -12,8 +12,17 @@
 - Lines with `colors` change their color on the way, for example with the pace or the height.
 - `Callout` puts any live content over a place on the map, such as a card with a button.
 - `CameraState.snapshot` takes a picture of the map.
-- Providers implement `MapEngine.setPadding`, and `MapEngineContract` checks it.
 - Fixed: on MapLibre, markers that move with the camera no longer tremble, and markers no longer vanish for a frame when an icon changes.
+
+For apps that update: compile again, because markers, lines and settings have new parameters. In `Marker` with an icon, `rotation` and `isFlat` now come before `zIndex`, which matters only for arguments without names.
+
+For authors of providers:
+
+- `MapEngine.setPadding` is new and required. `MapEngine.snapshot` and the `onMarkerDrag…` calls of `MapEngineListener` are new and optional.
+- `MapSettings.cameraLimits` must hold the camera. `MapEngineContract` checks limits and padding.
+- `MarkerDrag`, `colorStops`, `takeMapSnapshot` and `toMapSnapshot` help where an SDK lacks something.
+- `MapTapRecognizer` lost `ignore`, and its `onLongPress` tells whether it picks something up.
+- `FakeMapEngine` projects points, keeps limits, drags markers and returns a picture of your choice.
 
 ## 0.1.0
 
