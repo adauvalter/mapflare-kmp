@@ -38,7 +38,18 @@ Create shared icons outside the loop. Every call with content takes its own pict
 | `unimap-compose` | `MapView`, `CameraState`, `Marker`, `Polyline`, `Polygon` | Android, iOS, JVM |
 | `unimap-google` | `GoogleMaps` provider | Android, iOS 16+ |
 | `unimap-apple` | `AppleMaps` provider | iOS |
+| `unimap-maplibre` | `MapLibreMaps` provider for any vector map style | Android, iOS 16+ |
 | `unimap-testing` | `FakeMapProvider` for UI tests, `MapEngineContract` for provider authors | Android, iOS, JVM |
+
+## MapLibre setup
+
+MapLibre draws maps from the server that its style names. `MapLibreMaps()` uses the free [OpenFreeMap](https://openfreemap.org) styles and needs no key. Pass your own for another server, a satellite map or your own design, and follow that server's terms:
+
+```kotlin
+val maps = MapLibreMaps(MapLibreStyles(standard = "https://…/style.json", dark = "https://…/dark.json"))
+```
+
+On iOS link the SDK to your Xcode project as described for Google Maps. It is a dynamic framework, so the app's runpath must contain `@executable_path/Frameworks`, as it does in Xcode's templates.
 
 ## Google Maps setup
 
@@ -62,9 +73,10 @@ Implement `MapEngine` (core) for the SDK and `MapProvider` (compose) to host its
 ## Running
 
 ```bash
-./gradlew :unimap-core:jvmTest :unimap-compose:jvmTest
+./gradlew :unimap-core:jvmTest :unimap-compose:jvmTest :unimap-maplibre:testAndroidHostTest
 scripts/test-ios.sh unimap-apple    # needs a booted simulator
 scripts/test-ios.sh unimap-google
+scripts/test-ios.sh unimap-maplibre
 ```
 
 Code style is checked by ktlint. `./gradlew ktlintFormat` fixes most of it, and this makes Git check every commit:
