@@ -4,9 +4,11 @@ import androidx.compose.ui.window.ComposeUIViewController
 import com.dauvalter.unimap.apple.AppleMaps
 import com.dauvalter.unimap.compose.MapProvider
 import com.dauvalter.unimap.google.GoogleMaps
+import com.dauvalter.unimap.maplibre.MapLibreMaps
 import platform.Foundation.NSBundle
 
-actual val mapProviders: Map<String, MapProvider> = mapOf("Apple" to AppleMaps, "Google" to GoogleMaps)
+actual val mapProviders: Map<String, MapProvider> =
+    mapOf("MapLibre" to MapLibreMaps(), "Apple" to AppleMaps, "Google" to GoogleMaps)
 
 fun mainViewController() = ComposeUIViewController {
     App()

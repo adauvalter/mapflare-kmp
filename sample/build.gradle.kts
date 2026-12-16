@@ -29,6 +29,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":unimap-compose"))
             implementation(project(":unimap-google"))
+            implementation(project(":unimap-maplibre"))
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
             implementation(libs.coroutines.core)
