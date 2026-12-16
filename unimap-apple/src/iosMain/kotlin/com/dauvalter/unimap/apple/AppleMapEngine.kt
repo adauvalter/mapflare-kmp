@@ -1,7 +1,8 @@
-@file:OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+@file:OptIn(ExperimentalForeignApi::class)
 
 package com.dauvalter.unimap.apple
 
+import com.dauvalter.unimap.compose.MapTapRecognizer
 import com.dauvalter.unimap.compose.toUIImage
 import com.dauvalter.unimap.core.CameraPosition
 import com.dauvalter.unimap.core.CameraUpdate
@@ -18,17 +19,12 @@ import com.dauvalter.unimap.core.MarkerImageCache
 import com.dauvalter.unimap.core.ScreenPoint
 import com.dauvalter.unimap.core.cutIntoDashes
 import com.dauvalter.unimap.core.hitTestShapes
-import kotlinx.cinterop.BetaInteropApi
-import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.ObjCAction
 import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.CoreGraphics.CGLineCap
-import platform.CoreGraphics.CGPoint
 import platform.CoreGraphics.CGPointMake
-import platform.Foundation.NSSelectorFromString
 import platform.MapKit.MKAnnotationProtocol
 import platform.MapKit.MKAnnotationView
 import platform.MapKit.MKMapCamera
@@ -54,13 +50,10 @@ import platform.MapKit.rendererForOverlay
 import platform.UIKit.UIColor
 import platform.UIKit.UIEdgeInsetsMake
 import platform.UIKit.UIGestureRecognizer
-import platform.UIKit.UIGestureRecognizerDelegateProtocol
 import platform.UIKit.UIGestureRecognizerStateBegan
 import platform.UIKit.UIGestureRecognizerStateChanged
 import platform.UIKit.UIGestureRecognizerStateEnded
 import platform.UIKit.UIImage
-import platform.UIKit.UILongPressGestureRecognizer
-import platform.UIKit.UITapGestureRecognizer
 import platform.UIKit.UIUserInterfaceStyle
 import platform.UIKit.UIView
 import platform.UIKit.UIViewAnimationOptionAllowUserInteraction
@@ -85,11 +78,12 @@ public class AppleMapEngine internal constructor(public val mapView: MKMapView) 
 
     // MapKit and UIKit hold both weakly.
     private val delegate = MapDelegate(this)
-    private val gestures = MapGestures(this)
+
+    // MapKit reports taps on pins only.
+    private val gestures = MapTapRecognizer(mapView, ignore = ::isOnAnnotation, ::onTap, ::onLongPress)
 
     init {
         mapView.delegate = delegate
-        gestures.install(mapView)
     }
 
     override val cameraPosition: CameraPosition
@@ -280,10 +274,8 @@ public class AppleMapEngine internal constructor(public val mapView: MKMapView) 
             if (x.isFinite() && y.isFinite()) ScreenPoint(x, y) else null
         }
 
-    override fun toLatLng(point: ScreenPoint): LatLng? = toLatLng(CGPointMake(point.x, point.y))
-
-    private fun toLatLng(point: CValue<CGPoint>): LatLng? =
-        mapView.convertPoint(point, toCoordinateFromView = mapView).toCoreOrNull()
+    override fun toLatLng(point: ScreenPoint): LatLng? =
+        mapView.convertPoint(CGPointMake(point.x, point.y), toCoordinateFromView = mapView).toCoreOrNull()
 
     private fun CameraPosition.toCamera(): MKMapCamera = MKMapCamera.cameraLookingAtCenterCoordinate(
         centerCoordinate = target.toApple(),
@@ -343,17 +335,21 @@ public class AppleMapEngine internal constructor(public val mapView: MKMapView) 
         listener?.onObjectClick(annotation.obj.id)
     }
 
-    internal fun onTap(point: CValue<CGPoint>) {
-        val tap = point.useContents { ScreenPoint(x, y) }
+    private fun isOnAnnotation(point: ScreenPoint): Boolean {
+        val touched = mapView.hitTest(CGPointMake(point.x, point.y), withEvent = null)
+        return generateSequence(touched) { it.superview }.any { it is MKAnnotationView }
+    }
+
+    private fun onTap(tap: ScreenPoint) {
         val shape = hitTestShapes(shapes.map { it.obj }, tap, toScreen = ::toScreen)
         if (shape != null) {
             listener?.onObjectClick(shape.id)
         } else {
-            toLatLng(point)?.let { listener?.onMapClick(it) }
+            toLatLng(tap)?.let { listener?.onMapClick(it) }
         }
     }
 
-    internal fun onLongPress(point: CValue<CGPoint>) {
+    private fun onLongPress(point: ScreenPoint) {
         toLatLng(point)?.let { listener?.onMapLongClick(it) }
     }
 }
@@ -449,46 +445,4 @@ private class MapDelegate(private val engine: AppleMapEngine) :
     override fun mapView(mapView: MKMapView, didSelectAnnotationView: MKAnnotationView) {
         (didSelectAnnotationView.annotation as? ObjectAnnotation)?.let(engine::onMarkerSelected)
     }
-}
-
-/** MapKit reports taps on pins only, so taps on the map and on shapes are recognized here. */
-private class MapGestures(private val engine: AppleMapEngine) :
-    NSObject(),
-    UIGestureRecognizerDelegateProtocol {
-    fun install(mapView: MKMapView) {
-        val doubleTap = UITapGestureRecognizer(this, null).apply { numberOfTapsRequired = 2u }
-        val tap = UITapGestureRecognizer(this, NSSelectorFromString("onTap:"))
-        // A double tap zooms, so it must not count as a click.
-        tap.requireGestureRecognizerToFail(doubleTap)
-        val longPress = UILongPressGestureRecognizer(this, NSSelectorFromString("onLongPress:"))
-        for (recognizer in listOf(doubleTap, tap, longPress)) {
-            recognizer.delegate = this
-            recognizer.cancelsTouchesInView = false
-            mapView.addGestureRecognizer(recognizer)
-        }
-    }
-
-    @ObjCAction
-    fun onTap(recognizer: UITapGestureRecognizer) {
-        val point = recognizer.locationInView(engine.mapView)
-        if (!isOnAnnotation(point)) engine.onTap(point)
-    }
-
-    @ObjCAction
-    fun onLongPress(recognizer: UILongPressGestureRecognizer) {
-        if (recognizer.state != UIGestureRecognizerStateBegan) return
-        val point = recognizer.locationInView(engine.mapView)
-        if (!isOnAnnotation(point)) engine.onLongPress(point)
-    }
-
-    private fun isOnAnnotation(point: CValue<CGPoint>): Boolean {
-        val touched = engine.mapView.hitTest(point, withEvent = null)
-        return generateSequence(touched) { it.superview }.any { it is MKAnnotationView }
-    }
-
-    @ObjCSignatureOverride
-    override fun gestureRecognizer(
-        gestureRecognizer: UIGestureRecognizer,
-        shouldRecognizeSimultaneouslyWithGestureRecognizer: UIGestureRecognizer,
-    ): Boolean = true
 }
