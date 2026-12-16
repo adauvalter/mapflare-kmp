@@ -1,0 +1,139 @@
+package com.dauvalter.unimap.sample
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.dauvalter.unimap.compose.MapProvider
+import com.dauvalter.unimap.compose.MapView
+import com.dauvalter.unimap.compose.Marker
+import com.dauvalter.unimap.compose.Polygon
+import com.dauvalter.unimap.compose.Polyline
+import com.dauvalter.unimap.compose.rememberCameraState
+import com.dauvalter.unimap.core.LatLng
+import com.dauvalter.unimap.core.LatLngBounds
+import com.dauvalter.unimap.core.LineDash
+import com.dauvalter.unimap.core.MapColorScheme
+import com.dauvalter.unimap.core.MapSettings
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+/** The SDKs this platform offers, by the name on their button. */
+expect val mapProviders: Map<String, MapProvider>
+
+private val alexanderplatz = LatLng(52.5219, 13.4132)
+private val brandenburgGate = LatLng(52.5163, 13.3777)
+private val route = listOf(
+    alexanderplatz, LatLng(52.5195, 13.4030), LatLng(52.5176, 13.3950), LatLng(52.5170, 13.3888), brandenburgGate,
+)
+private val tiergarten = listOf(
+    LatLng(52.5160, 13.3760), LatLng(52.5095, 13.3755), LatLng(52.5100, 13.3500), LatLng(52.5150, 13.3500),
+)
+private val victoryColumn = listOf(
+    LatLng(52.5140, 13.3580), LatLng(52.5125, 13.3580), LatLng(52.5125, 13.3610), LatLng(52.5140, 13.3610),
+)
+
+@Composable
+fun App() {
+    MaterialTheme {
+        val camera = rememberCameraState(alexanderplatz, zoom = 13.0)
+        val scope = rememberCoroutineScope()
+        var providerName by remember { mutableStateOf(mapProviders.keys.first()) }
+        var dark by remember { mutableStateOf(false) }
+        var event by remember { mutableStateOf("Tap something") }
+        var bus by remember { mutableStateOf(route.first()) }
+
+        LaunchedEffect(Unit) {
+            while (true) withFrameMillis { bus = pointOnRoute((it % 10_000) / 10_000.0) }
+        }
+
+        Box(Modifier.fillMaxSize()) {
+            MapView(
+                provider = mapProviders.getValue(providerName),
+                camera = camera,
+                modifier = Modifier.fillMaxSize(),
+                settings = MapSettings(colorScheme = if (dark) MapColorScheme.Dark else MapColorScheme.Light),
+                onMapClick = { event = "Map ${it.short()}" },
+                onMapLongClick = { event = "Long press ${it.short()}" },
+            ) {
+                Marker("alex", alexanderplatz, title = "Alexanderplatz", snippet = "Shows a callout")
+                Marker("gate", brandenburgGate, color = Color(0xFF2E7D32), onClick = { event = "Marker gate" })
+                Marker("bus", bus, color = Color(0xFF1565C0), zIndex = 1f)
+                Polyline("route", route, color = Color(0xFF1565C0), width = 6.dp, onClick = { event = "Line route" })
+                Polyline("walk", listOf(brandenburgGate, LatLng(52.5145, 13.3501)), dash = LineDash(8.0, 6.0))
+                Polygon(
+                    id = "park",
+                    points = tiergarten,
+                    holes = listOf(victoryColumn),
+                    fillColor = Color(0x552E7D32),
+                    strokeColor = Color(0xFF2E7D32),
+                    onClick = { event = "Polygon park" },
+                )
+            }
+            Column(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xDDFFFFFF))
+                    .navigationBarsPadding().padding(8.dp),
+            ) {
+                Text(event)
+                with(camera.position) {
+                    Text("${target.short()}, zoom ${zoom.short()}${if (camera.isMoving) ", moving" else ""}")
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        scope.launch {
+                            camera.animateTo(LatLngBounds.of(route + tiergarten), padding = 48.dp)
+                            event = "Fit done"
+                        }
+                    }) { Text("Fit") }
+                    Button(onClick = {
+                        scope.launch {
+                            camera.animateTo(alexanderplatz, zoom = 15.0, durationMillis = 1500)
+                            event = "Fly done"
+                        }
+                    }) { Text("Fly") }
+                    Button(onClick = { dark = !dark }) { Text("Dark") }
+                    if (mapProviders.size > 1) {
+                        val names = mapProviders.keys.toList()
+                        val next = names[(names.indexOf(providerName) + 1) % names.size]
+                        Button(onClick = { providerName = next }) { Text(next) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun pointOnRoute(progress: Double): LatLng {
+    val position = progress * (route.size - 1)
+    val from = route[position.toInt()]
+    val to = route[position.toInt() + 1]
+    val t = position - position.toInt()
+    return LatLng(
+        from.latitude + (to.latitude - from.latitude) * t,
+        from.longitude + (to.longitude - from.longitude) * t,
+    )
+}
+
+private fun Double.short(): String = ((this * 1000).roundToInt() / 1000.0).toString()
+
+private fun LatLng.short(): String = "${latitude.short()}, ${longitude.short()}"

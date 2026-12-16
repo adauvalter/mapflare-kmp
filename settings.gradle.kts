@@ -17,6 +17,8 @@ rootProject.name = "kmp-unimap"
 
 include(":unimap-core")
 include(":unimap-compose")
-include(":unimap-testing")
-include(":unimap-apple")
 include(":unimap-google")
+include(":unimap-apple")
+include(":unimap-testing")
+include(":sample")
+include(":sample-android")
