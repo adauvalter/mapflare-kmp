@@ -1,0 +1,9 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.dauvalter.mapflare:mapflare-location>
+final fun com.dauvalter.mapflare.location/rememberUserLocation(androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.runtime/State<com.dauvalter.mapflare.core/UserLocation?> // com.dauvalter.mapflare.location/rememberUserLocation|rememberUserLocation(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
