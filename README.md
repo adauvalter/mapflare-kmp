@@ -1,24 +1,78 @@
+<div align="center">
+
 # Mapflare
 
+**One map API for Compose Multiplatform. Any map SDK underneath.**
+
 [![CI](https://github.com/adauvalter/mapflare-kmp/actions/workflows/ci.yml/badge.svg)](https://github.com/adauvalter/mapflare-kmp/actions/workflows/ci.yml)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Platforms](https://img.shields.io/badge/Android%20%7C%20iOS-0D111B)](#what-works-where)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-One map API for Compose Multiplatform, drawn by Google Maps, Apple Maps or MapLibre. Markers, lines, areas, clusters and the camera behave the same on each, so changing the map SDK is a change of one argument.
+[![A race replayed on three maps at once: MapLibre and Apple Maps on iOS, MapLibre on Android](docs/media/race-replay.gif)](docs/media/race-replay.mp4)
 
-Version 0.1 is an early release: the API may still change between minor versions.
+One screen, written once. The same race on MapLibre and Apple Maps, on iOS and Android.
+[Watch the whole race](docs/media/race-replay.mp4) · [See the code](sample/src/commonMain/kotlin/com/dauvalter/mapflare/sample/race/RaceReplay.kt)
+
+</div>
+
+## Why
+
+Google Maps, Apple Maps and MapLibre each have their own API, their own idea of zoom and their own quirks. Mapflare hides them behind one declarative API that feels like the rest of Compose. Changing the map is a change of one argument:
 
 ```kotlin
-val camera = rememberCameraState(LatLng(52.52, 13.40), zoom = 12.0)
+MapView(provider = MapLibreMaps(), camera = camera) { … }
+MapView(provider = AppleMaps, camera = camera) { … }
+MapView(provider = GoogleMaps, camera = camera) { … }
+```
 
-MapView(provider = GoogleMaps, camera = camera) {
-    Marker(id = "stop", position = stop, onClick = { /* … */ })
-    Polyline(id = "route", points = route, width = 4.dp)
+- 🏃 **Made to move.** Markers keep their identity, so they glide instead of blinking, and lines grow as you go.
+- 🎨 **Any composable is a marker.** The avatars above are ordinary Compose code.
+- 🎥 **A camera you can direct.** Follow, tilt, turn, fly, or fit a route with `suspend` functions.
+- 🫧 **Clustering built in.** Thousands of points, grouped the same way on every map.
+- 🧪 **Testable.** A fake map for UI tests, and shared checks that every provider must pass.
+- 🚪 **No walls.** The native map is one property away when you need something special.
+
+<table>
+  <tr>
+    <td><img src="docs/media/race-apple-maps.png" alt="The chase on Apple Maps with buildings in 3D"></td>
+    <td><img src="docs/media/race-maplibre.png" alt="Eight avatars in a tight race on MapLibre"></td>
+    <td><img src="docs/media/race-finish-android.png" alt="The line-up behind the finish on Android"></td>
+    <td><img src="docs/media/clusters.png" alt="5000 points in clusters"></td>
+  </tr>
+  <tr align="center">
+    <td>Apple Maps, iOS</td>
+    <td>MapLibre, iOS</td>
+    <td>MapLibre, Android</td>
+    <td>5000 clustered points</td>
+  </tr>
+</table>
+
+## Quick start
+
+A runner on a route, in full:
+
+```kotlin
+val camera = rememberCameraState(route.first(), zoom = 15.0)
+val avatar = rememberMarkerIcon { Avatar(runner) }
+
+MapView(provider = MapLibreMaps(), camera = camera) {
+    Polyline(id = "route", points = route, color = Color.Gray, width = 6.dp)
+    Polyline(id = "done", points = route.take(progress), color = Color.Green, width = 6.dp)
+    if (avatar != null) {
+        Marker(id = runner.id, position = runner.position, icon = avatar, onClick = { select(runner) })
+    }
 }
 
-scope.launch { camera.animateTo(bounds, padding = 24.dp) }
+// Change the state, the map follows. Move the camera when you like:
+LaunchedEffect(selected) {
+    camera.animateTo(CameraPosition(selected.position, zoom = 16.5, bearing = 280.0, tilt = 50.0))
+}
 ```
 
 ## Installation
+
+> Version 0.1.0 is on its way to Maven Central. Until it arrives, build the library from source.
 
 ```kotlin
 kotlin {
@@ -35,6 +89,20 @@ kotlin {
 ```
 
 Take only the providers you need. Mapflare is built with Kotlin 2.5 and Compose Multiplatform 1.13, and needs Android 7 (API 24) or iOS 16. MapLibre and Google Maps need [some setup on iOS](#maplibre-setup).
+
+## What works where
+
+| | MapLibre | Apple Maps | Google Maps |
+| :--- | :---: | :---: | :---: |
+| Android | ✅ | – | ✅ ¹ |
+| iOS 16+ | ✅ | ✅ | ✅ |
+| Needs a key | no | no | yes |
+| Markers, lines, areas, clusters | ✅ | ✅ | ✅ |
+| Own map design | ✅ | – | – |
+| Satellite | with your style | ✅ | ✅ |
+| Traffic | – | ✅ | ✅ |
+
+¹ Tested less than the others so far.
 
 ## Marker icons
 
@@ -65,17 +133,6 @@ MapView(provider, camera) {
 
 Items that would overlap become one marker, the same on every SDK, and a tap on it zooms in until it falls apart. Pass `clusterContent` for another look or click. Only what is near the visible part of the map is composed. Lists of more than 300 items are grouped in the background. Items on both sides of the antimeridian do not merge.
 
-## Modules
-
-| Module | Purpose | Targets |
-| :--- | :--- | :--- |
-| `mapflare-core` | Models, `MapEngine` contract, scene diffing, hit testing. No dependencies. | Android, iOS, JVM |
-| `mapflare-compose` | `MapView`, `CameraState`, `Marker`, `Polyline`, `Polygon` | Android, iOS, JVM |
-| `mapflare-google` | `GoogleMaps` provider | Android, iOS 16+ |
-| `mapflare-apple` | `AppleMaps` provider | iOS |
-| `mapflare-maplibre` | `MapLibreMaps` provider for any vector map style | Android, iOS 16+ |
-| `mapflare-testing` | `FakeMapProvider` for UI tests, `MapEngineContract` for provider authors | Android, iOS, JVM |
-
 ## MapLibre setup
 
 MapLibre draws maps from the server that its style names. `MapLibreMaps()` uses the free [OpenFreeMap](https://openfreemap.org) styles and needs no key. Pass your own for another server, a satellite map or your own design, and follow that server's terms:
@@ -95,45 +152,28 @@ On iOS link the SDK to your Xcode project as described for Google Maps. It is a 
 XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkagePackage
 ```
 
-## Rules the providers follow
+## Modules
 
-- Object ids are the identity. A changed object with the same id is updated in place. Two objects with one id fail.
-- Coordinates are WGS-84. Zoom is Web Mercator with a world `256 * 2^zoom` dp wide.
-- `MapProvider.capabilities` lists what differs between SDKs. The native map is available from the engine passed to `onReady`.
-
-## Adding a provider
-
-Implement `MapEngine` (core) for the SDK and `MapProvider` (compose) to host its view. On iOS, `NativeMapHost` shows any `UIView` map. Run the checks of `MapEngineContract` from your tests.
+| Module | Purpose | Targets |
+| :--- | :--- | :--- |
+| `mapflare-core` | Models, `MapEngine` contract, scene diffing, hit testing. No dependencies. | Android, iOS, JVM |
+| `mapflare-compose` | `MapView`, `CameraState`, `Marker`, `Polyline`, `Polygon` | Android, iOS, JVM |
+| `mapflare-google` | `GoogleMaps` provider | Android, iOS 16+ |
+| `mapflare-apple` | `AppleMaps` provider | iOS |
+| `mapflare-maplibre` | `MapLibreMaps` provider for any vector map style | Android, iOS 16+ |
+| `mapflare-testing` | `FakeMapProvider` for UI tests, `MapEngineContract` for provider authors | Android, iOS, JVM |
 
 ## Not there yet
 
 The user's location, marker rotation and dragging, GeoJSON layers, map padding, and desktop and web maps. Google Maps on Android has been tested less than the others.
 
-## Developing
+## Contributing
 
-```bash
-./gradlew :mapflare-core:jvmTest :mapflare-compose:jvmTest :mapflare-maplibre:testAndroidHostTest
-scripts/test-ios.sh mapflare-apple    # needs a booted simulator
-scripts/test-ios.sh mapflare-google
-scripts/test-ios.sh mapflare-maplibre
-```
+Ideas, bugs and new providers are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to build and test Mapflare and how a provider works.
 
-Code style is checked by ktlint. `./gradlew ktlintFormat` fixes most of it, and this makes Git check every commit:
+## Credits
 
-```bash
-git config core.hooksPath .githooks
-```
-
-Android sample: put `MAPS_API_KEY=…` into `local.properties`, then run `:sample-android:installDebug`. iOS sample: put `MAPS_API_KEY = …` into `iosApp/Local.xcconfig`, then open `iosApp/iosApp.xcodeproj`.
-
-Compose UI tests of apps must use `androidx.compose.ui.test.v2`. The older API runs coroutines in the middle of effects, so objects can be recreated.
-
-`./gradlew checkKotlinAbi` fails when the public API changes. Run `./gradlew updateKotlinAbi` if you meant it.
-
-## Releasing
-
-1. Set `VERSION_NAME` in `gradle.properties` and describe the version in `CHANGELOG.md`.
-2. Publish a GitHub release with the tag `v<version>`. The workflow checks everything and sends it to Maven Central.
+The race, the racers and their times are invented. Its course is made with data from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The maps in the pictures come from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from OpenStreetMap, and from Apple Maps.
 
 ## License
 

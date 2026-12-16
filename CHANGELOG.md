@@ -9,5 +9,6 @@ First release.
 - Marker icons from painters and from any composable.
 - Clustering that looks the same on every SDK.
 - A camera that can be read, moved and animated, including fitting bounds across the antimeridian.
+- Lines that grow in every frame and avatars that change on the move, shown by a race replay in the sample.
 - Map types, traffic and dark maps where the SDK has them, with `capabilities` to ask first.
 - `FakeMapProvider` for UI tests and `MapEngineContract` for authors of providers.
