@@ -65,7 +65,8 @@ public data class ClusterViewport internal constructor(
 
         /** [width] and [height] of the map view are in dp. */
         public fun of(camera: CameraPosition, width: Double, height: Double): ClusterViewport {
-            val level = floor(camera.zoom).toInt().coerceIn(0, MAX_LEVEL)
+            // SDKs may stop at 13.9999 when asked for 14.
+            val level = floor(camera.zoom + ZOOM_TOLERANCE).toInt().coerceIn(0, MAX_LEVEL)
             val center = camera.target.toWorld((1 shl level).toDouble())
             // The diagonal, because the map may be rotated. Tilted maps see farther.
             val viewAngle = (camera.tilt + HALF_FIELD_OF_VIEW).coerceAtMost(80.0) * PI / 180
@@ -80,6 +81,7 @@ public data class ClusterViewport internal constructor(
         }
 
         private const val TILE_SIZE = 256.0
+        private const val ZOOM_TOLERANCE = 0.01
         private const val HALF_FIELD_OF_VIEW = 18.0
     }
 }

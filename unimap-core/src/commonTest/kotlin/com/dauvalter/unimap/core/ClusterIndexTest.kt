@@ -36,6 +36,7 @@ class ClusterIndexTest {
         assertEquals(13.405, cluster.position.longitude, 1e-9)
         assertEquals(14.0, cluster.expansionZoom)
         assertTrue(index.query(view(cluster.expansionZoom)).all { it is Single })
+        assertTrue(index.query(view(cluster.expansionZoom - 1e-4)).all { it is Single })
     }
 
     @Test
