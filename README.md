@@ -150,6 +150,25 @@ MapView(
 
 Neither fingers nor code get the camera out of the limits. `bounds` hold the middle of the map, so what lies just outside can still be seen at the edges.
 
+## Cards over a place
+
+<img align="right" width="260" src="docs/media/callout.png" alt="A card with height and slope over a route">
+
+```kotlin
+MapView(provider, camera) {
+    Marker("cafe", cafe.position, onClick = { isOpen = true })
+    if (isOpen) {
+        Callout(cafe.position, offset = DpOffset(0.dp, (-40).dp)) {
+            CafeCard(cafe, onClose = { isOpen = false })
+        }
+    }
+}
+```
+
+A `Callout` holds any live Compose content: buttons, lists, animations. It moves with the map, keeps its size and is cut off at the edge of the map. For many places at once use markers, they are much faster.
+
+<br clear="right">
+
 ## Lines that change color
 
 <img align="right" width="220" src="docs/media/route-slope.png" alt="A route that is red uphill and blue downhill">
