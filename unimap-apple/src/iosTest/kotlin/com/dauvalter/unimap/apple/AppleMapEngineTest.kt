@@ -45,7 +45,12 @@ class AppleMapEngineTest {
         val points = listOf(berlin, LatLng(52.53, 13.41), LatLng(52.50, 13.45))
         val line = MapObject.Polyline("line", points, MapColor(-1), 4.0, zIndex = 2f)
         val area = MapObject.Polygon(
-            "area", points, fillColor = MapColor(-1), strokeColor = MapColor(-1), strokeWidth = 1.0, zIndex = 1f,
+            "area",
+            points,
+            fillColor = MapColor(-1),
+            strokeColor = MapColor(-1),
+            strokeWidth = 1.0,
+            zIndex = 1f,
         )
         engine.addObject(line)
         engine.addObject(area)

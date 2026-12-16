@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,13 +44,23 @@ expect val mapProviders: Map<String, MapProvider>
 private val alexanderplatz = LatLng(52.5219, 13.4132)
 private val brandenburgGate = LatLng(52.5163, 13.3777)
 private val route = listOf(
-    alexanderplatz, LatLng(52.5195, 13.4030), LatLng(52.5176, 13.3950), LatLng(52.5170, 13.3888), brandenburgGate,
+    alexanderplatz,
+    LatLng(52.5195, 13.4030),
+    LatLng(52.5176, 13.3950),
+    LatLng(52.5170, 13.3888),
+    brandenburgGate,
 )
 private val tiergarten = listOf(
-    LatLng(52.5160, 13.3760), LatLng(52.5095, 13.3755), LatLng(52.5100, 13.3500), LatLng(52.5150, 13.3500),
+    LatLng(52.5160, 13.3760),
+    LatLng(52.5095, 13.3755),
+    LatLng(52.5100, 13.3500),
+    LatLng(52.5150, 13.3500),
 )
 private val victoryColumn = listOf(
-    LatLng(52.5140, 13.3580), LatLng(52.5125, 13.3580), LatLng(52.5125, 13.3610), LatLng(52.5140, 13.3610),
+    LatLng(52.5140, 13.3580),
+    LatLng(52.5125, 13.3580),
+    LatLng(52.5125, 13.3610),
+    LatLng(52.5140, 13.3610),
 )
 
 @Composable

@@ -87,7 +87,13 @@ public fun MapScope.Polyline(
 ) {
     MapNode(
         MapObject.Polyline(
-            id, points, color.toMapColor(), width.value.toDouble(), dash, zIndex, clickable = onClick != null,
+            id,
+            points,
+            color.toMapColor(),
+            width.value.toDouble(),
+            dash,
+            zIndex,
+            clickable = onClick != null,
         ),
         onClick,
     )

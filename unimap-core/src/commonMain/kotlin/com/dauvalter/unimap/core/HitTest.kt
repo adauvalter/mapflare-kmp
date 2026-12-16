@@ -18,8 +18,10 @@ public fun hitTestShapes(
         if (!obj.clickable || (best != null && obj.zIndex < best.zIndex)) continue
         val hit = when (obj) {
             is MapObject.Marker -> false
+
             is MapObject.Polyline ->
                 isNearPath(obj.points.mapNotNull(toScreen), tap, maxOf(obj.width / 2, tolerance))
+
             is MapObject.Polygon ->
                 isInside(obj.points.mapNotNull(toScreen), tap) &&
                     obj.holes.none { isInside(it.mapNotNull(toScreen), tap) }

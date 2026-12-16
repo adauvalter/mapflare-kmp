@@ -16,9 +16,7 @@ import com.dauvalter.unimap.core.MapSettings
 import com.dauvalter.unimap.core.ScreenPoint
 
 /** A provider for UI tests: shows nothing and records everything in [engine]. */
-public class FakeMapProvider(
-    override val capabilities: Set<MapCapability> = emptySet(),
-) : MapProvider {
+public class FakeMapProvider(override val capabilities: Set<MapCapability> = emptySet()) : MapProvider {
     /** The live map, or null before [Host] enters the composition. */
     public var engine: FakeMapEngine? = null
         private set

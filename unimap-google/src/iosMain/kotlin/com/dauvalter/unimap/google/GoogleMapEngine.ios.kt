@@ -30,6 +30,7 @@ import platform.darwin.NSObject
 import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSCameraPosition
 import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSCameraUpdate
 import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSCoordinateBounds
+import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSLengthKind
 import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSMapView
 import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSMapViewDelegateProtocol
 import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSMarker
@@ -41,12 +42,11 @@ import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSPolyline
 import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSStrokeStyle
 import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSStyleSpans
 import swiftPMImport.com.dauvalter.unimap.unimap.google.animateWithCameraUpdate
-import swiftPMImport.com.dauvalter.unimap.unimap.google.GMSLengthKind
-import swiftPMImport.com.dauvalter.unimap.unimap.google.lengthOfKind
 import swiftPMImport.com.dauvalter.unimap.unimap.google.kGMSTypeHybrid
 import swiftPMImport.com.dauvalter.unimap.unimap.google.kGMSTypeNormal
 import swiftPMImport.com.dauvalter.unimap.unimap.google.kGMSTypeSatellite
 import swiftPMImport.com.dauvalter.unimap.unimap.google.kGMSTypeTerrain
+import swiftPMImport.com.dauvalter.unimap.unimap.google.lengthOfKind
 import kotlin.coroutines.resume
 import kotlin.math.abs
 import kotlin.math.pow
@@ -266,7 +266,9 @@ internal fun projectedDashScale(dash: LineDash, pathLength: Double, zoom: Double
     return maxOf(exact, smallestAllowed)
 }
 
-private class MapDelegate(private val engine: GoogleMapEngine) : NSObject(), GMSMapViewDelegateProtocol {
+private class MapDelegate(private val engine: GoogleMapEngine) :
+    NSObject(),
+    GMSMapViewDelegateProtocol {
     override fun mapView(mapView: GMSMapView, willMove: Boolean) = engine.onMoveStarted(willMove)
 
     @ObjCSignatureOverride
@@ -299,6 +301,7 @@ private class MapDelegate(private val engine: GoogleMapEngine) : NSObject(), GMS
 
 private fun CameraUpdate.toGoogle(): GMSCameraUpdate = when (this) {
     is CameraUpdate.To -> GMSCameraUpdate.setCamera(position.toGoogle())
+
     is CameraUpdate.Fit -> GMSCameraUpdate.fitBounds(
         GMSCoordinateBounds(bounds.northeast.toGoogle(), bounds.southwest.toGoogle()),
         withPadding = padding,

@@ -25,6 +25,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.CoreGraphics.CGLineCap
 import platform.CoreGraphics.CGPoint
 import platform.CoreGraphics.CGPointMake
+import platform.Foundation.NSSelectorFromString
 import platform.MapKit.MKAnnotationProtocol
 import platform.MapKit.MKAnnotationView
 import platform.MapKit.MKMapCamera
@@ -62,7 +63,6 @@ import platform.UIKit.UIViewAnimationOptionAllowUserInteraction
 import platform.UIKit.UIViewAnimationOptionCurveEaseInOut
 import platform.UIKit.gestureRecognizers
 import platform.darwin.NSObject
-import platform.Foundation.NSSelectorFromString
 import kotlin.coroutines.resume
 import kotlin.math.abs
 
@@ -127,6 +127,7 @@ public class AppleMapEngine internal constructor(public val mapView: MKMapView) 
     override fun moveCamera(update: CameraUpdate) {
         when (update) {
             is CameraUpdate.To -> mapView.setCamera(update.position.toCamera(), animated = false)
+
             is CameraUpdate.Fit -> {
                 val inset = update.padding
                 mapView.setVisibleMapRect(
@@ -159,6 +160,7 @@ public class AppleMapEngine internal constructor(public val mapView: MKMapView) 
                 annotations[obj.id] = annotation
                 mapView.addAnnotation(annotation)
             }
+
             else -> addShape(obj)
         }
     }
@@ -216,10 +218,12 @@ public class AppleMapEngine internal constructor(public val mapView: MKMapView) 
                 listOf(cutIntoDashes(obj.points, dash, currentDashZoom()).toMultiPolyline())
             }
         }
+
         is MapObject.Polygon -> {
             val rings = (listOf(obj.points) + obj.holes).filter { it.isNotEmpty() }
             listOf(obj.points.toPolygon(obj.holes), rings.map { it + it.first() }.toMultiPolyline())
         }
+
         is MapObject.Marker -> error("Markers are annotations, not overlays")
     }
 
@@ -365,12 +369,14 @@ private fun MKOverlayPathRenderer.style(obj: MapObject) {
             stroke(obj.color, obj.width)
             lineCap = if (obj.dash == null) CGLineCap.kCGLineCapRound else CGLineCap.kCGLineCapButt
         }
+
         is MapObject.Polygon ->
             if (this is MKPolygonRenderer) {
                 fillColor = obj.fillColor.toUIColor()
             } else {
                 stroke(obj.strokeColor, obj.strokeWidth)
             }
+
         is MapObject.Marker -> Unit
     }
 }
@@ -387,7 +393,9 @@ private fun MapObject.hasGeometryOf(other: MapObject): Boolean = when (this) {
     is MapObject.Marker -> false
 }
 
-private class MapDelegate(private val engine: AppleMapEngine) : NSObject(), MKMapViewDelegateProtocol {
+private class MapDelegate(private val engine: AppleMapEngine) :
+    NSObject(),
+    MKMapViewDelegateProtocol {
     @ObjCSignatureOverride
     override fun mapView(mapView: MKMapView, regionWillChangeAnimated: Boolean) = engine.onMoveStarted()
 
@@ -408,7 +416,9 @@ private class MapDelegate(private val engine: AppleMapEngine) : NSObject(), MKMa
 }
 
 /** MapKit reports taps on pins only, so taps on the map and on shapes are recognized here. */
-private class MapGestures(private val engine: AppleMapEngine) : NSObject(), UIGestureRecognizerDelegateProtocol {
+private class MapGestures(private val engine: AppleMapEngine) :
+    NSObject(),
+    UIGestureRecognizerDelegateProtocol {
     fun install(mapView: MKMapView) {
         val doubleTap = UITapGestureRecognizer(this, null).apply { numberOfTapsRequired = 2u }
         val tap = UITapGestureRecognizer(this, NSSelectorFromString("onTap:"))

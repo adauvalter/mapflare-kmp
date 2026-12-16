@@ -33,10 +33,7 @@ import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
 /** @property map The native map, for anything the common API does not cover. */
-public class GoogleMapEngine internal constructor(
-    public val map: GoogleMap,
-    private val density: Float,
-) : MapEngine {
+public class GoogleMapEngine internal constructor(public val map: GoogleMap, private val density: Float) : MapEngine {
     private val natives = HashMap<String, Any>()
 
     override val cameraPosition: CameraPosition get() = map.cameraPosition.toCore()
@@ -119,7 +116,9 @@ public class GoogleMapEngine internal constructor(
         natives[obj.id] = when (obj) {
             is MapObject.Marker ->
                 checkNotNull(map.addMarker(MarkerOptions().position(obj.position.toGoogle()))).also { it.set(obj) }
+
             is MapObject.Polyline -> map.addPolyline(PolylineOptions()).also { it.set(obj) }
+
             // The SDK refuses to add a polygon without points.
             is MapObject.Polygon ->
                 map.addPolygon(PolygonOptions().addAll(obj.points.toGoogle())).also { it.set(obj) }
@@ -190,6 +189,7 @@ public class GoogleMapEngine internal constructor(
 
     private fun CameraUpdate.toGoogle() = when (this) {
         is CameraUpdate.To -> CameraUpdateFactory.newCameraPosition(position.toGoogle())
+
         is CameraUpdate.Fit -> CameraUpdateFactory.newLatLngBounds(
             LatLngBounds(bounds.southwest.toGoogle(), bounds.northeast.toGoogle()),
             padding.toPx().roundToInt(),

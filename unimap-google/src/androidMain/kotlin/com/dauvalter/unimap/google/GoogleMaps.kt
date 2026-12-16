@@ -1,6 +1,7 @@
 package com.dauvalter.unimap.google
 
 import android.os.Bundle
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -12,7 +13,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import android.view.View
 import com.dauvalter.unimap.compose.MapProvider
 import com.dauvalter.unimap.core.CameraPosition
 import com.dauvalter.unimap.core.MapCapability
@@ -58,8 +58,15 @@ private fun View.whenLaidOut(action: () -> Unit) {
     addOnLayoutChangeListener(
         object : View.OnLayoutChangeListener {
             override fun onLayoutChange(
-                view: View, left: Int, top: Int, right: Int, bottom: Int,
-                oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int,
+                view: View,
+                left: Int,
+                top: Int,
+                right: Int,
+                bottom: Int,
+                oldLeft: Int,
+                oldTop: Int,
+                oldRight: Int,
+                oldBottom: Int,
             ) {
                 if (right > left && bottom > top) {
                     view.removeOnLayoutChangeListener(this)

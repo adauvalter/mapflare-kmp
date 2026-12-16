@@ -36,7 +36,11 @@ class HitTestTest {
     @Test
     fun lineIsHitWithinTolerance() {
         val line = MapObject.Polyline(
-            "line", listOf(LatLng(0.0, 0.0), LatLng(0.0, 50.0)), color, width = 2.0, clickable = true,
+            "line",
+            listOf(LatLng(0.0, 0.0), LatLng(0.0, 50.0)),
+            color,
+            width = 2.0,
+            clickable = true,
         )
         assertEquals("line", hit(25.0, 4.0, line))
         assertNull(hit(25.0, 6.0, line))

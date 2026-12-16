@@ -67,7 +67,12 @@ class GoogleMapEngineTest {
         val marker = MapObject.Marker("marker", berlin, title = "Berlin", color = white)
         val line = MapObject.Polyline("line", points, white, 4.0, LineDash(8.0, 6.0))
         val area = MapObject.Polygon(
-            "area", points, holes = listOf(points), fillColor = white, strokeColor = white, strokeWidth = 1.0,
+            "area",
+            points,
+            holes = listOf(points),
+            fillColor = white,
+            strokeColor = white,
+            strokeWidth = 1.0,
         )
         for (obj in listOf(marker, line, area)) engine.addObject(obj)
         engine.updateObject(marker, marker.copy(position = points[1], color = null))

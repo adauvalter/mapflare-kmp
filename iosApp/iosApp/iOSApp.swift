@@ -10,7 +10,7 @@ struct iOSApp: App {
 
 struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        Provider_iosKt.MainViewController()
+        Provider_iosKt.mainViewController()
     }
 
     func updateUIViewController(_ controller: UIViewController, context: Context) {}

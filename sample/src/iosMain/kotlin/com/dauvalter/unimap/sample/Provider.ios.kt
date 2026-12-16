@@ -8,7 +8,7 @@ import platform.Foundation.NSBundle
 
 actual val mapProviders: Map<String, MapProvider> = mapOf("Apple" to AppleMaps, "Google" to GoogleMaps)
 
-fun MainViewController() = ComposeUIViewController {
+fun mainViewController() = ComposeUIViewController {
     App()
 }.also {
     GoogleMaps.provideApiKey(NSBundle.mainBundle.objectForInfoDictionaryKey("MapsApiKey") as String)

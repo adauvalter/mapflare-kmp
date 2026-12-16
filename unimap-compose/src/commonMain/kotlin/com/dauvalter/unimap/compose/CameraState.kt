@@ -41,15 +41,11 @@ public class CameraState(initialPosition: CameraPosition) {
         move(CameraUpdate.Fit(bounds, padding.value.toDouble()))
 
     /** Waits for the map to be ready, then returns when the animation ends or is interrupted. */
-    public suspend fun animateTo(position: CameraPosition, durationMillis: Int = DefaultDurationMillis): Unit =
+    public suspend fun animateTo(position: CameraPosition, durationMillis: Int = DEFAULT_DURATION_MILLIS): Unit =
         animate(CameraUpdate.To(position), durationMillis)
 
     /** Keeps the current zoom, bearing and tilt unless [zoom] is given. */
-    public suspend fun animateTo(
-        target: LatLng,
-        zoom: Double? = null,
-        durationMillis: Int = DefaultDurationMillis,
-    ) {
+    public suspend fun animateTo(target: LatLng, zoom: Double? = null, durationMillis: Int = DEFAULT_DURATION_MILLIS) {
         val engine = awaitEngine()
         val current = engine.cameraPosition
         val next = current.copy(target = target, zoom = zoom ?: current.zoom)
@@ -59,7 +55,7 @@ public class CameraState(initialPosition: CameraPosition) {
     public suspend fun animateTo(
         bounds: LatLngBounds,
         padding: Dp = 0.dp,
-        durationMillis: Int = DefaultDurationMillis,
+        durationMillis: Int = DEFAULT_DURATION_MILLIS,
     ): Unit = animate(CameraUpdate.Fit(bounds, padding.value.toDouble()), durationMillis)
 
     private fun move(update: CameraUpdate) {
@@ -105,7 +101,7 @@ public class CameraState(initialPosition: CameraPosition) {
     }
 
     public companion object {
-        public const val DefaultDurationMillis: Int = 500
+        public const val DEFAULT_DURATION_MILLIS: Int = 500
 
         public val Saver: Saver<CameraState, *> = listSaver(
             save = { with(it.position) { listOf(target.latitude, target.longitude, zoom, bearing, tilt) } },
