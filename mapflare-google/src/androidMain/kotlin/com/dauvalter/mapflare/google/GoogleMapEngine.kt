@@ -178,6 +178,9 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
         snippet = new.snippet
         alpha = new.alpha
         zIndex = new.zIndex
+        val canTurn = new.icon is MarkerIcon.Image
+        rotation = if (canTurn) new.rotation else 0f
+        isFlat = canTurn && new.isFlat
         if (old?.icon != new.icon) {
             when (val icon = new.icon) {
                 is MarkerIcon.Pin -> {

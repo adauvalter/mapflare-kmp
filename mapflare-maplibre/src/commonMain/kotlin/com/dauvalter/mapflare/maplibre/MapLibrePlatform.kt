@@ -83,8 +83,14 @@ internal sealed interface StyleLayer {
 
     data class Fill(override val id: String, override val source: String, val color: MapColor) : StyleLayer
 
-    /** One icon per point. The points carry the properties named in [MarkerProperty]. */
-    data class Markers(override val id: String, override val source: String) : StyleLayer
+    /**
+     * One icon per point. The points carry the properties named in [MarkerProperty]. Whether icons
+     * lie on the map holds for a whole layer, so it shows only those points where it is [isFlat].
+     */
+    data class Markers(override val id: String, override val source: String, val isFlat: Boolean) : StyleLayer {
+        val filter: String get() = """["==",["get","${MarkerProperty.FLAT}"],$isFlat]"""
+        val alignment: String get() = if (isFlat) "map" else "viewport"
+    }
 }
 
 internal object MarkerProperty {
@@ -92,9 +98,12 @@ internal object MarkerProperty {
     const val OPACITY = "opacity"
     const val ORDER = "order"
     const val OFFSET = "offset"
+    const val ROTATION = "rotation"
+    const val FLAT = "flat"
 
     const val IMAGE_EXPRESSION = """["get","$IMAGE"]"""
     const val OPACITY_EXPRESSION = """["get","$OPACITY"]"""
     const val ORDER_EXPRESSION = """["get","$ORDER"]"""
+    const val ROTATION_EXPRESSION = """["get","$ROTATION"]"""
     const val OFFSET_EXPRESSION = """["array","number",2,["get","$OFFSET"]]"""
 }

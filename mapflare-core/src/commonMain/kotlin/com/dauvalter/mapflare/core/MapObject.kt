@@ -20,6 +20,14 @@ public sealed interface MapObject {
     public val zIndex: Float
     public val clickable: Boolean
 
+    /**
+     * Pins always stand upright, so [rotation] and [isFlat] matter only for a [MarkerIcon.Image].
+     *
+     * @property rotation Turns the picture around its anchor, in degrees clockwise.
+     * @property isFlat Whether the marker lies on the map. It then turns and tilts with the map, and its
+     * [rotation] counts from north. Otherwise it faces the viewer, and [rotation] counts from the top
+     * of the view.
+     */
     public data class Marker(
         override val id: String,
         val position: LatLng,
@@ -29,6 +37,8 @@ public sealed interface MapObject {
         val alpha: Float = 1f,
         override val zIndex: Float = 0f,
         override val clickable: Boolean = false,
+        val rotation: Float = 0f,
+        val isFlat: Boolean = false,
     ) : MapObject
 
     /** @property width Line width in dp. */

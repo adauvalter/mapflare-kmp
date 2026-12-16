@@ -85,7 +85,13 @@ public fun MapScope.Marker(
     )
 }
 
-/** A marker with its own picture, see [rememberMarkerIcon]. Otherwise the same as a pin. */
+/**
+ * A marker with its own picture, see [rememberMarkerIcon]. Otherwise the same as a pin.
+ *
+ * @param rotation Turns the picture around its anchor, in degrees clockwise.
+ * @param isFlat Whether the marker lies on the map, like a car or an arrow on a road: it turns and
+ * tilts with the map, and [rotation] is its direction from north. Otherwise it faces the viewer.
+ */
 @Composable
 public fun MapScope.Marker(
     id: String,
@@ -94,11 +100,24 @@ public fun MapScope.Marker(
     title: String? = null,
     snippet: String? = null,
     alpha: Float = 1f,
+    rotation: Float = 0f,
+    isFlat: Boolean = false,
     zIndex: Float = 0f,
     onClick: (() -> Unit)? = null,
 ) {
     MapNode(
-        MapObject.Marker(id, position, title, snippet, icon, alpha, zIndex, clickable = onClick != null),
+        MapObject.Marker(
+            id,
+            position,
+            title,
+            snippet,
+            icon,
+            alpha,
+            zIndex,
+            clickable = onClick != null,
+            rotation = rotation,
+            isFlat = isFlat,
+        ),
         onClick,
     )
 }

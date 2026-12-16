@@ -18,7 +18,10 @@ import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.MarkerImageCache
 import com.dauvalter.mapflare.core.ScreenPoint
 import com.dauvalter.mapflare.core.hitTestShapes
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
@@ -225,8 +228,10 @@ public class MapLibreEngine internal constructor(
         shownStill = emptyList()
         platform.addSource(MARKERS, EMPTY_GEO_JSON, isImmediate = false)
         platform.addSource(MOVING_MARKERS, EMPTY_GEO_JSON, isImmediate = true)
-        platform.addLayer(StyleLayer.Markers(MARKERS, MARKERS), below = null)
-        platform.addLayer(StyleLayer.Markers(MOVING_MARKERS, MOVING_MARKERS), below = null)
+        for (source in listOf(MARKERS, MOVING_MARKERS)) {
+            platform.addLayer(StyleLayer.Markers(flatLayer(source), source, isFlat = true), below = null)
+            platform.addLayer(StyleLayer.Markers(source, source, isFlat = false), below = null)
+        }
         showMarkers()
         shapes.forEach(::draw)
     }
@@ -235,7 +240,7 @@ public class MapLibreEngine internal constructor(
     private fun draw(shape: Shape) {
         platform.addSource(shape.key, shape.obj.geoJson(), isImmediate = shape.obj.pointCount <= MAX_IMMEDIATE_POINTS)
         val above = shapes.drop(shapes.indexOf(shape) + 1).firstOrNull { it.isDrawn }
-        val below = above?.let { it.layers(it.obj).first().id } ?: MARKERS
+        val below = above?.let { it.layers(it.obj).first().id } ?: flatLayer(MARKERS)
         for (layer in shape.layers(shape.obj)) platform.addLayer(layer, below)
         shape.isDrawn = true
     }
@@ -289,8 +294,8 @@ public class MapLibreEngine internal constructor(
 
     private fun markerAt(point: ScreenPoint): StyledMarker? = markers.values
         .filter { it.contains(point) }
-        // Moving ones lie above others with the same zIndex. Of equals the last one is on top.
-        .sortedWith(compareBy({ it.marker.zIndex }, { it in shownMoving }))
+        // As the layers are: still below moving, flat below upright. Of equals the last one is on top.
+        .sortedWith(compareBy({ it in shownMoving }, { !it.isFlat }, { it.marker.zIndex }))
         .lastOrNull()
 
     private fun StyledMarker.contains(point: ScreenPoint): Boolean {
@@ -299,7 +304,10 @@ public class MapLibreEngine internal constructor(
         val height = icon.height / icon.density
         val left = position.x - icon.anchor.x * width
         val top = position.y - icon.anchor.y * height
-        return point.x in left..left + width && point.y in top..top + height
+        // Turn the finger back instead of the picture.
+        val turned =
+            point.turned(around = position, if (isFlat) cameraPosition.bearing - rotation else -rotation.toDouble())
+        return turned.x in left..left + width && turned.y in top..top + height
     }
 
     private inner class PlatformListener : MapLibrePlatform.Listener {
@@ -340,6 +348,15 @@ public class MapLibreEngine internal constructor(
             platform.toLatLng(point)?.let { listener?.onMapLongClick(it) }
         }
     }
+}
+
+private fun flatLayer(source: String) = "$source-flat"
+
+/** Clockwise. */
+private fun ScreenPoint.turned(around: ScreenPoint, degrees: Double): ScreenPoint {
+    val angle = degrees * PI / 180
+    val (dx, dy) = x - around.x to y - around.y
+    return ScreenPoint(around.x + dx * cos(angle) - dy * sin(angle), around.y + dx * sin(angle) + dy * cos(angle))
 }
 
 internal const val MARKERS = "mapflare-markers"
