@@ -127,6 +127,26 @@ class MapLibreEngineTest {
     }
 
     @Test
+    fun linesCrossTheAntimeridianTheShortWay() {
+        load()
+        val points = listOf(LatLng(0.0, 178.0), LatLng(1.0, -178.0), LatLng(2.0, 177.0))
+        scene.apply(listOf(line("a").copy(points = points)))
+        val source = platform.sources.getValue(platform.layers.first().source)
+        assertTrue(source.contains("[[178.0,0.0],[182.0,1.0],[177.0,2.0]]"), source)
+    }
+
+    @Test
+    fun holesCountOnWithTheirOutline() {
+        load()
+        val points = listOf(170.0, -110.0, -30.0).map { LatLng(0.0, it) } + LatLng(50.0, -30.0) + LatLng(50.0, 170.0)
+        val hole = listOf(LatLng(10.0, -100.0), LatLng(10.0, -90.0), LatLng(20.0, -90.0))
+        scene.apply(listOf(area("a").copy(points = points, holes = listOf(hole))))
+        val source = platform.sources.getValue(platform.layers.first().source)
+        assertTrue(source.contains("[[170.0,0.0],[250.0,0.0],[330.0,0.0],[330.0,50.0],"), source)
+        assertTrue(source.contains("[[260.0,10.0],[270.0,10.0],[270.0,20.0],[260.0,10.0]]"), source)
+    }
+
+    @Test
     fun gradientsNeedASourceThatMeasuresTheLine() {
         load()
         val plain = line("a")

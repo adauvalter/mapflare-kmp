@@ -4,6 +4,7 @@ import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.cutIntoDashes
+import kotlin.math.round
 
 internal const val EMPTY_GEO_JSON = """{"type":"FeatureCollection","features":[]}"""
 
@@ -26,10 +27,21 @@ internal fun MapObject.Polyline.toGeoJson(zoom: Double): String {
 
 /** Rings are closed here, as GeoJSON wants it. */
 internal fun MapObject.Polygon.toGeoJson(): String {
-    val rings = (listOf(points) + holes).filter { it.size >= 3 }
     if (points.size < 3) return EMPTY_GEO_JSON
+    val outline = points.longitudes(near = points.first().longitude)
+    // Where the outline counts on past the antimeridian, its holes must do the same.
+    val middle = (outline.min() + outline.max()) / 2
     return buildString {
-        appendFeature("Polygon") { appendLines(rings.map { it + it.first() }) }
+        appendFeature("Polygon") {
+            append('[')
+            appendPoints(points + points.first(), near = points.first().longitude)
+            for (hole in holes) {
+                if (hole.size < 3) continue
+                append(',')
+                appendPoints(hole + hole.first(), near = middle)
+            }
+            append(']')
+        }
     }
 }
 
@@ -77,15 +89,27 @@ private fun StringBuilder.appendLines(lines: List<List<LatLng>>) {
     append(']')
 }
 
-private fun StringBuilder.appendPoints(points: List<LatLng>) {
+private fun StringBuilder.appendPoints(points: List<LatLng>, near: Double? = points.firstOrNull()?.longitude) {
+    val longitudes = points.longitudes(near ?: 0.0)
     append('[')
     points.forEachIndexed { i, point ->
         if (i > 0) append(',')
-        appendPoint(point)
+        appendPoint(point.latitude, longitudes[i])
     }
     append(']')
 }
 
-private fun StringBuilder.appendPoint(point: LatLng) {
-    append('[').append(point.longitude).append(',').append(point.latitude).append(']')
+/**
+ * Each on the short way from the one before, the first one from [near]. They count on past the
+ * antimeridian, because the SDKs take longitudes as they are.
+ */
+private fun List<LatLng>.longitudes(near: Double): List<Double> {
+    var last = near
+    return map { point -> (point.longitude - 360 * round((point.longitude - last) / 360)).also { last = it } }
+}
+
+private fun StringBuilder.appendPoint(point: LatLng) = appendPoint(point.latitude, point.longitude)
+
+private fun StringBuilder.appendPoint(latitude: Double, longitude: Double) {
+    append('[').append(longitude).append(',').append(latitude).append(']')
 }
