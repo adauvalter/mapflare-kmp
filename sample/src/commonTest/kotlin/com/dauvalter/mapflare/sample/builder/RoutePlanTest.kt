@@ -89,6 +89,31 @@ class RoutePlanTest {
         runCurrent()
         assertNull(plan.profile)
         assertEquals(1, plan.legs.size)
+
+        // The next tap asks for the missing ones again.
+        services.hasHeights = true
+        plan.add(c)
+        runCurrent()
+        services.walks[1].complete(listOf(b, c))
+        runCurrent()
+        assertNotNull(plan.profile)
+    }
+
+    @Test
+    fun heightsAreAskedOncePerLeg() = runTest {
+        val plan = plan()
+        listOf(a, b, c).forEach(plan::add)
+        runCurrent()
+        services.walks[0].complete(listOf(a, b))
+        services.walks[1].complete(listOf(b, c))
+        runCurrent()
+        val profile = assertNotNull(plan.profile)
+        assertEquals(2, services.heightRequests)
+        assertEquals(plan.length, profile.length, 0.001)
+        assertEquals(profile.distances.sorted().distinct(), profile.distances)
+        plan.undo()
+        assertNotNull(plan.profile)
+        assertEquals(2, services.heightRequests)
     }
 
     @Test
@@ -119,7 +144,7 @@ class RoutePlanTest {
     @Test
     fun climbCountsOnlyTheWayUp() {
         val flatEnds = listOf(0.0, 0.0, 0.0, 30.0, 30.0, 30.0, 10.0, 10.0, 10.0)
-        assertEquals(30.0, Profile(List(9) { a }, flatEnds, 1000.0).climb, 1e-9)
+        assertEquals(30.0, Profile(List(9) { a }, List(9) { it * 100.0 }, flatEnds).climb, 1e-9)
     }
 
     @Test
@@ -132,12 +157,14 @@ class RoutePlanTest {
 private class FakeServices : RouteServices {
     val walks = mutableListOf<CompletableDeferred<List<LatLng>>>()
     var hasHeights = true
+    var heightRequests = 0
 
     override suspend fun walk(from: LatLng, to: LatLng): List<LatLng> =
         CompletableDeferred<List<LatLng>>().also { walks += it }.await()
 
     override suspend fun elevations(points: List<LatLng>): List<Double> {
         check(hasHeights) { "no heights" }
+        heightRequests++
         return points.indices.map { it.toDouble() }
     }
 }
