@@ -31,6 +31,7 @@ kotlin {
             api(libs.compose.ui)
             implementation(libs.coroutines.core)
         }
+        androidMain.dependencies { implementation(libs.lifecycle.runtime.compose) }
         jvmTest.dependencies {
             implementation(project(":unimap-testing"))
             implementation(libs.kotlin.test)

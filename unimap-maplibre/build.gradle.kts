@@ -43,10 +43,7 @@ kotlin {
             implementation(project(":unimap-testing"))
             implementation(libs.kotlin.test)
         }
-        androidMain.dependencies {
-            api(libs.maplibre.android)
-            implementation(libs.lifecycle.runtime.compose)
-        }
+        androidMain.dependencies { api(libs.maplibre.android) }
     }
 }
 

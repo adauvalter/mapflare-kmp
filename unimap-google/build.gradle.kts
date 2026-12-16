@@ -46,7 +46,6 @@ kotlin {
         }
         androidMain.dependencies {
             api(libs.play.services.maps)
-            implementation(libs.lifecycle.runtime.compose)
         }
     }
 }
