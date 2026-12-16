@@ -14,6 +14,7 @@ import com.dauvalter.unimap.core.LineDash
 import com.dauvalter.unimap.core.MapColor
 import com.dauvalter.unimap.core.MapObject
 import com.dauvalter.unimap.core.MarkerIcon
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -23,7 +24,12 @@ public annotation class MapDsl
 /** Receiver of the [MapView] content. */
 @MapDsl
 @Stable
-public class MapScope internal constructor(internal val scene: MapScene, internal val camera: CameraState) {
+public class MapScope internal constructor(
+    internal val scene: MapScene,
+    internal val camera: CameraState,
+    /** Lives as long as the map, unlike the markers that start something in it. */
+    internal val coroutineScope: CoroutineScope,
+) {
     /** Clusters that look the same share one picture. */
     internal val clusterIcons: MutableMap<Any, MarkerIcon.Image> = HashMap()
 }

@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -46,7 +47,8 @@ public fun MapView(
 ) {
     key(provider, camera) {
         val scene = remember { MapScene() }
-        val scope = remember { MapScope(scene, camera) }
+        val coroutineScope = rememberCoroutineScope()
+        val scope = remember { MapScope(scene, camera, coroutineScope) }
         var engine by remember { mutableStateOf<MapEngine?>(null) }
         val density = LocalDensity.current
         val currentOnMapClick by rememberUpdatedState(onMapClick)

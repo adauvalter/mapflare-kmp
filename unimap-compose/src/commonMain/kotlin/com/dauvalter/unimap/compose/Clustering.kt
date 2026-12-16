@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -133,7 +132,6 @@ public fun <T> MapScope.ClusterMarker(
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val measurer = rememberTextMeasurer()
-    val scope = rememberCoroutineScope()
     val label = clusterLabel(cluster.size)
 
     val icon = remember(label, color, textColor, density) {
@@ -151,7 +149,8 @@ public fun <T> MapScope.ClusterMarker(
         }
     }
     val zoomIn: () -> Unit = {
-        scope.launch { camera.animateTo(cluster.position, cluster.expansionZoom) }
+        // The cluster itself disappears on the way.
+        coroutineScope.launch { camera.animateTo(cluster.position, cluster.expansionZoom) }
     }
     Marker(
         id = cluster.id,
