@@ -28,7 +28,12 @@ internal fun MapObject.Polygon.toGeoJson(): String {
 }
 
 /** A marker as the marker layer needs it. [image] is the name of its picture in the style. */
-internal class StyledMarker(val marker: MapObject.Marker, val image: String, val icon: MarkerIcon.Image)
+internal class StyledMarker(val marker: MapObject.Marker, val image: String, val icon: MarkerIcon.Image) {
+    /** Pins stand upright, although they are pictures here. */
+    val canTurn: Boolean get() = marker.icon is MarkerIcon.Image
+    val isFlat: Boolean get() = canTurn && marker.isFlat
+    val rotation: Float get() = if (canTurn) marker.rotation else 0f
+}
 
 /** Image names come from this library, so nothing here needs escaping. */
 internal fun Collection<StyledMarker>.toGeoJson(): String = buildString {
@@ -44,6 +49,8 @@ internal fun Collection<StyledMarker>.toGeoJson(): String = buildString {
         append("""},"properties":{"${MarkerProperty.IMAGE}":"${styled.image}",""")
         append(""""${MarkerProperty.OPACITY}":${styled.marker.alpha},""")
         append(""""${MarkerProperty.ORDER}":${styled.marker.zIndex},""")
+        append(""""${MarkerProperty.ROTATION}":${styled.rotation},""")
+        append(""""${MarkerProperty.FLAT}":${styled.isFlat},""")
         append(""""${MarkerProperty.OFFSET}":[$x,$y]}}""")
     }
     append("]}")

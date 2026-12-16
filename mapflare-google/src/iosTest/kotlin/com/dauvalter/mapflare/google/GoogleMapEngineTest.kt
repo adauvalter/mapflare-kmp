@@ -105,7 +105,7 @@ class GoogleMapEngineTest {
         )
         for (obj in listOf(marker, line, area)) engine.addObject(obj)
         val picture = MarkerIcon.Image(IntArray(6 * 4) { -1 }, width = 6, height = 4, density = 2f, MarkerAnchor.Center)
-        val pictured = marker.copy(position = points[1], icon = picture)
+        val pictured = marker.copy(position = points[1], icon = picture, rotation = 30f, isFlat = true)
         engine.updateObject(marker, pictured)
         engine.updateObject(line, line.copy(dash = null))
         engine.updateObject(area, area.copy(holes = emptyList()))

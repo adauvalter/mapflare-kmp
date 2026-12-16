@@ -59,7 +59,7 @@ class MapLibreEngineTest {
         scene.apply(listOf(line("a"), marker("m")))
         assertTrue(platform.layers.isEmpty())
         platform.finishLoading()
-        assertEquals(listOf("Line", "Markers", "Markers"), platform.layerTypes())
+        assertEquals(listOf("Line", "Markers", "Markers", "Markers", "Markers"), platform.layerTypes())
         assertEquals(1, platform.images.size)
     }
 
@@ -102,11 +102,14 @@ class MapLibreEngineTest {
     fun shapesAreOrderedByZIndexBelowTheMarkers() {
         load()
         scene.apply(listOf(line("top", zIndex = 2f), area("middle", zIndex = 1f), line("bottom")))
-        assertEquals(listOf("Line", "Fill", "Line", "Line", "Markers", "Markers"), platform.layerTypes())
+        assertEquals(
+            listOf("Line", "Fill", "Line", "Line", "Markers", "Markers", "Markers", "Markers"),
+            platform.layerTypes(),
+        )
         val widths = platform.layers.filterIsInstance<StyleLayer.Line>().map { it.width }
         assertEquals(listOf(2.0, 1.0, 2.0), widths)
         scene.apply(emptyList())
-        assertEquals(listOf("Markers", "Markers"), platform.layerTypes())
+        assertEquals(listOf("Markers", "Markers", "Markers", "Markers"), platform.layerTypes())
         assertEquals(setOf(MARKERS, MOVING_MARKERS), platform.sources.keys)
     }
 
@@ -177,6 +180,31 @@ class MapLibreEngineTest {
     }
 
     @Test
+    fun turnedMarkersAreTappedWhereTheyAreSeen() {
+        val clicks = mutableListOf<String>()
+        engine.setListener(ClickListener(clicks))
+        load()
+        // 20 by 10, so upright after a quarter turn.
+        val turned = marker("a", icon = image()).copy(rotation = 90f, clickable = true)
+        scene.apply(listOf(turned))
+        platform.listener?.onTap(ScreenPoint(0.0, 9.0))
+        platform.listener?.onTap(ScreenPoint(9.0, 0.0))
+        assertEquals(listOf("a", "map"), clicks)
+
+        scene.apply(listOf(turned.copy(isFlat = true)))
+        platform.cameraPosition = platform.cameraPosition.copy(bearing = 90.0)
+        platform.listener?.onTap(ScreenPoint(9.0, 0.0))
+        assertEquals(listOf("a", "map", "a"), clicks)
+    }
+
+    @Test
+    fun pinsStandUpright() {
+        load()
+        scene.apply(listOf(marker("a").copy(rotation = 90f, isFlat = true)))
+        assertTrue(platform.sources.getValue(MARKERS).contains(""""rotation":0.0,"flat":false"""))
+    }
+
+    @Test
     fun crowdsMoveInTheBackground() {
         load()
         for (step in 0..5) scene.apply(List(100) { marker("$it", at = step.toDouble()) })
@@ -194,25 +222,7 @@ class MapLibreEngineTest {
     @Test
     fun tapsGoToTheTopmostMarkerThenShapesThenTheMap() {
         val events = mutableListOf<String>()
-        engine.setListener(
-            object : MapEngineListener {
-                override fun onCameraMoveStarted(byGesture: Boolean) = Unit
-
-                override fun onCameraMove(position: CameraPosition) = Unit
-
-                override fun onCameraIdle(position: CameraPosition) = Unit
-
-                override fun onMapClick(position: LatLng) {
-                    events += "map"
-                }
-
-                override fun onMapLongClick(position: LatLng) = Unit
-
-                override fun onObjectClick(id: String) {
-                    events += id
-                }
-            },
-        )
+        engine.setListener(ClickListener(events))
         load()
         scene.apply(
             listOf(
@@ -242,6 +252,24 @@ class MapLibreEngineTest {
         platform.listener?.onTap(ScreenPoint(0.0, 0.0))
         scene.apply(emptyList())
         assertNull(engine.callout)
+    }
+}
+
+private class ClickListener(private val events: MutableList<String>) : MapEngineListener {
+    override fun onCameraMoveStarted(byGesture: Boolean) = Unit
+
+    override fun onCameraMove(position: CameraPosition) = Unit
+
+    override fun onCameraIdle(position: CameraPosition) = Unit
+
+    override fun onMapClick(position: LatLng) {
+        events += "map"
+    }
+
+    override fun onMapLongClick(position: LatLng) = Unit
+
+    override fun onObjectClick(id: String) {
+        events += id
     }
 }
 

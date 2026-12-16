@@ -210,7 +210,7 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
         val native = when (layer) {
             is StyleLayer.Line -> LineLayer(layer.id, layer.source)
             is StyleLayer.Fill -> FillLayer(layer.id, layer.source)
-            is StyleLayer.Markers -> SymbolLayer(layer.id, layer.source)
+            is StyleLayer.Markers -> SymbolLayer(layer.id, layer.source).withFilter(Expression.raw(layer.filter))
         }
         native.set(layer)
         if (below == null) loadedStyle.addLayer(native) else loadedStyle.addLayerBelow(native, below)
@@ -252,6 +252,9 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
                 PropertyFactory.iconImage(Expression.raw(MarkerProperty.IMAGE_EXPRESSION)),
                 PropertyFactory.iconOpacity(Expression.raw(MarkerProperty.OPACITY_EXPRESSION)),
                 PropertyFactory.iconOffset(Expression.raw(MarkerProperty.OFFSET_EXPRESSION)),
+                PropertyFactory.iconRotate(Expression.raw(MarkerProperty.ROTATION_EXPRESSION)),
+                PropertyFactory.iconRotationAlignment(layer.alignment),
+                PropertyFactory.iconPitchAlignment(layer.alignment),
                 PropertyFactory.symbolSortKey(Expression.raw(MarkerProperty.ORDER_EXPRESSION)),
                 PropertyFactory.iconAllowOverlap(true),
                 PropertyFactory.iconIgnorePlacement(true),

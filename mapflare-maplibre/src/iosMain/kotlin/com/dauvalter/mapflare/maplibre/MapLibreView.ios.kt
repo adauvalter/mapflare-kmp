@@ -28,6 +28,7 @@ import platform.CoreLocation.CLLocationCoordinate2D
 import platform.CoreLocation.CLLocationCoordinate2DMake
 import platform.Foundation.NSExpression
 import platform.Foundation.NSJSONSerialization
+import platform.Foundation.NSPredicate
 import platform.Foundation.NSString
 import platform.Foundation.NSURL
 import platform.Foundation.NSUTF8StringEncoding
@@ -51,6 +52,7 @@ import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNStyle
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNStyleLayer
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNSymbolStyleLayer
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.expressionWithMLNJSONObject
+import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.predicateWithMLNJSONObject
 import kotlin.coroutines.resume
 
 /** The native map, for anything the common API does not cover. Its delegate is taken. */
@@ -202,8 +204,12 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
         val source = checkNotNull(loadedStyle.sourceWithIdentifier(layer.source))
         val native = when (layer) {
             is StyleLayer.Line -> MLNLineStyleLayer(layer.id, source)
+
             is StyleLayer.Fill -> MLNFillStyleLayer(layer.id, source)
-            is StyleLayer.Markers -> MLNSymbolStyleLayer(layer.id, source)
+
+            is StyleLayer.Markers -> MLNSymbolStyleLayer(layer.id, source).apply {
+                predicate = NSPredicate.predicateWithMLNJSONObject(layer.filter.toJson())
+            }
         }
         native.set(layer)
         if (below == null) {
@@ -242,6 +248,9 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
                 iconImageName = json(MarkerProperty.IMAGE_EXPRESSION)
                 iconOpacity = json(MarkerProperty.OPACITY_EXPRESSION)
                 iconOffset = json(MarkerProperty.OFFSET_EXPRESSION)
+                iconRotation = json(MarkerProperty.ROTATION_EXPRESSION)
+                iconRotationAlignment = constant(layer.alignment)
+                iconPitchAlignment = constant(layer.alignment)
                 symbolSortKey = json(MarkerProperty.ORDER_EXPRESSION)
                 iconAllowsOverlap = constant(true)
                 iconIgnoresPlacement = constant(true)
@@ -252,9 +261,10 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
 
 private fun constant(value: Any): NSExpression = NSExpression.expressionForConstantValue(value)
 
-private fun json(expression: String): NSExpression = NSExpression.expressionWithMLNJSONObject(
-    checkNotNull(NSJSONSerialization.JSONObjectWithData(expression.toData(), options = 0u, error = null)),
-)
+private fun json(expression: String): NSExpression = NSExpression.expressionWithMLNJSONObject(expression.toJson())
+
+private fun String.toJson(): Any =
+    checkNotNull(NSJSONSerialization.JSONObjectWithData(toData(), options = 0u, error = null))
 
 @OptIn(BetaInteropApi::class)
 private fun String.toData() = checkNotNull(NSString.create(string = this).dataUsingEncoding(NSUTF8StringEncoding))
