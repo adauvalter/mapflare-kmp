@@ -99,7 +99,7 @@ internal fun RouteBuilder(providers: Map<String, MapProvider>, onOpen: (Demo) ->
             Header(
                 hint = when {
                     plan.waypoints.isEmpty() -> "Tap the map to set the start"
-                    plan.profile != null -> "Slide along the hills to find them on the map"
+                    plan.profile != null -> "Slide along the hills below"
                     plan.waypoints.size == 1 -> "Tap where to go next"
                     else -> "Keep tapping, or close the loop"
                 },
