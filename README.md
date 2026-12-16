@@ -150,6 +150,24 @@ MapView(
 
 Neither fingers nor code get the camera out of the limits. `bounds` hold the middle of the map, so what lies just outside can still be seen at the edges.
 
+## Lines that change color
+
+<img align="right" width="220" src="docs/media/route-slope.png" alt="A route that is red uphill and blue downhill">
+
+```kotlin
+MapView(provider, camera) {
+    Polyline(
+        id = "run",
+        points = run.map { it.position },
+        colors = run.map { paceColor(it.pace) },
+    )
+}
+```
+
+Give every point a color, by pace, height or heart rate. Between the points the colors blend. Google Maps on Android needs up-to-date Google Play services for it, older ones draw the line in its first color.
+
+<br clear="right">
+
 ## Moving markers by hand
 
 ```kotlin
