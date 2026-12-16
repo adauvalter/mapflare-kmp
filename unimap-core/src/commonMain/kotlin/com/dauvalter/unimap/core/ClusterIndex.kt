@@ -6,7 +6,7 @@ import kotlin.math.floor
 import kotlin.math.hypot
 
 /** What to draw for some items at some zoom. [id] is unique among the results of one query. */
-public sealed interface Clustered<T> {
+public sealed interface ClusterNode<T> {
     public val id: String
     public val position: LatLng
 }
@@ -16,7 +16,7 @@ public class Single<T> internal constructor(
     override val id: String,
     override val position: LatLng,
     public val item: T,
-) : Clustered<T>
+) : ClusterNode<T>
 
 /**
  * Items too close together to draw one by one.
@@ -32,7 +32,7 @@ public class Cluster<T> internal constructor(
     public val size: Int,
     public val expansionZoom: Double,
     private val collect: () -> List<T>,
-) : Clustered<T> {
+) : ClusterNode<T> {
     /** Collected on first use. */
     public val items: List<T> by lazy(LazyThreadSafetyMode.NONE) { collect() }
 }
@@ -41,6 +41,7 @@ public class Cluster<T> internal constructor(
  * The part of the world to show clusters for. It changes in steps, so equal values mean that
  * nothing has to be drawn again.
  */
+@ConsistentCopyVisibility
 public data class ClusterViewport internal constructor(
     internal val level: Int,
     private val left: Int,
@@ -110,7 +111,7 @@ public class ClusterIndex<T>(
         val x: Double,
         val y: Double,
         val size: Int,
-        val result: Clustered<T>,
+        val result: ClusterNode<T>,
         val firstId: String,
         val children: List<Node<T>>,
     )
@@ -130,7 +131,7 @@ public class ClusterIndex<T>(
         levels = fromTheBottom.asReversed()
     }
 
-    public fun query(viewport: ClusterViewport): List<Clustered<T>> {
+    public fun query(viewport: ClusterViewport): List<ClusterNode<T>> {
         val nodes = levels[viewport.level.coerceAtMost(maxZoom + 1)]
         return nodes.mapNotNull { node -> node.result.takeIf { viewport.contains(node.x, node.y) } }
     }

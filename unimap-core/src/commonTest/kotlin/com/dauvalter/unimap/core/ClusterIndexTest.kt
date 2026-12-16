@@ -19,7 +19,7 @@ class ClusterIndexTest {
     private fun view(zoom: Double, target: LatLng = berlin, tilt: Double = 0.0) =
         ClusterViewport.of(CameraPosition(target, zoom, tilt = tilt), width = 400.0, height = 800.0)
 
-    private fun <T> List<Clustered<T>>.itemCount() = sumOf {
+    private fun <T> List<ClusterNode<T>>.itemCount() = sumOf {
         when (it) {
             is Cluster -> it.size
             is Single -> 1
