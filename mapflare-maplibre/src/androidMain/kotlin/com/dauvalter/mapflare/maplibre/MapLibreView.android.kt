@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.PointF
 import android.os.Bundle
 import android.util.DisplayMetrics
+import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
@@ -52,7 +53,7 @@ internal actual fun MapLibreView(
         },
         onLifecycle = MapView::onLifecycle,
         createEngine = { view, onReady ->
-            view.getMapAsync { onReady(AndroidMapLibrePlatform(it, view.resources.displayMetrics.density)) }
+            view.getMapAsync { onReady(AndroidMapLibrePlatform(view, it)) }
         },
         onReady = onCreated,
         modifier = modifier,
@@ -71,7 +72,8 @@ private fun MapView.onLifecycle(event: Lifecycle.Event) {
     }
 }
 
-internal class AndroidMapLibrePlatform(val map: MapLibreMap, private val density: Float) : MapLibrePlatform {
+internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLibreMap) : MapLibrePlatform {
+    private val density = view.resources.displayMetrics.density
     override var listener: MapLibrePlatform.Listener? = null
     private var style: Style? = null
 
@@ -91,14 +93,18 @@ internal class AndroidMapLibrePlatform(val map: MapLibreMap, private val density
 
     /** The compass, the logo or the credits with the margins they have without padding. */
     private class Ornament(
-        val left: Int,
+        val start: Int,
         val top: Int,
-        val right: Int,
+        val end: Int,
         val bottom: Int,
         val set: (Int, Int, Int, Int) -> Unit,
     ) {
-        fun setMargins(padding: IntArray) =
-            set(left + padding[0], top + padding[1], right + padding[2], bottom + padding[3])
+        /** The SDK calls the sides left and right, but swaps them when the layout runs from right to left. */
+        fun setMargins(padding: IntArray, isRightToLeft: Boolean) {
+            val (left, top, right, bottom) = padding
+            val (startPadding, endPadding) = if (isRightToLeft) right to left else left to right
+            set(start + startPadding, this.top + top, end + endPadding, this.bottom + bottom)
+        }
     }
 
     private val loadedStyle: Style get() = checkNotNull(style) { "The style has not loaded yet" }
@@ -143,7 +149,8 @@ internal class AndroidMapLibrePlatform(val map: MapLibreMap, private val density
         val edges = with(padding) { intArrayOf(left.toIntPx(), top.toIntPx(), right.toIntPx(), bottom.toIntPx()) }
         map.setPadding(edges[0], edges[1], edges[2], edges[3])
         // The SDK moves the camera target only.
-        for (ornament in ornaments) ornament.setMargins(edges)
+        val isRightToLeft = view.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        for (ornament in ornaments) ornament.setMargins(edges, isRightToLeft)
     }
 
     override fun moveCamera(update: CameraUpdate) {
