@@ -23,7 +23,7 @@ jobs:
         run: ./gradlew ktlintCheck
       - name: Run tests and build the Android sample
         run: >
-          ./gradlew :mapflare-core:jvmTest :mapflare-compose:jvmTest
+          ./gradlew :mapflare-core:jvmTest :mapflare-compose:jvmTest :mapflare-geojson:jvmTest
           :mapflare-maplibre:testAndroidHostTest :mapflare-location:testAndroidHostTest
           :sample:testAndroidHostTest :sample-android:assembleDebug
 

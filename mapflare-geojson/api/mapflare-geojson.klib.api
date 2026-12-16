@@ -1,0 +1,93 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.dauvalter.mapflare:mapflare-geojson>
+final class com.dauvalter.mapflare.geojson/GeoJson { // com.dauvalter.mapflare.geojson/GeoJson|null[0]
+    constructor <init>(kotlin.collections/List<com.dauvalter.mapflare.geojson/GeoJsonFeature>) // com.dauvalter.mapflare.geojson/GeoJson.<init>|<init>(kotlin.collections.List<com.dauvalter.mapflare.geojson.GeoJsonFeature>){}[0]
+
+    final val areas // com.dauvalter.mapflare.geojson/GeoJson.areas|{}areas[0]
+        final fun <get-areas>(): kotlin.collections/List<com.dauvalter.mapflare.core/Area> // com.dauvalter.mapflare.geojson/GeoJson.areas.<get-areas>|<get-areas>(){}[0]
+    final val bounds // com.dauvalter.mapflare.geojson/GeoJson.bounds|{}bounds[0]
+        final fun <get-bounds>(): com.dauvalter.mapflare.core/LatLngBounds? // com.dauvalter.mapflare.geojson/GeoJson.bounds.<get-bounds>|<get-bounds>(){}[0]
+    final val features // com.dauvalter.mapflare.geojson/GeoJson.features|{}features[0]
+        final fun <get-features>(): kotlin.collections/List<com.dauvalter.mapflare.geojson/GeoJsonFeature> // com.dauvalter.mapflare.geojson/GeoJson.features.<get-features>|<get-features>(){}[0]
+
+    final fun component1(): kotlin.collections/List<com.dauvalter.mapflare.geojson/GeoJsonFeature> // com.dauvalter.mapflare.geojson/GeoJson.component1|component1(){}[0]
+    final fun copy(kotlin.collections/List<com.dauvalter.mapflare.geojson/GeoJsonFeature> = ...): com.dauvalter.mapflare.geojson/GeoJson // com.dauvalter.mapflare.geojson/GeoJson.copy|copy(kotlin.collections.List<com.dauvalter.mapflare.geojson.GeoJsonFeature>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.geojson/GeoJson.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.geojson/GeoJson.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.dauvalter.mapflare.geojson/GeoJson.toString|toString(){}[0]
+
+    final object Companion { // com.dauvalter.mapflare.geojson/GeoJson.Companion|null[0]
+        final fun parse(kotlin/String): com.dauvalter.mapflare.geojson/GeoJson // com.dauvalter.mapflare.geojson/GeoJson.Companion.parse|parse(kotlin.String){}[0]
+    }
+}
+
+final class com.dauvalter.mapflare.geojson/GeoJsonFeature { // com.dauvalter.mapflare.geojson/GeoJsonFeature|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin.collections/List<com.dauvalter.mapflare.core/LatLng> = ..., kotlin.collections/List<kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>> = ..., kotlin.collections/List<com.dauvalter.mapflare.core/Area> = ..., kotlin.collections/Map<kotlin/String, kotlin/Any?> = ...) // com.dauvalter.mapflare.geojson/GeoJsonFeature.<init>|<init>(kotlin.String?;kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>;kotlin.collections.List<kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>>;kotlin.collections.List<com.dauvalter.mapflare.core.Area>;kotlin.collections.Map<kotlin.String,kotlin.Any?>){}[0]
+
+    final val areas // com.dauvalter.mapflare.geojson/GeoJsonFeature.areas|{}areas[0]
+        final fun <get-areas>(): kotlin.collections/List<com.dauvalter.mapflare.core/Area> // com.dauvalter.mapflare.geojson/GeoJsonFeature.areas.<get-areas>|<get-areas>(){}[0]
+    final val id // com.dauvalter.mapflare.geojson/GeoJsonFeature.id|{}id[0]
+        final fun <get-id>(): kotlin/String? // com.dauvalter.mapflare.geojson/GeoJsonFeature.id.<get-id>|<get-id>(){}[0]
+    final val lines // com.dauvalter.mapflare.geojson/GeoJsonFeature.lines|{}lines[0]
+        final fun <get-lines>(): kotlin.collections/List<kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>> // com.dauvalter.mapflare.geojson/GeoJsonFeature.lines.<get-lines>|<get-lines>(){}[0]
+    final val points // com.dauvalter.mapflare.geojson/GeoJsonFeature.points|{}points[0]
+        final fun <get-points>(): kotlin.collections/List<com.dauvalter.mapflare.core/LatLng> // com.dauvalter.mapflare.geojson/GeoJsonFeature.points.<get-points>|<get-points>(){}[0]
+    final val properties // com.dauvalter.mapflare.geojson/GeoJsonFeature.properties|{}properties[0]
+        final fun <get-properties>(): kotlin.collections/Map<kotlin/String, kotlin/Any?> // com.dauvalter.mapflare.geojson/GeoJsonFeature.properties.<get-properties>|<get-properties>(){}[0]
+
+    final fun component1(): kotlin/String? // com.dauvalter.mapflare.geojson/GeoJsonFeature.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<com.dauvalter.mapflare.core/LatLng> // com.dauvalter.mapflare.geojson/GeoJsonFeature.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>> // com.dauvalter.mapflare.geojson/GeoJsonFeature.component3|component3(){}[0]
+    final fun component4(): kotlin.collections/List<com.dauvalter.mapflare.core/Area> // com.dauvalter.mapflare.geojson/GeoJsonFeature.component4|component4(){}[0]
+    final fun component5(): kotlin.collections/Map<kotlin/String, kotlin/Any?> // com.dauvalter.mapflare.geojson/GeoJsonFeature.component5|component5(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin.collections/List<com.dauvalter.mapflare.core/LatLng> = ..., kotlin.collections/List<kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>> = ..., kotlin.collections/List<com.dauvalter.mapflare.core/Area> = ..., kotlin.collections/Map<kotlin/String, kotlin/Any?> = ...): com.dauvalter.mapflare.geojson/GeoJsonFeature // com.dauvalter.mapflare.geojson/GeoJsonFeature.copy|copy(kotlin.String?;kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>;kotlin.collections.List<kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>>;kotlin.collections.List<com.dauvalter.mapflare.core.Area>;kotlin.collections.Map<kotlin.String,kotlin.Any?>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.geojson/GeoJsonFeature.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.geojson/GeoJsonFeature.hashCode|hashCode(){}[0]
+    final fun number(kotlin/String): kotlin/Double? // com.dauvalter.mapflare.geojson/GeoJsonFeature.number|number(kotlin.String){}[0]
+    final fun string(kotlin/String): kotlin/String? // com.dauvalter.mapflare.geojson/GeoJsonFeature.string|string(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.dauvalter.mapflare.geojson/GeoJsonFeature.toString|toString(){}[0]
+}
+
+final class com.dauvalter.mapflare.geojson/GeoJsonStyle { // com.dauvalter.mapflare.geojson/GeoJsonStyle|null[0]
+    constructor <init>(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., com.dauvalter.mapflare.core/MarkerIcon.Image? = ...) // com.dauvalter.mapflare.geojson/GeoJsonStyle.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;com.dauvalter.mapflare.core.MarkerIcon.Image?){}[0]
+
+    final val fillColor // com.dauvalter.mapflare.geojson/GeoJsonStyle.fillColor|{}fillColor[0]
+        final fun <get-fillColor>(): androidx.compose.ui.graphics/Color // com.dauvalter.mapflare.geojson/GeoJsonStyle.fillColor.<get-fillColor>|<get-fillColor>(){}[0]
+    final val icon // com.dauvalter.mapflare.geojson/GeoJsonStyle.icon|{}icon[0]
+        final fun <get-icon>(): com.dauvalter.mapflare.core/MarkerIcon.Image? // com.dauvalter.mapflare.geojson/GeoJsonStyle.icon.<get-icon>|<get-icon>(){}[0]
+    final val markerColor // com.dauvalter.mapflare.geojson/GeoJsonStyle.markerColor|{}markerColor[0]
+        final fun <get-markerColor>(): androidx.compose.ui.graphics/Color // com.dauvalter.mapflare.geojson/GeoJsonStyle.markerColor.<get-markerColor>|<get-markerColor>(){}[0]
+    final val strokeColor // com.dauvalter.mapflare.geojson/GeoJsonStyle.strokeColor|{}strokeColor[0]
+        final fun <get-strokeColor>(): androidx.compose.ui.graphics/Color // com.dauvalter.mapflare.geojson/GeoJsonStyle.strokeColor.<get-strokeColor>|<get-strokeColor>(){}[0]
+    final val strokeWidth // com.dauvalter.mapflare.geojson/GeoJsonStyle.strokeWidth|{}strokeWidth[0]
+        final fun <get-strokeWidth>(): androidx.compose.ui.unit/Dp // com.dauvalter.mapflare.geojson/GeoJsonStyle.strokeWidth.<get-strokeWidth>|<get-strokeWidth>(){}[0]
+
+    final fun component1(): androidx.compose.ui.graphics/Color // com.dauvalter.mapflare.geojson/GeoJsonStyle.component1|component1(){}[0]
+    final fun component2(): androidx.compose.ui.unit/Dp // com.dauvalter.mapflare.geojson/GeoJsonStyle.component2|component2(){}[0]
+    final fun component3(): androidx.compose.ui.graphics/Color // com.dauvalter.mapflare.geojson/GeoJsonStyle.component3|component3(){}[0]
+    final fun component4(): androidx.compose.ui.graphics/Color // com.dauvalter.mapflare.geojson/GeoJsonStyle.component4|component4(){}[0]
+    final fun component5(): com.dauvalter.mapflare.core/MarkerIcon.Image? // com.dauvalter.mapflare.geojson/GeoJsonStyle.component5|component5(){}[0]
+    final fun copy(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., com.dauvalter.mapflare.core/MarkerIcon.Image? = ...): com.dauvalter.mapflare.geojson/GeoJsonStyle // com.dauvalter.mapflare.geojson/GeoJsonStyle.copy|copy(androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;com.dauvalter.mapflare.core.MarkerIcon.Image?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.geojson/GeoJsonStyle.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.geojson/GeoJsonStyle.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.dauvalter.mapflare.geojson/GeoJsonStyle.toString|toString(){}[0]
+
+    final object Companion { // com.dauvalter.mapflare.geojson/GeoJsonStyle.Companion|null[0]
+        final fun of(com.dauvalter.mapflare.geojson/GeoJsonFeature): com.dauvalter.mapflare.geojson/GeoJsonStyle // com.dauvalter.mapflare.geojson/GeoJsonStyle.Companion.of|of(com.dauvalter.mapflare.geojson.GeoJsonFeature){}[0]
+    }
+}
+
+final val com.dauvalter.mapflare.geojson/com_dauvalter_mapflare_geojson_GeoJson$stableprop // com.dauvalter.mapflare.geojson/com_dauvalter_mapflare_geojson_GeoJson$stableprop|#static{}com_dauvalter_mapflare_geojson_GeoJson$stableprop[0]
+final val com.dauvalter.mapflare.geojson/com_dauvalter_mapflare_geojson_GeoJsonFeature$stableprop // com.dauvalter.mapflare.geojson/com_dauvalter_mapflare_geojson_GeoJsonFeature$stableprop|#static{}com_dauvalter_mapflare_geojson_GeoJsonFeature$stableprop[0]
+final val com.dauvalter.mapflare.geojson/com_dauvalter_mapflare_geojson_GeoJsonStyle$stableprop // com.dauvalter.mapflare.geojson/com_dauvalter_mapflare_geojson_GeoJsonStyle$stableprop|#static{}com_dauvalter_mapflare_geojson_GeoJsonStyle$stableprop[0]
+
+final fun (com.dauvalter.mapflare.compose/MapScope).com.dauvalter.mapflare.geojson/GeoJsonLayer(com.dauvalter.mapflare.geojson/GeoJson, kotlin/String?, kotlin/Float, kotlin/Function1<com.dauvalter.mapflare.geojson/GeoJsonFeature, com.dauvalter.mapflare.geojson/GeoJsonStyle>?, kotlin/Function1<com.dauvalter.mapflare.geojson/GeoJsonFeature, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // com.dauvalter.mapflare.geojson/GeoJsonLayer|GeoJsonLayer@com.dauvalter.mapflare.compose.MapScope(com.dauvalter.mapflare.geojson.GeoJson;kotlin.String?;kotlin.Float;kotlin.Function1<com.dauvalter.mapflare.geojson.GeoJsonFeature,com.dauvalter.mapflare.geojson.GeoJsonStyle>?;kotlin.Function1<com.dauvalter.mapflare.geojson.GeoJsonFeature,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun com.dauvalter.mapflare.geojson/com_dauvalter_mapflare_geojson_GeoJson$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.geojson/com_dauvalter_mapflare_geojson_GeoJson$stableprop_getter|com_dauvalter_mapflare_geojson_GeoJson$stableprop_getter(){}[0]
+final fun com.dauvalter.mapflare.geojson/com_dauvalter_mapflare_geojson_GeoJsonFeature$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.geojson/com_dauvalter_mapflare_geojson_GeoJsonFeature$stableprop_getter|com_dauvalter_mapflare_geojson_GeoJsonFeature$stableprop_getter(){}[0]
+final fun com.dauvalter.mapflare.geojson/com_dauvalter_mapflare_geojson_GeoJsonStyle$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.geojson/com_dauvalter_mapflare_geojson_GeoJsonStyle$stableprop_getter|com_dauvalter_mapflare_geojson_GeoJsonStyle$stableprop_getter(){}[0]
