@@ -22,6 +22,7 @@ import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.LatLngBounds
 import com.dauvalter.mapflare.core.MapCapability
 import com.dauvalter.mapflare.core.MapEngine
+import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MapType
@@ -57,6 +58,27 @@ class MapViewTest {
 
         position = munich
         assertEquals(listOf("add bus", "update bus"), engine().changes)
+    }
+
+    @Test
+    fun aDraggedMarkerStaysWhereTheAppPutsIt() = runComposeUiTest {
+        var kept by mutableStateOf(berlin)
+        val stops = mutableListOf<LatLng>()
+        setContent {
+            MapView(provider, camera) {
+                Marker("kept", kept, onDrag = { stops += it }, onDragEnd = { kept = it })
+                Marker("returns", berlin, onDragEnd = {})
+                Marker("fixed", berlin)
+            }
+        }
+
+        fun position(id: String) = (engine().objects.getValue(id) as MapObject.Marker).position
+        val halfway = LatLng(50.0, 12.0)
+        for (id in listOf("kept", "returns", "fixed")) engine().drag(id, halfway, munich)
+        assertEquals(listOf(halfway, munich), stops)
+        assertEquals(munich, position("kept"))
+        assertEquals(berlin, position("returns"))
+        assertEquals(berlin, position("fixed"))
     }
 
     @Test

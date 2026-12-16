@@ -17,6 +17,7 @@ import com.dauvalter.mapflare.core.SceneReconciler
 import com.dauvalter.mapflare.core.ScreenPoint
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -205,6 +206,24 @@ class MapLibreEngineTest {
     }
 
     @Test
+    fun longPressPicksUpDraggableMarkersOnly() {
+        val events = mutableListOf<String>()
+        engine.setListener(ClickListener(events))
+        load()
+        scene.apply(listOf(marker("fixed", at = 50.0), marker("loose").copy(isDraggable = true)))
+        val fingers = checkNotNull(platform.listener)
+        assertFalse(fingers.onLongPress(ScreenPoint(50.0, 50.0)))
+        assertTrue(events.isEmpty())
+
+        assertTrue(fingers.onLongPress(ScreenPoint(3.0, 2.0)))
+        // The marker keeps its distance to the finger.
+        fingers.onDrag(ScreenPoint(13.0, 22.0))
+        fingers.onDragEnd()
+        fingers.onDrag(ScreenPoint(90.0, 80.0))
+        assertEquals(listOf("pick loose", "drag 20.0, 10.0", "drop 20.0, 10.0"), events)
+    }
+
+    @Test
     fun crowdsMoveInTheBackground() {
         load()
         for (step in 0..5) scene.apply(List(100) { marker("$it", at = step.toDouble()) })
@@ -270,6 +289,18 @@ private class ClickListener(private val events: MutableList<String>) : MapEngine
 
     override fun onObjectClick(id: String) {
         events += id
+    }
+
+    override fun onMarkerDragStart(id: String) {
+        events += "pick $id"
+    }
+
+    override fun onMarkerDrag(id: String, position: LatLng) {
+        events += "drag ${position.latitude}, ${position.longitude}"
+    }
+
+    override fun onMarkerDragEnd(id: String, position: LatLng) {
+        events += "drop ${position.latitude}, ${position.longitude}"
     }
 }
 

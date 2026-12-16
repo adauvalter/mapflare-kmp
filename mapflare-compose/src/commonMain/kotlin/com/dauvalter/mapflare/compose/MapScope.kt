@@ -39,17 +39,27 @@ public class MapScope internal constructor(
  * here; the map reads a settled snapshot afterwards, so moves between calls do not recreate objects.
  */
 internal class MapScene {
-    private class Entry(val obj: MapObject, val onClick: (() -> Unit)?)
+    private class Entry(val obj: MapObject, val actions: MapActions)
+
+    private class Drag(val id: String, val position: LatLng?)
 
     private val entries = LinkedHashMap<Any, Entry>()
     private val mutableVersion = MutableStateFlow(0)
 
+    /** A marker under a finger is shown there, whatever position the composition gives it. */
+    private var drag: Drag? = null
+
     val version: StateFlow<Int> get() = mutableVersion
 
-    val objects: List<MapObject> get() = entries.values.map { it.obj }
+    val objects: List<MapObject>
+        get() = entries.values.map { entry ->
+            val obj = entry.obj
+            val dragged = drag?.takeIf { it.id == obj.id }?.position
+            if (dragged != null && obj is MapObject.Marker) obj.copy(position = dragged) else obj
+        }
 
-    fun put(owner: Any, obj: MapObject, onClick: (() -> Unit)?) {
-        val previous = entries.put(owner, Entry(obj, onClick))
+    fun put(owner: Any, obj: MapObject, actions: MapActions) {
+        val previous = entries.put(owner, Entry(obj, actions))
         if (previous?.obj != obj) mutableVersion.value++
     }
 
@@ -58,14 +68,52 @@ internal class MapScene {
     }
 
     fun click(id: String) {
-        entries.values.firstOrNull { it.obj.id == id }?.onClick?.invoke()
+        actionsOf(id)?.onClick?.invoke()
     }
+
+    fun dragStart(id: String) {
+        drag = Drag(id, position = null)
+    }
+
+    fun drag(id: String, position: LatLng) {
+        drag = Drag(id, position)
+        mutableVersion.value++
+        actionsOf(id)?.onDrag?.invoke(position)
+    }
+
+    /** The marker stays where it is until the result is called, so that the composition can take the new position. */
+    fun dragEnd(id: String, position: LatLng): () -> Unit {
+        val last = Drag(id, position)
+        drag = last
+        mutableVersion.value++
+        actionsOf(id)?.onDragEnd?.invoke(position)
+        return {
+            if (drag === last) {
+                drag = null
+                mutableVersion.value++
+            }
+        }
+    }
+
+    private fun actionsOf(id: String) = entries.values.firstOrNull { it.obj.id == id }?.actions
+}
+
+internal class MapActions(
+    val onClick: (() -> Unit)?,
+    val onDrag: ((LatLng) -> Unit)? = null,
+    val onDragEnd: ((LatLng) -> Unit)? = null,
+) {
+    val canDrag: Boolean get() = onDrag != null || onDragEnd != null
 }
 
 /**
  * A pin. [id] must be stable and unique within the map.
  *
  * With [onClick] a tap only calls it; without, a tap shows a callout with [title] and [snippet].
+ *
+ * With [onDrag] or [onDragEnd] a long press picks the marker up, and it follows the finger. [onDrag] gets
+ * every position on the way and [onDragEnd] the last one. Keep it and pass it as [position], or the
+ * marker goes back to where it was.
  */
 @Composable
 public fun MapScope.Marker(
@@ -76,12 +124,25 @@ public fun MapScope.Marker(
     color: Color = Color.Unspecified,
     alpha: Float = 1f,
     zIndex: Float = 0f,
+    onDrag: ((LatLng) -> Unit)? = null,
+    onDragEnd: ((LatLng) -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val pin = MarkerIcon.Pin(if (color == Color.Unspecified) null else color.toMapColor())
+    val actions = MapActions(onClick, onDrag, onDragEnd)
     MapNode(
-        MapObject.Marker(id, position, title, snippet, pin, alpha, zIndex, clickable = onClick != null),
-        onClick,
+        MapObject.Marker(
+            id,
+            position,
+            title,
+            snippet,
+            pin,
+            alpha,
+            zIndex,
+            clickable = onClick != null,
+            isDraggable = actions.canDrag,
+        ),
+        actions,
     )
 }
 
@@ -103,8 +164,11 @@ public fun MapScope.Marker(
     rotation: Float = 0f,
     isFlat: Boolean = false,
     zIndex: Float = 0f,
+    onDrag: ((LatLng) -> Unit)? = null,
+    onDragEnd: ((LatLng) -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    val actions = MapActions(onClick, onDrag, onDragEnd)
     MapNode(
         MapObject.Marker(
             id,
@@ -117,8 +181,9 @@ public fun MapScope.Marker(
             clickable = onClick != null,
             rotation = rotation,
             isFlat = isFlat,
+            isDraggable = actions.canDrag,
         ),
-        onClick,
+        actions,
     )
 }
 
@@ -142,7 +207,7 @@ public fun MapScope.Polyline(
             zIndex,
             clickable = onClick != null,
         ),
-        onClick,
+        MapActions(onClick),
     )
 }
 
@@ -169,14 +234,14 @@ public fun MapScope.Polygon(
             zIndex = zIndex,
             clickable = onClick != null,
         ),
-        onClick,
+        MapActions(onClick),
     )
 }
 
 @Composable
-private fun MapScope.MapNode(obj: MapObject, onClick: (() -> Unit)?) {
+private fun MapScope.MapNode(obj: MapObject, actions: MapActions) {
     val owner = remember { Any() }
-    SideEffect { scene.put(owner, obj, onClick) }
+    SideEffect { scene.put(owner, obj, actions) }
     DisposableEffect(scene, owner) { onDispose { scene.remove(owner) } }
 }
 

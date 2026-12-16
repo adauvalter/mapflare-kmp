@@ -52,6 +52,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
             map.setOnMapClickListener(null)
             map.setOnMapLongClickListener(null)
             map.setOnMarkerClickListener(null)
+            map.setOnMarkerDragListener(null)
             map.setOnPolylineClickListener(null)
             map.setOnPolygonClickListener(null)
             return
@@ -71,6 +72,21 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
             // Consumed, so that the SDK does not also recentre the camera on the marker.
             true
         }
+        map.setOnMarkerDragListener(
+            object : GoogleMap.OnMarkerDragListener {
+                override fun onMarkerDragStart(marker: Marker) {
+                    listener.onMarkerDragStart(marker.id())
+                    listener.onMarkerDrag(marker.id(), marker.position.toCore())
+                }
+
+                override fun onMarkerDrag(marker: Marker) = listener.onMarkerDrag(marker.id(), marker.position.toCore())
+
+                override fun onMarkerDragEnd(marker: Marker) =
+                    listener.onMarkerDragEnd(marker.id(), marker.position.toCore())
+
+                private fun Marker.id() = (tag as MapObject.Marker).id
+            },
+        )
     }
 
     override fun applySettings(settings: MapSettings) {
@@ -173,7 +189,8 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
 
     private fun Marker.set(new: MapObject.Marker, old: MapObject.Marker? = null) {
         tag = new
-        position = new.position.toGoogle()
+        // The SDK already shows a dragged marker there. Setting it again would fight with the finger.
+        if (new.position.toGoogle() != position) position = new.position.toGoogle()
         title = new.title
         snippet = new.snippet
         alpha = new.alpha
@@ -181,6 +198,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
         val canTurn = new.icon is MarkerIcon.Image
         rotation = if (canTurn) new.rotation else 0f
         isFlat = canTurn && new.isFlat
+        isDraggable = new.isDraggable
         if (old?.icon != new.icon) {
             when (val icon = new.icon) {
                 is MarkerIcon.Pin -> {

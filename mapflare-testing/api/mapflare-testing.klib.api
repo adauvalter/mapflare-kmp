@@ -33,6 +33,7 @@ final class com.dauvalter.mapflare.testing/FakeMapEngine : com.dauvalter.mapflar
     final fun addObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.testing/FakeMapEngine.addObject|addObject(com.dauvalter.mapflare.core.MapObject){}[0]
     final fun applySettings(com.dauvalter.mapflare.core/MapSettings) // com.dauvalter.mapflare.testing/FakeMapEngine.applySettings|applySettings(com.dauvalter.mapflare.core.MapSettings){}[0]
     final fun click(kotlin/String) // com.dauvalter.mapflare.testing/FakeMapEngine.click|click(kotlin.String){}[0]
+    final fun drag(kotlin/String, kotlin/Array<out com.dauvalter.mapflare.core/LatLng>...) // com.dauvalter.mapflare.testing/FakeMapEngine.drag|drag(kotlin.String;kotlin.Array<out|com.dauvalter.mapflare.core.LatLng>...){}[0]
     final fun moveCamera(com.dauvalter.mapflare.core/CameraUpdate) // com.dauvalter.mapflare.testing/FakeMapEngine.moveCamera|moveCamera(com.dauvalter.mapflare.core.CameraUpdate){}[0]
     final fun removeObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.testing/FakeMapEngine.removeObject|removeObject(com.dauvalter.mapflare.core.MapObject){}[0]
     final fun setListener(com.dauvalter.mapflare.core/MapEngineListener?) // com.dauvalter.mapflare.testing/FakeMapEngine.setListener|setListener(com.dauvalter.mapflare.core.MapEngineListener?){}[0]

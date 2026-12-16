@@ -92,9 +92,10 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
     private val delegate = MapDelegate(this)
     private val gestures = MapTapRecognizer(
         view = mapView,
-        ignore = { false },
         onTap = { listener?.onTap(it) },
-        onLongPress = { listener?.onLongPress(it) },
+        onLongPress = { listener?.onLongPress(it) ?: false },
+        onDrag = { listener?.onDrag(it) },
+        onDragEnd = { listener?.onDragEnd() },
     )
 
     init {

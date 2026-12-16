@@ -64,4 +64,13 @@ public interface MapEngineListener {
 
     /** Called only for objects that are [MapObject.clickable]. */
     public fun onObjectClick(id: String)
+
+    /** A finger has picked up a marker that is [MapObject.Marker.isDraggable]. */
+    public fun onMarkerDragStart(id: String) {}
+
+    /** [position] is where the marker belongs now. The engine need not show it there by itself. */
+    public fun onMarkerDrag(id: String, position: LatLng) {}
+
+    /** Also called when the SDK or the system breaks the gesture off. */
+    public fun onMarkerDragEnd(id: String, position: LatLng) {}
 }

@@ -12,6 +12,7 @@ import platform.Foundation.NSSelectorFromString
 import platform.UIKit.UIGestureRecognizer
 import platform.UIKit.UIGestureRecognizerDelegateProtocol
 import platform.UIKit.UIGestureRecognizerStateBegan
+import platform.UIKit.UIGestureRecognizerStateChanged
 import platform.UIKit.UILongPressGestureRecognizer
 import platform.UIKit.UITapGestureRecognizer
 import platform.UIKit.UIView
@@ -21,15 +22,19 @@ import platform.darwin.NSObject
  * For provider authors: reports single taps and long presses on a map [view] whose SDK does not, next
  * to the SDK's own gestures. UIKit holds it weakly, so keep a reference as long as the map lives.
  *
- * @param ignore Points where the SDK handles the touch itself.
+ * @param onLongPress Returns whether it picks something up. Until the finger leaves, the map then
+ * stands still and the finger is reported to [onDrag].
  */
 public class MapTapRecognizer(
     private val view: UIView,
-    private val ignore: (ScreenPoint) -> Boolean,
     private val onTap: (ScreenPoint) -> Unit,
-    private val onLongPress: (ScreenPoint) -> Unit,
+    private val onLongPress: (ScreenPoint) -> Boolean,
+    private val onDrag: (ScreenPoint) -> Unit,
+    private val onDragEnd: () -> Unit,
 ) : NSObject(),
     UIGestureRecognizerDelegateProtocol {
+    private var isDragging = false
+
     init {
         val doubleTap = UITapGestureRecognizer(this, null).apply { numberOfTapsRequired = 2u }
         val tap = UITapGestureRecognizer(this, NSSelectorFromString("handleTap:"))
@@ -45,16 +50,39 @@ public class MapTapRecognizer(
 
     @ObjCAction
     public fun handleTap(recognizer: UITapGestureRecognizer) {
-        val point = recognizer.point()
-        if (!ignore(point)) onTap(point)
+        onTap(recognizer.point())
     }
 
     @ObjCAction
     public fun handleLongPress(recognizer: UILongPressGestureRecognizer) {
-        if (recognizer.state != UIGestureRecognizerStateBegan) return
-        val point = recognizer.point()
-        if (!ignore(point)) onLongPress(point)
+        when (recognizer.state) {
+            UIGestureRecognizerStateBegan -> {
+                isDragging = onLongPress(recognizer.point())
+                if (isDragging) letGoOfTheMap(recognizer)
+            }
+
+            UIGestureRecognizerStateChanged -> if (isDragging) onDrag(recognizer.point())
+
+            else -> if (isDragging) {
+                isDragging = false
+                onDragEnd()
+            }
+        }
     }
+
+    /** A recognizer that is switched off and on again ignores the fingers that are already down. */
+    private fun letGoOfTheMap(longPress: UIGestureRecognizer) {
+        for (recognizer in view.allRecognizers()) {
+            // Not ===, because one native object can have several Kotlin ones.
+            if (recognizer == longPress || !recognizer.enabled) continue
+            recognizer.enabled = false
+            recognizer.enabled = true
+        }
+    }
+
+    private fun UIView.allRecognizers(): List<UIGestureRecognizer> =
+        gestureRecognizers.orEmpty().map { it as UIGestureRecognizer } +
+            subviews.flatMap { (it as UIView).allRecognizers() }
 
     private fun UIGestureRecognizer.point() = locationInView(view).useContents { ScreenPoint(x, y) }
 

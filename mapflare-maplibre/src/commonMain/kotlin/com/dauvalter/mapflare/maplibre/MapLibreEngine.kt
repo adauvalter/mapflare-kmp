@@ -14,6 +14,7 @@ import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MarkerDrag
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.MarkerImageCache
 import com.dauvalter.mapflare.core.ScreenPoint
@@ -43,6 +44,7 @@ public class MapLibreEngine internal constructor(
     private class Shape(var obj: MapObject, val key: String, var isDrawn: Boolean = false)
 
     private var listener: MapEngineListener? = null
+    private val markerDrag = MarkerDrag(this)
     private var settings: MapSettings? = null
     private var styleUrl: String? = null
     private var isStyleLoaded = false
@@ -344,9 +346,16 @@ public class MapLibreEngine internal constructor(
             }
         }
 
-        override fun onLongPress(point: ScreenPoint) {
+        override fun onLongPress(point: ScreenPoint): Boolean {
+            val marker = markerAt(point)?.marker
+            if (marker != null) return markerDrag.start(marker, point, listener)
             platform.toLatLng(point)?.let { listener?.onMapLongClick(it) }
+            return false
         }
+
+        override fun onDrag(point: ScreenPoint) = markerDrag.move(point, listener)
+
+        override fun onDragEnd() = markerDrag.end(listener)
     }
 }
 
