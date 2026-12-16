@@ -35,10 +35,10 @@ MapView(provider = GoogleMaps, camera = camera) { … }
 
 <table>
   <tr>
-    <td><img src="docs/media/race-apple-maps.png" alt="The chase on Apple Maps with buildings in 3D"></td>
-    <td><img src="docs/media/race-maplibre.png" alt="Eight avatars in a tight race on MapLibre"></td>
-    <td><img src="docs/media/race-finish-android.png" alt="The line-up behind the finish on Android"></td>
-    <td><img src="docs/media/clusters.png" alt="5000 points in clusters"></td>
+    <td width="25%"><img src="docs/media/race-apple-maps.png" alt="The chase on Apple Maps with buildings in 3D"></td>
+    <td width="25%"><img src="docs/media/race-maplibre.png" alt="Eight avatars in a tight race on MapLibre"></td>
+    <td width="25%"><img src="docs/media/race-finish-android.png" alt="The line-up behind the finish on Android"></td>
+    <td width="25%"><img src="docs/media/clusters.png" alt="5000 points in clusters"></td>
   </tr>
   <tr align="center">
     <td>Apple Maps, iOS</td>
