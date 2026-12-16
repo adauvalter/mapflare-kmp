@@ -41,6 +41,9 @@ class GoogleMapEngineTest {
     fun fitShowsTheWholeBounds() = contract.fitShowsTheWholeBounds()
 
     @Test
+    fun fitCrossesTheAntimeridian() = contract.fitCrossesTheAntimeridian()
+
+    @Test
     fun screenPointsRoundTrip() = contract.screenPointsRoundTrip()
 
     @Test
