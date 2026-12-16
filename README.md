@@ -1,6 +1,11 @@
-# Unimap (working title)
+# Unimap
 
-One Compose Multiplatform map API over several map SDKs. Early development: the API will change and nothing is published yet.
+[![CI](https://github.com/adauvalter/kmp-unimap/actions/workflows/ci.yml/badge.svg)](https://github.com/adauvalter/kmp-unimap/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+
+One map API for Compose Multiplatform, drawn by Google Maps, Apple Maps or MapLibre. Markers, lines, areas, clusters and the camera behave the same on each, so changing the map SDK is a change of one argument.
+
+Version 0.1 is an early release: the API may still change between minor versions.
 
 ```kotlin
 val camera = rememberCameraState(LatLng(52.52, 13.40), zoom = 12.0)
@@ -12,6 +17,24 @@ MapView(provider = GoogleMaps, camera = camera) {
 
 scope.launch { camera.animateTo(bounds, padding = 24.dp) }
 ```
+
+## Installation
+
+```kotlin
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation("com.dauvalter.unimap:unimap-maplibre:0.1.0") // Android, iOS
+            implementation("com.dauvalter.unimap:unimap-google:0.1.0") // Android, iOS
+        }
+        iosMain.dependencies {
+            implementation("com.dauvalter.unimap:unimap-apple:0.1.0")
+        }
+    }
+}
+```
+
+Take only the providers you need. Unimap is built with Kotlin 2.5 and Compose Multiplatform 1.13, and needs Android 7 (API 24) or iOS 16. MapLibre and Google Maps need [some setup on iOS](#maplibre-setup).
 
 ## Marker icons
 
@@ -82,7 +105,11 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 
 Implement `MapEngine` (core) for the SDK and `MapProvider` (compose) to host its view. On iOS, `NativeMapHost` shows any `UIView` map. Run the checks of `MapEngineContract` from your tests.
 
-## Running
+## Not there yet
+
+The user's location, marker rotation and dragging, GeoJSON layers, map padding, and desktop and web maps. Google Maps on Android has been tested less than the others.
+
+## Developing
 
 ```bash
 ./gradlew :unimap-core:jvmTest :unimap-compose:jvmTest :unimap-maplibre:testAndroidHostTest
@@ -100,3 +127,14 @@ git config core.hooksPath .githooks
 Android sample: put `MAPS_API_KEY=…` into `local.properties`, then run `:sample-android:installDebug`. iOS sample: put `MAPS_API_KEY = …` into `iosApp/Local.xcconfig`, then open `iosApp/iosApp.xcodeproj`.
 
 Compose UI tests of apps must use `androidx.compose.ui.test.v2`. The older API runs coroutines in the middle of effects, so objects can be recreated.
+
+`./gradlew checkKotlinAbi` fails when the public API changes. Run `./gradlew updateKotlinAbi` if you meant it.
+
+## Releasing
+
+1. Set `VERSION_NAME` in `gradle.properties` and describe the version in `CHANGELOG.md`.
+2. Publish a GitHub release with the tag `v<version>`. The workflow checks everything and sends it to Maven Central.
+
+## License
+
+Apache 2.0. The map SDKs and map servers have their own terms.

@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.1.0
+
+First release.
+
+- `MapView` for Compose Multiplatform with Google Maps (Android, iOS), Apple Maps (iOS) and MapLibre (Android, iOS).
+- Markers, polylines with dashes, polygons with holes, clicks and callouts.
+- Marker icons from painters and from any composable.
+- Clustering that looks the same on every SDK.
+- A camera that can be read, moved and animated, including fitting bounds across the antimeridian.
+- Map types, traffic and dark maps where the SDK has them, with `capabilities` to ask first.
+- `FakeMapProvider` for UI tests and `MapEngineContract` for authors of providers.
