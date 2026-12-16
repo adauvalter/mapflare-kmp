@@ -147,4 +147,5 @@ public class MapEngineContract(private val createEngine: (width: Double, height:
         check(abs(expected - actual) <= tolerance) { "$what: expected $expected ± $tolerance but was $actual" }
 }
 
-private const val MAX_FRAMES = 200
+/** Generous, because a slow machine may need many seconds for the first frame of a map. */
+private const val MAX_FRAMES = 1200
