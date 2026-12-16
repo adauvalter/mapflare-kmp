@@ -1,9 +1,13 @@
 package com.dauvalter.mapflare.compose
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -12,16 +16,21 @@ import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.LatLngBounds
+import com.dauvalter.mapflare.core.MapCapability
+import com.dauvalter.mapflare.core.MapEngine
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MapType
 import com.dauvalter.mapflare.testing.FakeMapEngine
 import com.dauvalter.mapflare.testing.FakeMapProvider
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class MapViewTest {
@@ -113,6 +122,47 @@ class MapViewTest {
         shown = true
         waitForIdle()
         camera.moveTo(CameraPosition(munich))
+        assertEquals(munich, engine().cameraPosition.target)
+    }
+
+    @Test
+    fun animationEndsWithItsMap() = runComposeUiTest {
+        val endless = object : MapProvider {
+            override val capabilities = emptySet<MapCapability>()
+
+            @Composable
+            override fun Host(initialCamera: CameraPosition, modifier: Modifier, onReady: (MapEngine) -> Unit) {
+                LaunchedEffect(Unit) {
+                    val engine = FakeMapEngine(initialCamera)
+                    onReady(
+                        object : MapEngine by engine {
+                            override suspend fun animateCamera(update: CameraUpdate, durationMillis: Int) =
+                                awaitCancellation()
+                        },
+                    )
+                }
+                Layout { _, _ -> layout(0, 0) {} }
+            }
+        }
+        var current by mutableStateOf<MapProvider>(endless)
+        var isDone = false
+        lateinit var scope: CoroutineScope
+        setContent {
+            scope = rememberCoroutineScope()
+            MapView(current, camera)
+        }
+        waitForIdle()
+        scope.launch {
+            camera.animateTo(munich)
+            isDone = true
+        }
+        waitForIdle()
+        assertFalse(isDone)
+
+        current = provider
+        waitForIdle()
+        assertTrue(isDone)
+        scope.launch { camera.animateTo(munich) }
         assertEquals(munich, engine().cameraPosition.target)
     }
 

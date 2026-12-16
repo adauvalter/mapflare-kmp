@@ -16,15 +16,19 @@ import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.LatLngBounds
 import com.dauvalter.mapflare.core.MapEngine
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /** Reads and moves the camera of one [MapView]. Use it on the main thread. */
 @Stable
 public class CameraState(initialPosition: CameraPosition) {
     private val engine = MutableStateFlow<MapEngine?>(null)
     private var pending: CameraUpdate? = null
+    private val animations = mutableSetOf<Job>()
 
     public var position: CameraPosition by mutableStateOf(initialPosition)
         private set
@@ -53,7 +57,7 @@ public class CameraState(initialPosition: CameraPosition) {
         val engine = awaitEngine()
         val current = engine.cameraPosition
         val next = current.copy(target = target, zoom = zoom ?: current.zoom)
-        engine.animateCamera(CameraUpdate.To(next), durationMillis)
+        animate(engine, CameraUpdate.To(next), durationMillis)
     }
 
     public suspend fun animateTo(
@@ -73,7 +77,17 @@ public class CameraState(initialPosition: CameraPosition) {
     }
 
     private suspend fun animate(update: CameraUpdate, durationMillis: Int) {
-        awaitEngine().animateCamera(update, durationMillis)
+        animate(awaitEngine(), update, durationMillis)
+    }
+
+    private suspend fun animate(engine: MapEngine, update: CameraUpdate, durationMillis: Int) = coroutineScope {
+        val animation = launch { engine.animateCamera(update, durationMillis) }
+        animations += animation
+        try {
+            animation.join()
+        } finally {
+            animations -= animation
+        }
     }
 
     private suspend fun awaitEngine(): MapEngine = engine.filterNotNull().first()
@@ -86,6 +100,8 @@ public class CameraState(initialPosition: CameraPosition) {
     }
 
     internal fun detach() {
+        // A map that goes away never reports the end of its animations.
+        animations.toList().forEach { it.cancel() }
         engine.value = null
         isMoving = false
     }
