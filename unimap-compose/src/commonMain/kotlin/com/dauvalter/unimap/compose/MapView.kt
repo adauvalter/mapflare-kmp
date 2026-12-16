@@ -11,7 +11,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.DpSize
 import com.dauvalter.unimap.core.CameraPosition
 import com.dauvalter.unimap.core.LatLng
 import com.dauvalter.unimap.core.MapEngine
@@ -43,8 +46,9 @@ public fun MapView(
 ) {
     key(provider, camera) {
         val scene = remember { MapScene() }
-        val scope = remember { MapScope(scene) }
+        val scope = remember { MapScope(scene, camera) }
         var engine by remember { mutableStateOf<MapEngine?>(null) }
+        val density = LocalDensity.current
         val currentOnMapClick by rememberUpdatedState(onMapClick)
         val currentOnMapLongClick by rememberUpdatedState(onMapLongClick)
         val currentOnReady by rememberUpdatedState(onReady)
@@ -54,7 +58,9 @@ public fun MapView(
                 provider.Host(camera.position, Modifier) { engine = it }
                 scope.content()
             },
-            modifier = modifier,
+            modifier = modifier.onSizeChanged { size ->
+                camera.viewportSize = with(density) { DpSize(size.width.toDp(), size.height.toDp()) }
+            },
         ) { measurables, constraints ->
             // The map comes first. Anything after it only prepares marker icons and takes no space.
             val map = measurables.first().measure(constraints)

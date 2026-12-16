@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.dauvalter.unimap.core.CameraPosition
 import com.dauvalter.unimap.core.CameraUpdate
@@ -34,6 +35,9 @@ public class CameraState(initialPosition: CameraPosition) {
     /** Whether the current or last movement was started by the user's fingers. */
     public var isMovedByGesture: Boolean by mutableStateOf(false)
         private set
+
+    /** Null until the map is laid out. */
+    internal var viewportSize: DpSize? by mutableStateOf(null)
 
     public fun moveTo(position: CameraPosition): Unit = move(CameraUpdate.To(position))
 

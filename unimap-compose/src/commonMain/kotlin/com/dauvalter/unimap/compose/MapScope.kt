@@ -23,7 +23,10 @@ public annotation class MapDsl
 /** Receiver of the [MapView] content. */
 @MapDsl
 @Stable
-public class MapScope internal constructor(internal val scene: MapScene)
+public class MapScope internal constructor(internal val scene: MapScene, internal val camera: CameraState) {
+    /** Clusters that look the same share one picture. */
+    internal val clusterIcons: MutableMap<Any, MarkerIcon.Image> = HashMap()
+}
 
 /**
  * The objects the composition currently wants, keyed by the call that declared them. Effects write
