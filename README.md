@@ -1,0 +1,55 @@
+# Unimap (working title)
+
+One Compose Multiplatform map API over several map SDKs. Early development: the API will change and nothing is published yet.
+
+```kotlin
+val camera = rememberCameraState(LatLng(52.52, 13.40), zoom = 12.0)
+
+MapView(provider = GoogleMaps, camera = camera) {
+    Marker(id = "stop", position = stop, onClick = { /* … */ })
+    Polyline(id = "route", points = route, width = 4.dp)
+}
+
+scope.launch { camera.animateTo(bounds, padding = 24.dp) }
+```
+
+## Modules
+
+| Module | Purpose | Targets |
+| :--- | :--- | :--- |
+| `unimap-core` | Models, `MapEngine` contract, scene diffing, hit testing. No dependencies. | Android, iOS, JVM |
+| `unimap-compose` | `MapView`, `CameraState`, `Marker`, `Polyline`, `Polygon` | Android, iOS, JVM |
+| `unimap-google` | `GoogleMaps` provider | Android, iOS 16+ |
+| `unimap-apple` | `AppleMaps` provider | iOS |
+| `unimap-testing` | `FakeMapProvider` for UI tests, `MapEngineContract` for provider authors | Android, iOS, JVM |
+
+## Google Maps setup
+
+- **Android:** put the key into the `com.google.android.geo.API_KEY` metadata of the manifest.
+- **iOS:** call `GoogleMaps.provideApiKey(key)` when the app starts. The SDK comes through Kotlin's SwiftPM import, which is Alpha and needs Kotlin 2.5. Link it to your Xcode project once, and again when Gradle asks:
+
+```bash
+XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkagePackage
+```
+
+## Rules the providers follow
+
+- Object ids are the identity. A changed object with the same id is updated in place. Two objects with one id fail.
+- Coordinates are WGS-84. Zoom is Web Mercator with a world `256 * 2^zoom` dp wide.
+- `MapProvider.capabilities` lists what differs between SDKs. The native map is available from the engine passed to `onReady`.
+
+## Adding a provider
+
+Implement `MapEngine` (core) for the SDK and `MapProvider` (compose) to host its view. On iOS, `NativeMapHost` shows any `UIView` map. Run the checks of `MapEngineContract` from your tests.
+
+## Running
+
+```bash
+./gradlew :unimap-core:jvmTest :unimap-compose:jvmTest
+scripts/test-ios.sh unimap-apple    # needs a booted simulator
+scripts/test-ios.sh unimap-google
+```
+
+Android sample: put `MAPS_API_KEY=…` into `local.properties`, then run `:sample-android:installDebug`. iOS sample: put `MAPS_API_KEY = …` into `iosApp/Local.xcconfig`, then open `iosApp/iosApp.xcodeproj`.
+
+Compose UI tests of apps must use `androidx.compose.ui.test.v2`. The older API runs coroutines in the middle of effects, so objects can be recreated.
