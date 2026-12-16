@@ -50,6 +50,12 @@ scripts/test-ios.sh unimap-apple    # needs a booted simulator
 scripts/test-ios.sh unimap-google
 ```
 
+Code style is checked by ktlint. `./gradlew ktlintFormat` fixes most of it, and this makes Git check every commit:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 Android sample: put `MAPS_API_KEY=…` into `local.properties`, then run `:sample-android:installDebug`. iOS sample: put `MAPS_API_KEY = …` into `iosApp/Local.xcconfig`, then open `iosApp/iosApp.xcodeproj`.
 
 Compose UI tests of apps must use `androidx.compose.ui.test.v2`. The older API runs coroutines in the middle of effects, so objects can be recreated.
