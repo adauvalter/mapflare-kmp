@@ -51,7 +51,7 @@ public final class com/dauvalter/mapflare/compose/MapScopeKt {
 }
 
 public final class com/dauvalter/mapflare/compose/MapViewKt {
-	public static final fun MapView (Lcom/dauvalter/mapflare/compose/MapProvider;Lcom/dauvalter/mapflare/compose/CameraState;Landroidx/compose/ui/Modifier;Lcom/dauvalter/mapflare/core/MapSettings;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun MapView (Lcom/dauvalter/mapflare/compose/MapProvider;Lcom/dauvalter/mapflare/compose/CameraState;Landroidx/compose/ui/Modifier;Lcom/dauvalter/mapflare/core/MapSettings;Landroidx/compose/foundation/layout/PaddingValues;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class com/dauvalter/mapflare/compose/MarkerIconsKt {

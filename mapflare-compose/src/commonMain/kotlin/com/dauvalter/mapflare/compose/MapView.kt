@@ -1,8 +1,10 @@
 package com.dauvalter.mapflare.compose
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -14,12 +16,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.MapEngine
 import com.dauvalter.mapflare.core.MapEngineListener
+import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.SceneReconciler
 
@@ -32,6 +38,9 @@ import com.dauvalter.mapflare.core.SceneReconciler
  * }
  * ```
  *
+ * @param contentPadding The edges that something else covers, such as a sheet. The map still fills
+ * its whole size, but the camera looks at the middle of the rest, bounds are fitted into it, and the
+ * logo and the compass stay visible. A change ends a running camera animation.
  * @param onReady Called with the live map. Cast it to the provider's engine, such as `GoogleMapEngine`, to reach its `nativeMap`.
  */
 @Composable
@@ -40,6 +49,7 @@ public fun MapView(
     camera: CameraState,
     modifier: Modifier = Modifier,
     settings: MapSettings = MapSettings(),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
     onMapClick: (LatLng) -> Unit = {},
     onMapLongClick: (LatLng) -> Unit = {},
     onReady: (MapEngine) -> Unit = {},
@@ -51,6 +61,8 @@ public fun MapView(
         val scope = remember { MapScope(scene, camera, coroutineScope) }
         var engine by remember { mutableStateOf<MapEngine?>(null) }
         val density = LocalDensity.current
+        val padding = contentPadding.toMapPadding(LocalLayoutDirection.current)
+        SideEffect { camera.setPadding(padding) }
         val currentOnMapClick by rememberUpdatedState(onMapClick)
         val currentOnMapLongClick by rememberUpdatedState(onMapLongClick)
         val currentOnReady by rememberUpdatedState(onReady)
@@ -105,3 +117,10 @@ public fun MapView(
         }
     }
 }
+
+private fun PaddingValues.toMapPadding(direction: LayoutDirection) = MapPadding(
+    left = calculateLeftPadding(direction).value.toDouble(),
+    top = calculateTopPadding().value.toDouble(),
+    right = calculateRightPadding(direction).value.toDouble(),
+    bottom = calculateBottomPadding().value.toDouble(),
+)

@@ -17,6 +17,7 @@ import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.LatLngBounds
 import com.dauvalter.mapflare.core.MapEngine
+import com.dauvalter.mapflare.core.MapPadding
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +48,9 @@ public class CameraState(initialPosition: CameraPosition) {
 
     /** Null until the map is laid out. */
     internal var viewportSize: DpSize? by mutableStateOf(null)
+
+    internal var padding: MapPadding by mutableStateOf(MapPadding.Zero)
+        private set
 
     public fun moveTo(position: CameraPosition): Unit = move(CameraUpdate.To(position))
 
@@ -103,9 +107,19 @@ public class CameraState(initialPosition: CameraPosition) {
 
     private suspend fun awaitEngine(): MapEngine = engine.filterNotNull().first()
 
+    /** Only a change reaches the map, because it ends a running animation. */
+    internal fun setPadding(padding: MapPadding) {
+        if (padding == this.padding) return
+        this.padding = padding
+        engine.value?.setPadding(padding)
+    }
+
     internal fun attach(engine: MapEngine) {
         check(this.engine.value == null) { "A CameraState can drive only one MapView at a time." }
-        engine.moveCamera(pending ?: CameraUpdate.To(position))
+        // Read first: the padding makes the map report where it is now, which replaces the position.
+        val start = pending ?: CameraUpdate.To(position)
+        if (padding != MapPadding.Zero) engine.setPadding(padding)
+        engine.moveCamera(start)
         pending = null
         this.engine.value = engine
     }

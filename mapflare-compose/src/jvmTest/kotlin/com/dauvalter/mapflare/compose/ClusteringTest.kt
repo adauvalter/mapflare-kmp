@@ -1,5 +1,6 @@
 package com.dauvalter.mapflare.compose
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,23 @@ class ClusteringTest {
     fun closeItemsBecomeOneMarkerAndFarOnesAreLeftOut() = runComposeUiTest {
         showMap()
         assertEquals(setOf("cluster:a"), engine().objects.keys)
+    }
+
+    /** With padding the target is not in the middle, so there is more to see on one side of it. */
+    @Test
+    fun itemsAtTheFarEdgeOfAPaddedMapAreShown() = runComposeUiTest {
+        val degreesPerDp = 360.0 / (256 * 1024)
+        bikes = listOf(bike("edge", east = -930 * degreesPerDp))
+        var padding by mutableStateOf(PaddingValues(0.dp))
+        setContent {
+            MapView(provider, camera, Modifier.size(1000.dp, 400.dp), contentPadding = padding) {
+                Clustered(bikes, id = { it.id }, position = { it.position }) { Marker(it.id, it.position) }
+            }
+        }
+        assertEquals(emptySet(), engine().objects.keys)
+        // Now the target is 950 dp away from the left edge.
+        padding = PaddingValues(start = 900.dp)
+        assertEquals(setOf("edge"), engine().objects.keys)
     }
 
     @Test

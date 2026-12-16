@@ -1,6 +1,8 @@
 package com.dauvalter.mapflare.compose
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,9 +10,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
@@ -18,6 +22,7 @@ import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.LatLngBounds
 import com.dauvalter.mapflare.core.MapCapability
 import com.dauvalter.mapflare.core.MapEngine
+import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MapType
 import com.dauvalter.mapflare.testing.FakeMapEngine
@@ -63,6 +68,41 @@ class MapViewTest {
         ids = listOf("c", "a")
         assertEquals(listOf("add a", "add b", "add c", "remove b"), engine().changes)
         assertEquals(setOf("a", "c"), engine().objects.keys)
+    }
+
+    @Test
+    fun paddingReachesTheMapBeforeTheCameraAndOnlyWhenItChanges() = runComposeUiTest {
+        var padding by mutableStateOf(PaddingValues(start = 10.dp, bottom = 200.dp))
+        var label by mutableStateOf("first")
+        val berlinToMunich = LatLngBounds.of(listOf(berlin, munich))
+        camera.moveTo(berlinToMunich)
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                MapView(provider, camera, contentPadding = padding) { Marker("a", berlin, title = label) }
+            }
+        }
+        assertEquals(MapPadding(right = 10.0, bottom = 200.0), engine().padding)
+        assertEquals(CameraUpdate.Fit(berlinToMunich), engine().lastCameraUpdate)
+
+        padding = PaddingValues(start = 10.dp, bottom = 200.dp)
+        label = "second"
+        assertEquals(1, engine().paddingChanges)
+        padding = PaddingValues(0.dp)
+        assertEquals(MapPadding.Zero, engine().padding)
+        assertEquals(2, engine().paddingChanges)
+    }
+
+    /** The map reports where it is when it gets its padding, which is not yet where it should be. */
+    @Test
+    fun paddingDoesNotReplaceTheInitialCamera() = runComposeUiTest {
+        val elsewhere = object : MapProvider by provider {
+            @Composable
+            override fun Host(initialCamera: CameraPosition, modifier: Modifier, onReady: (MapEngine) -> Unit) =
+                provider.Host(CameraPosition(LatLng(0.0, 0.0), zoom = 1.0), modifier, onReady)
+        }
+        setContent { MapView(elsewhere, camera, contentPadding = PaddingValues(bottom = 200.dp)) }
+        assertEquals(CameraPosition(berlin), engine().cameraPosition)
+        assertEquals(CameraPosition(berlin), camera.position)
     }
 
     @Test
