@@ -160,6 +160,15 @@ internal class Profile(val points: List<LatLng>, val distances: List<Double>, he
     /** Metres climbed in total. */
     val climb: Double = this.heights.zipWithNext { a, b -> (b - a).coerceAtLeast(0.0) }.sum()
 
+    /** Metres up per metre, around a place [distance] metres from the start. */
+    fun slopeAt(distance: Double): Double {
+        val next = distances.indexOfFirst { it >= distance }.let { if (it < 0) distances.lastIndex else it }
+        val from = (next - 2).coerceAtLeast(0)
+        val to = (next + 1).coerceAtMost(distances.lastIndex)
+        val way = distances[to] - distances[from]
+        return if (way == 0.0) 0.0 else (heights[to] - heights[from]) / way
+    }
+
     /** The index of the point closest to [fraction] of the way. */
     fun indexAt(fraction: Float): Int = distances.indices.minBy { abs(distances[it] - fraction * length) }
 
@@ -183,6 +192,18 @@ internal class Profile(val points: List<LatLng>, val distances: List<Double>, he
         }
     }
 }
+
+/** [line] with points in between wherever it has none for [meters], so that its color can change there. */
+internal fun withPointsEvery(meters: Double, line: List<LatLng>): List<LatLng> = line.zipWithNext { from, to ->
+    val count = (metersBetween(from, to) / meters).toInt() + 1
+    List(count) { i ->
+        val t = i.toDouble() / count
+        LatLng(
+            from.latitude + (to.latitude - from.latitude) * t,
+            from.longitude + (to.longitude - from.longitude) * t,
+        )
+    }
+}.flatten() + line.takeLast(1)
 
 /** [count] points at even distances along [line], both ends included. */
 internal fun samplesAlong(line: List<LatLng>, count: Int): List<LatLng> {

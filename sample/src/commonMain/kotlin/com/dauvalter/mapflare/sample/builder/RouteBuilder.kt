@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -132,6 +133,15 @@ internal fun RouteBuilder(providers: Map<String, MapProvider>, onOpen: (Demo) ->
 
 @Composable
 private fun MapScope.PlannedRoute(plan: RoutePlan) {
+    val profile = plan.profile
+    if (profile != null) {
+        val line = remember(profile) { withPointsEvery(40.0, plan.line) }
+        val colors = remember(profile) {
+            val passed = line.zipWithNext(::metersBetween).runningFold(0.0, Double::plus)
+            passed.map { slopeColor(profile.slopeAt(it)) }
+        }
+        Polyline("hills", line, colors, width = 6.dp, zIndex = 2f)
+    }
     for (leg in plan.legs) {
         key(leg.id) {
             if (leg.state == Leg.State.OnStreets) {
@@ -261,6 +271,16 @@ private fun HeightChart(plan: RoutePlan, inspected: Float?, onInspect: (Float?) 
     }
 }
 
+/** Hot uphill, cool downhill. */
+private fun slopeColor(slope: Double): Color = when {
+    slope < 0 -> lerp(Volt, Color(0xFF38BDF8), (-slope / STEEP).toFloat().coerceAtMost(1f))
+    slope < STEEP / 2 -> lerp(Volt, Color(0xFFFFB020), (slope / STEEP * 2).toFloat())
+    else -> lerp(Color(0xFFFFB020), Color(0xFFFF3B3B), (slope / STEEP * 2 - 1).toFloat().coerceAtMost(1f))
+}
+
+/** A tenth up is hard to run. */
+private const val STEEP = 0.1
+
 private fun DrawScope.drawHeights(profile: Profile, inspected: Float?) {
     val lowest = profile.heights.min()
     // Flat routes must look flat.
@@ -282,7 +302,8 @@ private fun DrawScope.drawHeights(profile: Profile, inspected: Float?) {
         close()
     }
     drawPath(area, Brush.verticalGradient(listOf(Volt.copy(alpha = 0.35f), Volt.copy(alpha = 0.02f))))
-    drawPath(line, Volt, style = Stroke(2.5.dp.toPx()))
+    val colors = profile.distances.map { (it / profile.length).toFloat() to slopeColor(profile.slopeAt(it)) }
+    drawPath(line, Brush.horizontalGradient(*colors.toTypedArray()), style = Stroke(2.5.dp.toPx()))
     if (inspected != null) {
         val spot = at(profile.indexAt(inspected))
         drawLine(Color.White.copy(alpha = 0.5f), Offset(spot.x, 0f), Offset(spot.x, size.height), 1.dp.toPx())
