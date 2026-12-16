@@ -20,6 +20,7 @@ import com.dauvalter.mapflare.core.MarkerDrag
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.MarkerImageCache
 import com.dauvalter.mapflare.core.ScreenPoint
+import com.dauvalter.mapflare.core.colorStops
 import com.dauvalter.mapflare.core.cutIntoDashes
 import com.dauvalter.mapflare.core.hitTestShapes
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -31,8 +32,10 @@ import platform.CoreGraphics.CGLineCap
 import platform.CoreGraphics.CGPointApplyAffineTransform
 import platform.CoreGraphics.CGPointMake
 import platform.CoreGraphics.CGRectMake
+import platform.Foundation.NSNumber
 import platform.MapKit.MKAnnotationProtocol
 import platform.MapKit.MKAnnotationView
+import platform.MapKit.MKGradientPolylineRenderer
 import platform.MapKit.MKMapCamera
 import platform.MapKit.MKMapCameraBoundary
 import platform.MapKit.MKMapCameraZoomRange
@@ -104,6 +107,9 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
     /** In drawing order, the same as the map's own overlay list. */
     private val shapes = mutableListOf<Shape>()
     private var dashZoom = 0.0
+
+    /** What each overlay of a gradient shows, because a long one has several. */
+    private val gradientParts = HashMap<MKOverlayProtocol, MapObject.Polyline>()
 
     // MapKit and UIKit hold both weakly.
     private val delegate = MapDelegate(this)
@@ -251,7 +257,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         if (old.hasGeometryOf(new)) {
             for (overlay in shape.overlays) {
                 (mapView.rendererForOverlay(overlay) as? MKOverlayPathRenderer)?.let {
-                    it.style(new)
+                    it.style(lookOf(overlay, new))
                     it.setNeedsDisplay()
                 }
             }
@@ -282,7 +288,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         shape.drawnAt = CACurrentMediaTime()
         insertOverlays(shape)
         onMainAfter(TAKEOVER_SECONDS) {
-            old.forEach(mapView::removeOverlay)
+            old.forEach(::removeOverlay)
             shape.retired -= old.toSet()
         }
     }
@@ -309,7 +315,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
             (obj.icon as? MarkerIcon.Image)?.let(images::release)
         } else {
             val index = shapes.indexOfFirst { it.obj.id == obj.id }
-            if (index >= 0) shapes.removeAt(index).all.forEach(mapView::removeOverlay)
+            if (index >= 0) shapes.removeAt(index).all.forEach(::removeOverlay)
         }
     }
 
@@ -328,7 +334,9 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
     private fun createOverlays(obj: MapObject): List<MKOverlayProtocol> = when (obj) {
         is MapObject.Polyline -> {
             val dash = obj.dash
-            if (dash == null) {
+            if (obj.colors != null) {
+                obj.splitGradient().map { part -> part.points.toPolyline().also { gradientParts[it] = part } }
+            } else if (dash == null) {
                 listOf(obj.points.toPolyline())
             } else {
                 listOf(cutIntoDashes(obj.points, dash, currentDashZoom()).toMultiPolyline())
@@ -342,6 +350,14 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
 
         is MapObject.Marker -> error("Markers are annotations, not overlays")
     }
+
+    private fun removeOverlay(overlay: MKOverlayProtocol) {
+        mapView.removeOverlay(overlay)
+        gradientParts -= overlay
+    }
+
+    private fun lookOf(overlay: MKOverlayProtocol, obj: MapObject): MapObject =
+        gradientParts[overlay]?.copy(width = (obj as MapObject.Polyline).width) ?: obj
 
     private fun insertOverlays(shape: Shape) {
         val start = shapes.takeWhile { it !== shape }.sumOf { it.all.size } + shape.retired.size
@@ -418,12 +434,19 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
     internal fun rendererFor(overlay: MKOverlayProtocol): MKOverlayRenderer {
         val shape = shapes.firstOrNull { overlay in it.all } ?: return MKOverlayRenderer(overlay)
         val renderer = when (overlay) {
-            is MKPolyline -> MKPolylineRenderer(polyline = overlay)
+            is MKPolyline -> if (overlay in gradientParts) {
+                MKGradientPolylineRenderer(polyline = overlay)
+            } else {
+                MKPolylineRenderer(polyline = overlay)
+            }
+
             is MKMultiPolyline -> MKMultiPolylineRenderer(multiPolyline = overlay)
+
             is MKPolygon -> MKPolygonRenderer(polygon = overlay)
+
             else -> return MKOverlayRenderer(overlay)
         }
-        renderer.style(shape.obj)
+        renderer.style(lookOf(overlay, shape.obj))
         return renderer
     }
 
@@ -550,7 +573,13 @@ private fun MKOverlayPathRenderer.style(obj: MapObject) {
     when (obj) {
         is MapObject.Polyline -> {
             stroke(obj.color, obj.width)
-            lineCap = if (obj.dash == null) CGLineCap.kCGLineCapRound else CGLineCap.kCGLineCapButt
+            lineCap = if (obj.hasRoundEnds) CGLineCap.kCGLineCapRound else CGLineCap.kCGLineCapButt
+            if (this is MKGradientPolylineRenderer) {
+                // Otherwise it shows through where the gradient is transparent.
+                strokeColor = UIColor.clearColor
+                val stops = obj.colorStops(MAX_SHARP_STOPS - 1)
+                setColors(stops.map { it.color.toUIColor() }, atLocations = stops.map { NSNumber(it.fraction) })
+            }
         }
 
         is MapObject.Polygon ->
@@ -564,15 +593,40 @@ private fun MKOverlayPathRenderer.style(obj: MapObject) {
     }
 }
 
+/** MapKit draws a gradient with more colors as a bitmap, which it stretches like dashes. */
+internal const val MAX_SHARP_STOPS = 16
+
+/** More overlays than this would slow the map down, so a longer line loses some of its colors. */
+private const val MAX_PARTS = 24
+
+/** Parts of the line with few enough colors to stay sharp. Each begins where the last one ends. */
+internal fun MapObject.Polyline.splitGradient(): List<MapObject.Polyline> {
+    val colors = checkNotNull(colors)
+    val segments = points.size - 1
+    val step = maxOf(MAX_SHARP_STOPS - 1, (segments + MAX_PARTS - 1) / MAX_PARTS)
+    if (segments <= step) return listOf(this)
+    return (0 until segments step step).map { from ->
+        val to = minOf(from + step, segments) + 1
+        copy(points = points.subList(from, to), colors = colors.subList(from, to))
+    }
+}
+
 /** MapKit takes a width of 0 for the width of a road. */
 private fun MKOverlayPathRenderer.stroke(color: MapColor, width: Double) {
     strokeColor = if (width > 0) color.toUIColor() else UIColor.clearColor
     lineWidth = width
 }
 
+/** The round ends of two parts would overlap and show where the line is transparent. */
+private val MapObject.Polyline.hasRoundEnds: Boolean get() = dash == null && colors.orEmpty().all { it.alpha == 255 }
+
 private fun MapObject.hasGeometryOf(other: MapObject): Boolean = when (this) {
-    is MapObject.Polyline -> other is MapObject.Polyline && points == other.points && dash == other.dash
+    is MapObject.Polyline ->
+        other is MapObject.Polyline && points == other.points && dash == other.dash &&
+            colors == other.colors
+
     is MapObject.Polygon -> other is MapObject.Polygon && points == other.points && holes == other.holes
+
     is MapObject.Marker -> false
 }
 

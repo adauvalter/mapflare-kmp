@@ -3,6 +3,7 @@ package com.dauvalter.mapflare.maplibre
 import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
+import com.dauvalter.mapflare.core.ColorStop
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.MapColor
 import com.dauvalter.mapflare.core.MapPadding
@@ -39,8 +40,9 @@ internal interface MapLibrePlatform {
     /**
      * @param isImmediate Whether changes are shown in the next frame. Otherwise the SDK prepares them in
      * the background, some frames late, which is better for much data.
+     * @param hasGradient Whether a layer needs to know how far along the line it is.
      */
-    fun addSource(id: String, geoJson: String, isImmediate: Boolean)
+    fun addSource(id: String, geoJson: String, isImmediate: Boolean, hasGradient: Boolean)
 
     fun setSource(id: String, geoJson: String)
 
@@ -88,7 +90,18 @@ internal sealed interface StyleLayer {
         val color: MapColor,
         val width: Double,
         val hasRoundEnds: Boolean = true,
-    ) : StyleLayer
+        val gradient: List<ColorStop> = emptyList(),
+    ) : StyleLayer {
+        /** Null for a plain line. */
+        val gradientExpression: String?
+            get() {
+                if (gradient.isEmpty()) return null
+                val stops = gradient.joinToString(",") { (fraction, color) ->
+                    with(color) { """$fraction,["rgba",$red,$green,$blue,${alpha / 255.0}]""" }
+                }
+                return """["interpolate",["linear"],["line-progress"],$stops]"""
+            }
+    }
 
     data class Fill(override val id: String, override val source: String, val color: MapColor) : StyleLayer
 

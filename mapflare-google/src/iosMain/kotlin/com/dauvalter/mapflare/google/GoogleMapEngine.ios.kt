@@ -47,6 +47,7 @@ import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSPath
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSPolygon
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSPolyline
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSStrokeStyle
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSStyleSpan
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSStyleSpans
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.animateWithCameraUpdate
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.kGMSTypeHybrid
@@ -220,7 +221,10 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
         tappable = new.clickable
         if (new.dash == null) {
             dashedLines.remove(new.id)
-            spans = null
+            spans = new.colors?.zipWithNext { from, to ->
+                // One segment of the line.
+                GMSStyleSpan.spanWithStyle(GMSStrokeStyle.gradientFromColor(from.toUIColor(), toColor = to.toUIColor()))
+            }
         } else {
             dashedLines[new.id] = new
             setDashes(new)

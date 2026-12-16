@@ -51,6 +51,7 @@ import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNMapView
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNMapViewDelegateProtocol
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNShape
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNShapeSource
+import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNShapeSourceOptionLineDistanceMetrics
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNShapeSourceOptionSynchronousUpdate
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNStyle
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNStyleLayer
@@ -226,8 +227,11 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
         listener?.onStyleLoaded()
     }
 
-    override fun addSource(id: String, geoJson: String, isImmediate: Boolean) {
-        val options = mapOf<Any?, Any?>(MLNShapeSourceOptionSynchronousUpdate to isImmediate)
+    override fun addSource(id: String, geoJson: String, isImmediate: Boolean, hasGradient: Boolean) {
+        val options = mapOf<Any?, Any?>(
+            MLNShapeSourceOptionSynchronousUpdate to isImmediate,
+            MLNShapeSourceOptionLineDistanceMetrics to hasGradient,
+        )
         loadedStyle.addSource(MLNShapeSource(id, shape = geoJson.toShape(), options = options))
     }
 
@@ -275,6 +279,7 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
                 lineWidth = constant(layer.width)
                 lineJoin = constant("round")
                 lineCap = constant(if (layer.hasRoundEnds) "round" else "butt")
+                layer.gradientExpression?.let { lineGradient = json(it) }
             }
 
             is StyleLayer.Fill -> with(this as MLNFillStyleLayer) {

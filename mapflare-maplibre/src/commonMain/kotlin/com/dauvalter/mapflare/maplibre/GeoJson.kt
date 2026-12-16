@@ -12,10 +12,16 @@ internal const val EMPTY_GEO_JSON = """{"type":"FeatureCollection","features":[]
  * to twice between zoom levels.
  */
 internal fun MapObject.Polyline.toGeoJson(zoom: Double): String {
-    val dash = dash
-    val lines = if (dash == null) listOf(points) else cutIntoDashes(points, dash, zoom)
     if (points.size < 2) return EMPTY_GEO_JSON
-    return buildString { appendFeature("MultiLineString") { appendLines(lines) } }
+    val dash = dash
+    return buildString {
+        // The SDKs measure the way along a single line only, and a gradient needs that.
+        if (dash == null) {
+            appendFeature("LineString") { appendPoints(points) }
+        } else {
+            appendFeature("MultiLineString") { appendLines(cutIntoDashes(points, dash, zoom)) }
+        }
+    }
 }
 
 /** Rings are closed here, as GeoJSON wants it. */

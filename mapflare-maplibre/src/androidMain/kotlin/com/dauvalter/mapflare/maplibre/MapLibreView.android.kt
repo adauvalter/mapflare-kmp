@@ -232,8 +232,10 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
         }
     }
 
-    override fun addSource(id: String, geoJson: String, isImmediate: Boolean) =
-        loadedStyle.addSource(GeoJsonSource(id, geoJson, GeoJsonOptions().withSynchronousUpdate(isImmediate)))
+    override fun addSource(id: String, geoJson: String, isImmediate: Boolean, hasGradient: Boolean) {
+        val options = GeoJsonOptions().withSynchronousUpdate(isImmediate).withLineMetrics(hasGradient)
+        loadedStyle.addSource(GeoJsonSource(id, geoJson, options))
+    }
 
     override fun setSource(id: String, geoJson: String) {
         (loadedStyle.getSource(id) as GeoJsonSource).setGeoJson(geoJson)
@@ -277,6 +279,8 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
                 PropertyFactory.lineCap(
                     if (layer.hasRoundEnds) Property.LINE_CAP_ROUND else Property.LINE_CAP_BUTT,
                 ),
+                *listOfNotNull(layer.gradientExpression?.let { PropertyFactory.lineGradient(Expression.raw(it)) })
+                    .toTypedArray(),
             )
 
             is StyleLayer.Fill -> setProperties(
