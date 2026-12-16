@@ -26,7 +26,6 @@ import com.dauvalter.mapflare.core.distanceTo
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /** What the camera does while the user moves. */
 public enum class UserLocationFollow {
@@ -86,15 +85,21 @@ public fun MapScope.UserLocationMarker(
             zIndex = zIndex,
         )
     }
-    // In steps, because every angle is a picture of its own.
+    // Turned by hand rather than flat, because a tilted map would squash the dot.
     val beam by remember(camera) {
-        derivedStateOf {
-            shown.heading?.let { (((it - camera.position.bearing) / BEAM_STEP).roundToInt() * BEAM_STEP).mod(360) }
-        }
+        derivedStateOf { shown.heading?.let { (it - camera.position.bearing).mod(360.0) } }
     }
-    val painter = remember(color, beam) { UserPainter(color, beam) }
+    val hasBeam = beam != null
+    val painter = remember(color, hasBeam) { UserPainter(color, hasBeam) }
     val icon = rememberMarkerIcon(painter, DpSize(72.dp, 72.dp), anchor = MarkerAnchor.Center)
-    Marker(id = id, position = shown.position, icon = icon, zIndex = zIndex, onClick = onClick)
+    Marker(
+        id = id,
+        position = shown.position,
+        icon = icon,
+        rotation = beam?.toFloat() ?: 0f,
+        zIndex = zIndex,
+        onClick = onClick,
+    )
 }
 
 @Composable
@@ -207,21 +212,20 @@ private const val GLIDE_MILLIS = 1000
 private const val TURN_MILLIS = 200
 private const val FOLLOW_START_MILLIS = 600
 private const val MAX_GLIDE_METERS = 500
-private const val BEAM_STEP = 5
 
-/** [beam] is the direction on the screen in degrees clockwise from the top. */
-private class UserPainter(private val color: Color, private val beam: Int?) : Painter() {
+/** The beam points up. */
+private class UserPainter(private val color: Color, private val hasBeam: Boolean) : Painter() {
     override val intrinsicSize: Size = Size.Unspecified
 
     override fun DrawScope.onDraw() {
         val radius = size.minDimension / 2
-        if (beam != null) {
+        if (hasBeam) {
             drawArc(
                 brush = Brush.radialGradient(
                     listOf(color.copy(alpha = color.alpha * 0.9f), color.copy(alpha = 0f)),
                     radius = radius,
                 ),
-                startAngle = beam - 90f - BEAM_WIDTH / 2,
+                startAngle = -90f - BEAM_WIDTH / 2,
                 sweepAngle = BEAM_WIDTH,
                 useCenter = true,
             )
