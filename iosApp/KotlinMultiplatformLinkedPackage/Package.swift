@@ -13,15 +13,15 @@ let package = Package(
     )
   ],
   dependencies: [
-    .package(path: "subpackages/_unimap_google"),
-    .package(path: "subpackages/_unimap_maplibre")
+    .package(path: "subpackages/_mapflare_google"),
+    .package(path: "subpackages/_mapflare_maplibre")
   ],
   targets: [
     .target(
       name: "KotlinMultiplatformLinkedPackage",
       dependencies: [
-        .product(name: "_unimap_google", package: "_unimap_google"),
-        .product(name: "_unimap_maplibre", package: "_unimap_maplibre")
+        .product(name: "_mapflare_google", package: "_mapflare_google"),
+        .product(name: "_mapflare_maplibre", package: "_mapflare_maplibre")
       ]
     )
   ]

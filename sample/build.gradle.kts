@@ -9,7 +9,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "com.dauvalter.unimap.sample"
+        namespace = "com.dauvalter.mapflare.sample"
         compileSdk {
             version = release(libs.versions.android.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
@@ -27,13 +27,13 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":unimap-compose"))
-            implementation(project(":unimap-google"))
-            implementation(project(":unimap-maplibre"))
+            implementation(project(":mapflare-compose"))
+            implementation(project(":mapflare-google"))
+            implementation(project(":mapflare-maplibre"))
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
             implementation(libs.coroutines.core)
         }
-        iosMain.dependencies { implementation(project(":unimap-apple")) }
+        iosMain.dependencies { implementation(project(":mapflare-apple")) }
     }
 }

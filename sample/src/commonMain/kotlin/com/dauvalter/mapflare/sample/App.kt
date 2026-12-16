@@ -1,0 +1,229 @@
+package com.dauvalter.mapflare.sample
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import com.dauvalter.mapflare.compose.Clustered
+import com.dauvalter.mapflare.compose.MapProvider
+import com.dauvalter.mapflare.compose.MapView
+import com.dauvalter.mapflare.compose.Marker
+import com.dauvalter.mapflare.compose.Polygon
+import com.dauvalter.mapflare.compose.Polyline
+import com.dauvalter.mapflare.compose.rememberCameraState
+import com.dauvalter.mapflare.compose.rememberMarkerIcon
+import com.dauvalter.mapflare.core.LatLng
+import com.dauvalter.mapflare.core.LatLngBounds
+import com.dauvalter.mapflare.core.LineDash
+import com.dauvalter.mapflare.core.MapColorScheme
+import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MarkerAnchor
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.random.Random
+
+/** The SDKs this platform offers, by the name on their button. */
+expect val mapProviders: Map<String, MapProvider>
+
+private val alexanderplatz = LatLng(52.5219, 13.4132)
+private val brandenburgGate = LatLng(52.5163, 13.3777)
+private val route = listOf(
+    alexanderplatz,
+    LatLng(52.5195, 13.4030),
+    LatLng(52.5176, 13.3950),
+    LatLng(52.5170, 13.3888),
+    brandenburgGate,
+)
+private val tiergarten = listOf(
+    LatLng(52.5160, 13.3760),
+    LatLng(52.5095, 13.3755),
+    LatLng(52.5100, 13.3500),
+    LatLng(52.5150, 13.3500),
+)
+private val victoryColumn = listOf(
+    LatLng(52.5140, 13.3580),
+    LatLng(52.5125, 13.3580),
+    LatLng(52.5125, 13.3610),
+    LatLng(52.5140, 13.3610),
+)
+
+@Composable
+fun App() {
+    MaterialTheme {
+        val camera = rememberCameraState(alexanderplatz, zoom = 13.0)
+        val scope = rememberCoroutineScope()
+        var providerName by remember { mutableStateOf(mapProviders.keys.first()) }
+        var dark by remember { mutableStateOf(false) }
+        var showBikes by remember { mutableStateOf(false) }
+        val bikeIcon = rememberMarkerIcon(BikePainter, DpSize(18.dp, 18.dp), anchor = MarkerAnchor.Center)
+        var event by remember { mutableStateOf("Tap something") }
+        var bus by remember { mutableStateOf(route.first()) }
+
+        var seconds by remember { mutableStateOf(0) }
+        val busIcon = rememberMarkerIcon(BusPainter, DpSize(40.dp, 40.dp), anchor = MarkerAnchor.Center)
+
+        LaunchedEffect(Unit) {
+            while (true) {
+                delay(1000)
+                seconds++
+            }
+        }
+        LaunchedEffect(Unit) {
+            while (true) withFrameMillis { bus = pointOnRoute((it % 10_000) / 10_000.0) }
+        }
+
+        Box(Modifier.fillMaxSize()) {
+            MapView(
+                provider = mapProviders.getValue(providerName),
+                camera = camera,
+                modifier = Modifier.fillMaxSize(),
+                settings = MapSettings(colorScheme = if (dark) MapColorScheme.Dark else MapColorScheme.Light),
+                onMapClick = { event = "Map ${it.short()}" },
+                onMapLongClick = { event = "Long press ${it.short()}" },
+            ) {
+                Marker("alex", alexanderplatz, title = "Alexanderplatz", snippet = "Shows a callout")
+                Marker("gate", brandenburgGate, color = Color(0xFF2E7D32), onClick = { event = "Marker gate" })
+                Marker("bus", bus, busIcon, zIndex = 1f, onClick = { event = "Marker bus" })
+                val price = rememberMarkerIcon { PriceTag("$seconds €") }
+                if (price != null) {
+                    Marker("hotel", LatLng(52.5230, 13.3880), price, onClick = { event = "Marker hotel" })
+                }
+                if (showBikes) {
+                    Clustered(bikes, id = { it.id }, position = { it.position }) { bike ->
+                        Marker(bike.id, bike.position, bikeIcon, onClick = { event = "Bike ${bike.id}" })
+                    }
+                }
+                Polyline("route", route, color = Color(0xFF1565C0), width = 6.dp, onClick = { event = "Line route" })
+                Polyline("walk", listOf(brandenburgGate, LatLng(52.5145, 13.3501)), dash = LineDash(8.0, 6.0))
+                Polygon(
+                    id = "park",
+                    points = tiergarten,
+                    holes = listOf(victoryColumn),
+                    fillColor = Color(0x552E7D32),
+                    strokeColor = Color(0xFF2E7D32),
+                    onClick = { event = "Polygon park" },
+                )
+            }
+            Column(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xDDFFFFFF))
+                    .navigationBarsPadding().padding(8.dp),
+            ) {
+                Text(event)
+                with(camera.position) {
+                    Text("${target.short()}, zoom ${zoom.short()}${if (camera.isMoving) ", moving" else ""}")
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        scope.launch {
+                            camera.animateTo(LatLngBounds.of(route + tiergarten), padding = 48.dp)
+                            event = "Fit done"
+                        }
+                    }) { Text("Fit") }
+                    Button(onClick = {
+                        scope.launch {
+                            camera.animateTo(alexanderplatz, zoom = 15.0, durationMillis = 1500)
+                            event = "Fly done"
+                        }
+                    }) { Text("Fly") }
+                    Button(onClick = { dark = !dark }) { Text("Dark") }
+                    Button(onClick = { showBikes = !showBikes }) { Text("Bikes") }
+                    if (mapProviders.size > 1) {
+                        val names = mapProviders.keys.toList()
+                        val next = names[(names.indexOf(providerName) + 1) % names.size]
+                        Button(onClick = { providerName = next }) { Text(next) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PriceTag(text: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text,
+            Modifier
+                .background(Color(0xFFC62828), RoundedCornerShape(8.dp))
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            color = Color.White,
+        )
+        Box(Modifier.size(2.dp, 10.dp).background(Color(0xFFC62828)))
+    }
+}
+
+/** A dot in a translucent halo. */
+private object BusPainter : Painter() {
+    override val intrinsicSize = Size.Unspecified
+
+    override fun DrawScope.onDraw() {
+        drawCircle(Color(0x551565C0))
+        drawCircle(Color.White, radius = size.minDimension * 0.3f)
+        drawCircle(Color(0xFF1565C0), radius = size.minDimension * 0.22f)
+    }
+}
+
+private class Bike(val id: String, val position: LatLng)
+
+private val bikes = Random(1).let { random ->
+    List(5000) {
+        // Denser towards the centre.
+        val distance = random.nextDouble() * random.nextDouble()
+        val angle = random.nextDouble() * 2 * PI
+        Bike("bike-$it", LatLng(52.52 + distance * 0.15 * sin(angle), 13.40 + distance * 0.25 * cos(angle)))
+    }
+}
+
+private object BikePainter : Painter() {
+    override val intrinsicSize = Size.Unspecified
+
+    override fun DrawScope.onDraw() {
+        drawCircle(Color.White)
+        drawCircle(Color(0xFFEF6C00), radius = size.minDimension * 0.38f)
+    }
+}
+
+private fun pointOnRoute(progress: Double): LatLng {
+    val position = progress * (route.size - 1)
+    val from = route[position.toInt()]
+    val to = route[position.toInt() + 1]
+    val t = position - position.toInt()
+    return LatLng(
+        from.latitude + (to.latitude - from.latitude) * t,
+        from.longitude + (to.longitude - from.longitude) * t,
+    )
+}
+
+private fun Double.short(): String = ((this * 1000).roundToInt() / 1000.0).toString()
+
+private fun LatLng.short(): String = "${latitude.short()}, ${longitude.short()}"

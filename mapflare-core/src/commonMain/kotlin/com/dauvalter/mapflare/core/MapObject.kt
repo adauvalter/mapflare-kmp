@@ -1,0 +1,63 @@
+package com.dauvalter.mapflare.core
+
+import kotlin.jvm.JvmInline
+
+/** A colour packed as 0xAARRGGBB. */
+@JvmInline
+public value class MapColor(public val argb: Int) {
+    public val alpha: Int get() = argb ushr 24
+    public val red: Int get() = argb shr 16 and 0xFF
+    public val green: Int get() = argb shr 8 and 0xFF
+    public val blue: Int get() = argb and 0xFF
+}
+
+/**
+ * Something drawn on the map. [id] is its identity: a new value with a known id updates the
+ * native object in place, so ids must be stable and unique within a map.
+ */
+public sealed interface MapObject {
+    public val id: String
+    public val zIndex: Float
+    public val clickable: Boolean
+
+    public data class Marker(
+        override val id: String,
+        val position: LatLng,
+        val title: String? = null,
+        val snippet: String? = null,
+        val icon: MarkerIcon = MarkerIcon.Pin(),
+        val alpha: Float = 1f,
+        override val zIndex: Float = 0f,
+        override val clickable: Boolean = false,
+    ) : MapObject
+
+    /** @property width Line width in dp. */
+    public data class Polyline(
+        override val id: String,
+        val points: List<LatLng>,
+        val color: MapColor,
+        val width: Double,
+        val dash: LineDash? = null,
+        override val zIndex: Float = 0f,
+        override val clickable: Boolean = false,
+    ) : MapObject
+
+    /** @property strokeWidth Outline width in dp. */
+    public data class Polygon(
+        override val id: String,
+        val points: List<LatLng>,
+        val holes: List<List<LatLng>> = emptyList(),
+        val fillColor: MapColor,
+        val strokeColor: MapColor,
+        val strokeWidth: Double,
+        override val zIndex: Float = 0f,
+        override val clickable: Boolean = false,
+    ) : MapObject
+}
+
+/** Lengths in dp. */
+public data class LineDash(val length: Double, val gap: Double) {
+    init {
+        require(length > 0 && gap > 0) { "dash length and gap must be positive" }
+    }
+}

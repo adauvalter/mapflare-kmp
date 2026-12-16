@@ -23,8 +23,8 @@ jobs:
         run: ./gradlew ktlintCheck
       - name: Run tests and build the Android sample
         run: >
-          ./gradlew :unimap-core:jvmTest :unimap-compose:jvmTest
-          :unimap-maplibre:testAndroidHostTest :sample-android:assembleDebug
+          ./gradlew :mapflare-core:jvmTest :mapflare-compose:jvmTest
+          :mapflare-maplibre:testAndroidHostTest :sample-android:assembleDebug
 
   ios:
     runs-on: macos-26
@@ -48,6 +48,6 @@ jobs:
           xcrun simctl bootstatus "$device" -b
       - name: Run provider tests on real maps
         run: |
-          scripts/test-ios.sh unimap-apple
-          scripts/test-ios.sh unimap-google
-          scripts/test-ios.sh unimap-maplibre
+          scripts/test-ios.sh mapflare-apple
+          scripts/test-ios.sh mapflare-google
+          scripts/test-ios.sh mapflare-maplibre

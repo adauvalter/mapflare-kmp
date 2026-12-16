@@ -1,0 +1,85 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.dauvalter.mapflare:mapflare-maplibre>
+final class com.dauvalter.mapflare.maplibre/MapLibreEngine : com.dauvalter.mapflare.core/MapEngine { // com.dauvalter.mapflare.maplibre/MapLibreEngine|null[0]
+    final val cameraPosition // com.dauvalter.mapflare.maplibre/MapLibreEngine.cameraPosition|{}cameraPosition[0]
+        final fun <get-cameraPosition>(): com.dauvalter.mapflare.core/CameraPosition // com.dauvalter.mapflare.maplibre/MapLibreEngine.cameraPosition.<get-cameraPosition>|<get-cameraPosition>(){}[0]
+
+    final fun addObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.maplibre/MapLibreEngine.addObject|addObject(com.dauvalter.mapflare.core.MapObject){}[0]
+    final fun applySettings(com.dauvalter.mapflare.core/MapSettings) // com.dauvalter.mapflare.maplibre/MapLibreEngine.applySettings|applySettings(com.dauvalter.mapflare.core.MapSettings){}[0]
+    final fun flush() // com.dauvalter.mapflare.maplibre/MapLibreEngine.flush|flush(){}[0]
+    final fun moveCamera(com.dauvalter.mapflare.core/CameraUpdate) // com.dauvalter.mapflare.maplibre/MapLibreEngine.moveCamera|moveCamera(com.dauvalter.mapflare.core.CameraUpdate){}[0]
+    final fun removeObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.maplibre/MapLibreEngine.removeObject|removeObject(com.dauvalter.mapflare.core.MapObject){}[0]
+    final fun setListener(com.dauvalter.mapflare.core/MapEngineListener?) // com.dauvalter.mapflare.maplibre/MapLibreEngine.setListener|setListener(com.dauvalter.mapflare.core.MapEngineListener?){}[0]
+    final fun toLatLng(com.dauvalter.mapflare.core/ScreenPoint): com.dauvalter.mapflare.core/LatLng? // com.dauvalter.mapflare.maplibre/MapLibreEngine.toLatLng|toLatLng(com.dauvalter.mapflare.core.ScreenPoint){}[0]
+    final fun toScreen(com.dauvalter.mapflare.core/LatLng): com.dauvalter.mapflare.core/ScreenPoint? // com.dauvalter.mapflare.maplibre/MapLibreEngine.toScreen|toScreen(com.dauvalter.mapflare.core.LatLng){}[0]
+    final fun updateObject(com.dauvalter.mapflare.core/MapObject, com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.maplibre/MapLibreEngine.updateObject|updateObject(com.dauvalter.mapflare.core.MapObject;com.dauvalter.mapflare.core.MapObject){}[0]
+    final suspend fun animateCamera(com.dauvalter.mapflare.core/CameraUpdate, kotlin/Int) // com.dauvalter.mapflare.maplibre/MapLibreEngine.animateCamera|animateCamera(com.dauvalter.mapflare.core.CameraUpdate;kotlin.Int){}[0]
+}
+
+final class com.dauvalter.mapflare.maplibre/MapLibreMaps : com.dauvalter.mapflare.compose/MapProvider { // com.dauvalter.mapflare.maplibre/MapLibreMaps|null[0]
+    constructor <init>(com.dauvalter.mapflare.maplibre/MapLibreStyles = ...) // com.dauvalter.mapflare.maplibre/MapLibreMaps.<init>|<init>(com.dauvalter.mapflare.maplibre.MapLibreStyles){}[0]
+
+    final val capabilities // com.dauvalter.mapflare.maplibre/MapLibreMaps.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): kotlin.collections/Set<com.dauvalter.mapflare.core/MapCapability> // com.dauvalter.mapflare.maplibre/MapLibreMaps.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+    final val styles // com.dauvalter.mapflare.maplibre/MapLibreMaps.styles|{}styles[0]
+        final fun <get-styles>(): com.dauvalter.mapflare.maplibre/MapLibreStyles // com.dauvalter.mapflare.maplibre/MapLibreMaps.styles.<get-styles>|<get-styles>(){}[0]
+
+    final fun Host(com.dauvalter.mapflare.core/CameraPosition, androidx.compose.ui/Modifier, kotlin/Function1<com.dauvalter.mapflare.core/MapEngine, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // com.dauvalter.mapflare.maplibre/MapLibreMaps.Host|Host(com.dauvalter.mapflare.core.CameraPosition;androidx.compose.ui.Modifier;kotlin.Function1<com.dauvalter.mapflare.core.MapEngine,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+    final fun component1(): com.dauvalter.mapflare.maplibre/MapLibreStyles // com.dauvalter.mapflare.maplibre/MapLibreMaps.component1|component1(){}[0]
+    final fun copy(com.dauvalter.mapflare.maplibre/MapLibreStyles = ...): com.dauvalter.mapflare.maplibre/MapLibreMaps // com.dauvalter.mapflare.maplibre/MapLibreMaps.copy|copy(com.dauvalter.mapflare.maplibre.MapLibreStyles){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.maplibre/MapLibreMaps.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.maplibre/MapLibreMaps.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.dauvalter.mapflare.maplibre/MapLibreMaps.toString|toString(){}[0]
+}
+
+final class com.dauvalter.mapflare.maplibre/MapLibreStyles { // com.dauvalter.mapflare.maplibre/MapLibreStyles|null[0]
+    constructor <init>(kotlin/String, kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...) // com.dauvalter.mapflare.maplibre/MapLibreStyles.<init>|<init>(kotlin.String;kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
+
+    final val dark // com.dauvalter.mapflare.maplibre/MapLibreStyles.dark|{}dark[0]
+        final fun <get-dark>(): kotlin/String // com.dauvalter.mapflare.maplibre/MapLibreStyles.dark.<get-dark>|<get-dark>(){}[0]
+    final val hybrid // com.dauvalter.mapflare.maplibre/MapLibreStyles.hybrid|{}hybrid[0]
+        final fun <get-hybrid>(): kotlin/String? // com.dauvalter.mapflare.maplibre/MapLibreStyles.hybrid.<get-hybrid>|<get-hybrid>(){}[0]
+    final val satellite // com.dauvalter.mapflare.maplibre/MapLibreStyles.satellite|{}satellite[0]
+        final fun <get-satellite>(): kotlin/String? // com.dauvalter.mapflare.maplibre/MapLibreStyles.satellite.<get-satellite>|<get-satellite>(){}[0]
+    final val standard // com.dauvalter.mapflare.maplibre/MapLibreStyles.standard|{}standard[0]
+        final fun <get-standard>(): kotlin/String // com.dauvalter.mapflare.maplibre/MapLibreStyles.standard.<get-standard>|<get-standard>(){}[0]
+    final val terrain // com.dauvalter.mapflare.maplibre/MapLibreStyles.terrain|{}terrain[0]
+        final fun <get-terrain>(): kotlin/String? // com.dauvalter.mapflare.maplibre/MapLibreStyles.terrain.<get-terrain>|<get-terrain>(){}[0]
+
+    final fun component1(): kotlin/String // com.dauvalter.mapflare.maplibre/MapLibreStyles.component1|component1(){}[0]
+    final fun component2(): kotlin/String // com.dauvalter.mapflare.maplibre/MapLibreStyles.component2|component2(){}[0]
+    final fun component3(): kotlin/String? // com.dauvalter.mapflare.maplibre/MapLibreStyles.component3|component3(){}[0]
+    final fun component4(): kotlin/String? // com.dauvalter.mapflare.maplibre/MapLibreStyles.component4|component4(){}[0]
+    final fun component5(): kotlin/String? // com.dauvalter.mapflare.maplibre/MapLibreStyles.component5|component5(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String = ..., kotlin/String? = ..., kotlin/String? = ..., kotlin/String? = ...): com.dauvalter.mapflare.maplibre/MapLibreStyles // com.dauvalter.mapflare.maplibre/MapLibreStyles.copy|copy(kotlin.String;kotlin.String;kotlin.String?;kotlin.String?;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.maplibre/MapLibreStyles.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.maplibre/MapLibreStyles.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.dauvalter.mapflare.maplibre/MapLibreStyles.toString|toString(){}[0]
+
+    final object Companion { // com.dauvalter.mapflare.maplibre/MapLibreStyles.Companion|null[0]
+        final val OpenFreeMap // com.dauvalter.mapflare.maplibre/MapLibreStyles.Companion.OpenFreeMap|{}OpenFreeMap[0]
+            final fun <get-OpenFreeMap>(): com.dauvalter.mapflare.maplibre/MapLibreStyles // com.dauvalter.mapflare.maplibre/MapLibreStyles.Companion.OpenFreeMap.<get-OpenFreeMap>|<get-OpenFreeMap>(){}[0]
+    }
+}
+
+final val com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_MapLibreEngine$stableprop // com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_MapLibreEngine$stableprop|#static{}com_dauvalter_mapflare_maplibre_MapLibreEngine$stableprop[0]
+final val com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_MapLibreMaps$stableprop // com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_MapLibreMaps$stableprop|#static{}com_dauvalter_mapflare_maplibre_MapLibreMaps$stableprop[0]
+final val com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_MapLibreStyles$stableprop // com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_MapLibreStyles$stableprop|#static{}com_dauvalter_mapflare_maplibre_MapLibreStyles$stableprop[0]
+final val com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_StyleLayer_Fill$stableprop // com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_StyleLayer_Fill$stableprop|#static{}com_dauvalter_mapflare_maplibre_StyleLayer_Fill$stableprop[0]
+final val com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_StyleLayer_Line$stableprop // com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_StyleLayer_Line$stableprop|#static{}com_dauvalter_mapflare_maplibre_StyleLayer_Line$stableprop[0]
+final val com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_StyleLayer_Markers$stableprop // com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_StyleLayer_Markers$stableprop|#static{}com_dauvalter_mapflare_maplibre_StyleLayer_Markers$stableprop[0]
+final val com.dauvalter.mapflare.maplibre/nativeMap // com.dauvalter.mapflare.maplibre/nativeMap|@com.dauvalter.mapflare.maplibre.MapLibreEngine{}nativeMap[0]
+    final fun (com.dauvalter.mapflare.maplibre/MapLibreEngine).<get-nativeMap>(): swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre/MLNMapView // com.dauvalter.mapflare.maplibre/nativeMap.<get-nativeMap>|<get-nativeMap>@com.dauvalter.mapflare.maplibre.MapLibreEngine(){}[0]
+
+final fun com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_MapLibreEngine$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_MapLibreEngine$stableprop_getter|com_dauvalter_mapflare_maplibre_MapLibreEngine$stableprop_getter(){}[0]
+final fun com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_MapLibreMaps$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_MapLibreMaps$stableprop_getter|com_dauvalter_mapflare_maplibre_MapLibreMaps$stableprop_getter(){}[0]
+final fun com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_MapLibreStyles$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_MapLibreStyles$stableprop_getter|com_dauvalter_mapflare_maplibre_MapLibreStyles$stableprop_getter(){}[0]
+final fun com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_StyleLayer_Fill$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_StyleLayer_Fill$stableprop_getter|com_dauvalter_mapflare_maplibre_StyleLayer_Fill$stableprop_getter(){}[0]
+final fun com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_StyleLayer_Line$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_StyleLayer_Line$stableprop_getter|com_dauvalter_mapflare_maplibre_StyleLayer_Line$stableprop_getter(){}[0]
+final fun com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_StyleLayer_Markers$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.maplibre/com_dauvalter_mapflare_maplibre_StyleLayer_Markers$stableprop_getter|com_dauvalter_mapflare_maplibre_StyleLayer_Markers$stableprop_getter(){}[0]

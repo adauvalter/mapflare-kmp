@@ -1,0 +1,354 @@
+@file:OptIn(ExperimentalForeignApi::class)
+
+package com.dauvalter.mapflare.google
+
+import com.dauvalter.mapflare.compose.toUIImage
+import com.dauvalter.mapflare.core.CameraPosition
+import com.dauvalter.mapflare.core.CameraUpdate
+import com.dauvalter.mapflare.core.LatLng
+import com.dauvalter.mapflare.core.LineDash
+import com.dauvalter.mapflare.core.MapColor
+import com.dauvalter.mapflare.core.MapColorScheme
+import com.dauvalter.mapflare.core.MapEngine
+import com.dauvalter.mapflare.core.MapEngineListener
+import com.dauvalter.mapflare.core.MapObject
+import com.dauvalter.mapflare.core.MapSettings
+import com.dauvalter.mapflare.core.MapType
+import com.dauvalter.mapflare.core.MarkerIcon
+import com.dauvalter.mapflare.core.MarkerImageCache
+import com.dauvalter.mapflare.core.ScreenPoint
+import kotlinx.cinterop.CValue
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCSignatureOverride
+import kotlinx.cinterop.useContents
+import kotlinx.coroutines.suspendCancellableCoroutine
+import platform.CoreGraphics.CGPointMake
+import platform.CoreLocation.CLLocationCoordinate2D
+import platform.CoreLocation.CLLocationCoordinate2DMake
+import platform.Foundation.NSNumber
+import platform.QuartzCore.CATransaction
+import platform.UIKit.UIColor
+import platform.UIKit.UIUserInterfaceStyle
+import platform.darwin.NSObject
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSCameraPosition
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSCameraUpdate
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSCoordinateBounds
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSLengthKind
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSMapView
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSMapViewDelegateProtocol
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSMarker
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSMutablePath
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSOverlay
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSPath
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSPolygon
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSPolyline
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSStrokeStyle
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSStyleSpans
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.animateWithCameraUpdate
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.kGMSTypeHybrid
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.kGMSTypeNormal
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.kGMSTypeSatellite
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.kGMSTypeTerrain
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.lengthOfKind
+import kotlin.coroutines.resume
+import kotlin.math.abs
+import kotlin.math.pow
+
+/** @property nativeMap The native map, for anything the common API does not cover. Its delegate is taken. */
+public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapView) : MapEngine {
+    private val mapView = nativeMap
+    private var listener: MapEngineListener? = null
+    private val overlays = HashMap<String, GMSOverlay>()
+    private val images = MarkerImageCache { it.toUIImage() }
+    private val clickableMarkers = HashSet<String>()
+    private val dashedLines = HashMap<String, MapObject.Polyline>()
+    private var dashZoom = mapView.camera.zoom.toDouble()
+
+    /** What is on screen now. During an animation `mapView.camera` may already be the destination. */
+    private var visibleCamera: GMSCameraPosition = mapView.camera
+
+    // The map holds it weakly.
+    private val delegate = MapDelegate(this)
+
+    init {
+        mapView.delegate = delegate
+    }
+
+    override val cameraPosition: CameraPosition get() = mapView.camera.toCore()
+
+    override fun setListener(listener: MapEngineListener?) {
+        this.listener = listener
+    }
+
+    override fun applySettings(settings: MapSettings) {
+        mapView.mapType = when (settings.mapType) {
+            MapType.Standard -> kGMSTypeNormal
+            MapType.Satellite -> kGMSTypeSatellite
+            MapType.Hybrid -> kGMSTypeHybrid
+            MapType.Terrain -> kGMSTypeTerrain
+        }
+        mapView.overrideUserInterfaceStyle = when (settings.colorScheme) {
+            MapColorScheme.System -> UIUserInterfaceStyle.UIUserInterfaceStyleUnspecified
+            MapColorScheme.Light -> UIUserInterfaceStyle.UIUserInterfaceStyleLight
+            MapColorScheme.Dark -> UIUserInterfaceStyle.UIUserInterfaceStyleDark
+        }
+        mapView.trafficEnabled = settings.isTrafficEnabled
+        with(mapView.settings) {
+            compassButton = settings.isCompassEnabled
+            scrollGestures = settings.isScrollEnabled
+            zoomGestures = settings.isZoomEnabled
+            rotateGestures = settings.isRotateEnabled
+            tiltGestures = settings.isTiltEnabled
+        }
+    }
+
+    override fun moveCamera(update: CameraUpdate) {
+        mapView.moveCamera(update.toGoogle())
+        refreshDashes()
+    }
+
+    override suspend fun animateCamera(update: CameraUpdate, durationMillis: Int) {
+        if (durationMillis <= 0) return moveCamera(update)
+        suspendCancellableCoroutine { continuation ->
+            CATransaction.begin()
+            CATransaction.setAnimationDuration(durationMillis / 1000.0)
+            CATransaction.setCompletionBlock { if (continuation.isActive) continuation.resume(Unit) }
+            mapView.animateWithCameraUpdate(update.toGoogle())
+            CATransaction.commit()
+            continuation.invokeOnCancellation { mapView.moveCamera(GMSCameraUpdate.setCamera(visibleCamera)) }
+        }
+    }
+
+    override fun addObject(obj: MapObject) {
+        val overlay = when (obj) {
+            is MapObject.Marker -> GMSMarker()
+            is MapObject.Polyline -> GMSPolyline()
+            is MapObject.Polygon -> GMSPolygon()
+        }
+        overlays[obj.id] = overlay
+        overlay.set(obj, old = null)
+        overlay.map = mapView
+    }
+
+    override fun updateObject(old: MapObject, new: MapObject): Unit = overlays.getValue(new.id).set(new, old)
+
+    override fun removeObject(obj: MapObject) {
+        dashedLines.remove(obj.id)
+        clickableMarkers.remove(obj.id)
+        ((obj as? MapObject.Marker)?.icon as? MarkerIcon.Image)?.let(images::release)
+        overlays.remove(obj.id)?.map = null
+    }
+
+    override fun toScreen(position: LatLng): ScreenPoint? =
+        mapView.projection.pointForCoordinate(position.toGoogle()).useContents {
+            if (x.isFinite() && y.isFinite()) ScreenPoint(x, y) else null
+        }
+
+    override fun toLatLng(point: ScreenPoint): LatLng? =
+        mapView.projection.coordinateForPoint(CGPointMake(point.x, point.y)).toCoreOrNull()
+
+    /** The SDK animates overlay changes by default, which makes a marker moved every frame lag behind. */
+    private fun GMSOverlay.set(new: MapObject, old: MapObject?) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        userData = new.id
+        zIndex = (new.zIndex * Z_INDEX_STEPS).toInt()
+        when (new) {
+            is MapObject.Marker -> (this as GMSMarker).setMarker(new, old as MapObject.Marker?)
+            is MapObject.Polyline -> (this as GMSPolyline).setLine(new, old as MapObject.Polyline?)
+            is MapObject.Polygon -> (this as GMSPolygon).setArea(new, old as MapObject.Polygon?)
+        }
+        CATransaction.commit()
+    }
+
+    private fun GMSMarker.setMarker(new: MapObject.Marker, old: MapObject.Marker?) {
+        position = new.position.toGoogle()
+        title = new.title
+        snippet = new.snippet
+        opacity = new.alpha
+        // Every marker stays tappable for the SDK, because a tap may show its callout.
+        if (new.clickable) clickableMarkers.add(new.id) else clickableMarkers.remove(new.id)
+        if (old?.icon != new.icon) {
+            when (val newIcon = new.icon) {
+                is MarkerIcon.Pin -> {
+                    icon = newIcon.color?.let { GMSMarker.markerImageWithColor(it.toUIColor()) }
+                    groundAnchor = CGPointMake(0.5, 1.0)
+                }
+
+                is MarkerIcon.Image -> {
+                    icon = images.acquire(newIcon)
+                    groundAnchor = CGPointMake(newIcon.anchor.x.toDouble(), newIcon.anchor.y.toDouble())
+                }
+            }
+            (old?.icon as? MarkerIcon.Image)?.let(images::release)
+        }
+    }
+
+    private fun GMSPolyline.setLine(new: MapObject.Polyline, old: MapObject.Polyline?) {
+        if (old?.points != new.points) path = new.points.toPath()
+        strokeColor = new.color.toUIColor()
+        strokeWidth = new.width
+        tappable = new.clickable
+        if (new.dash == null) {
+            dashedLines.remove(new.id)
+            spans = null
+        } else {
+            dashedLines[new.id] = new
+            setDashes(new)
+        }
+    }
+
+    private fun GMSPolygon.setArea(new: MapObject.Polygon, old: MapObject.Polygon?) {
+        if (old?.points != new.points) path = new.points.toPath()
+        if (old?.holes != new.holes) holes = new.holes.map { it.toPath() }
+        fillColor = new.fillColor.toUIColor()
+        strokeColor = new.strokeColor.toUIColor()
+        strokeWidth = new.strokeWidth
+        tappable = new.clickable
+    }
+
+    /** The SDK measures dashes on the map, not on the screen, so their length depends on the zoom. */
+    private fun GMSPolyline.setDashes(line: MapObject.Polyline) {
+        val dash = line.dash ?: return
+        val path = path ?: return
+        val scale = projectedDashScale(
+            dash = dash,
+            pathLength = path.lengthOfKind(GMSLengthKind.kGMSLengthProjected),
+            zoom = dashZoom,
+        )
+        spans = GMSStyleSpans(
+            path = path,
+            styles = listOf(
+                GMSStrokeStyle.solidColor(line.color.toUIColor()),
+                GMSStrokeStyle.solidColor(UIColor.clearColor),
+            ),
+            lengths = listOf(NSNumber(dash.length * scale), NSNumber(dash.gap * scale)),
+            lengthKind = GMSLengthKind.kGMSLengthProjected,
+        )
+    }
+
+    private fun refreshDashes() {
+        val zoom = visibleCamera.zoom.toDouble()
+        if (abs(zoom - dashZoom) < DASH_ZOOM_STEP) return
+        dashZoom = zoom
+        for ((id, line) in dashedLines) (overlays.getValue(id) as GMSPolyline).setDashes(line)
+    }
+
+    internal fun onMoveStarted(byGesture: Boolean) {
+        listener?.onCameraMoveStarted(byGesture)
+    }
+
+    internal fun onMove(position: GMSCameraPosition) {
+        visibleCamera = position
+        refreshDashes()
+        listener?.onCameraMove(position.toCore())
+    }
+
+    internal fun onIdle(position: GMSCameraPosition) {
+        visibleCamera = position
+        listener?.onCameraIdle(position.toCore())
+    }
+
+    internal fun onTap(position: LatLng) {
+        listener?.onMapClick(position)
+    }
+
+    internal fun onLongPress(position: LatLng) {
+        listener?.onMapLongClick(position)
+    }
+
+    internal fun onMarkerTap(marker: GMSMarker) {
+        val id = marker.userData as? String ?: return
+        if (id in clickableMarkers) listener?.onObjectClick(id) else mapView.selectedMarker = marker
+    }
+
+    internal fun onShapeTap(overlay: GMSOverlay) {
+        (overlay.userData as? String)?.let { listener?.onObjectClick(it) }
+    }
+}
+
+private const val Z_INDEX_STEPS = 1000
+private const val DASH_ZOOM_STEP = 0.1
+
+/** The most dashes in one line. Each is an object in the SDK, so a long line seen closely needs a limit. */
+private const val MAX_DASHES = 2000
+
+/**
+ * Projected units per dp: the SDK's projected world is 2 units wide and 256 * 2^zoom dp. Grows
+ * when the line would otherwise get more than [MAX_DASHES].
+ */
+internal fun projectedDashScale(dash: LineDash, pathLength: Double, zoom: Double): Double {
+    val exact = 2 / (256 * 2.0.pow(zoom))
+    val smallestAllowed = pathLength / (MAX_DASHES * (dash.length + dash.gap))
+    return maxOf(exact, smallestAllowed)
+}
+
+private class MapDelegate(private val engine: GoogleMapEngine) :
+    NSObject(),
+    GMSMapViewDelegateProtocol {
+    override fun mapView(mapView: GMSMapView, willMove: Boolean) = engine.onMoveStarted(willMove)
+
+    @ObjCSignatureOverride
+    override fun mapView(mapView: GMSMapView, didChangeCameraPosition: GMSCameraPosition) =
+        engine.onMove(didChangeCameraPosition)
+
+    @ObjCSignatureOverride
+    override fun mapView(mapView: GMSMapView, idleAtCameraPosition: GMSCameraPosition) =
+        engine.onIdle(idleAtCameraPosition)
+
+    @ObjCSignatureOverride
+    override fun mapView(mapView: GMSMapView, didTapAtCoordinate: CValue<CLLocationCoordinate2D>) {
+        didTapAtCoordinate.toCoreOrNull()?.let(engine::onTap)
+    }
+
+    @ObjCSignatureOverride
+    override fun mapView(mapView: GMSMapView, didLongPressAtCoordinate: CValue<CLLocationCoordinate2D>) {
+        didLongPressAtCoordinate.toCoreOrNull()?.let(engine::onLongPress)
+    }
+
+    /** Consumed, so that the SDK does not also recentre the camera on the marker. */
+    @ObjCSignatureOverride
+    override fun mapView(mapView: GMSMapView, didTapMarker: GMSMarker): Boolean {
+        engine.onMarkerTap(didTapMarker)
+        return true
+    }
+
+    override fun mapView(mapView: GMSMapView, didTapOverlay: GMSOverlay) = engine.onShapeTap(didTapOverlay)
+}
+
+private fun CameraUpdate.toGoogle(): GMSCameraUpdate = when (this) {
+    is CameraUpdate.To -> GMSCameraUpdate.setCamera(position.toGoogle())
+
+    is CameraUpdate.Fit -> GMSCameraUpdate.fitBounds(
+        GMSCoordinateBounds(bounds.northeast.toGoogle(), bounds.southwest.toGoogle()),
+        withPadding = padding,
+    )
+}
+
+internal fun CameraPosition.toGoogle(): GMSCameraPosition = GMSCameraPosition(
+    target = target.toGoogle(),
+    zoom = zoom.toFloat(),
+    bearing = bearing,
+    viewingAngle = tilt,
+)
+
+private fun GMSCameraPosition.toCore() = CameraPosition(
+    target = target.toCoreOrNull() ?: LatLng(0.0, 0.0),
+    zoom = zoom.toDouble().coerceAtLeast(0.0),
+    bearing = bearing,
+    tilt = viewingAngle.coerceIn(0.0, 90.0),
+)
+
+private fun LatLng.toGoogle(): CValue<CLLocationCoordinate2D> = CLLocationCoordinate2DMake(latitude, longitude)
+
+/** Null for the invalid coordinates the SDK returns when a point misses the map. */
+private fun CValue<CLLocationCoordinate2D>.toCoreOrNull(): LatLng? = useContents {
+    if (latitude in -90.0..90.0 && longitude in -180.0..180.0) LatLng(latitude, longitude) else null
+}
+
+private fun List<LatLng>.toPath(): GMSPath = GMSMutablePath().also { path ->
+    forEach { path.addCoordinate(it.toGoogle()) }
+}
+
+private fun MapColor.toUIColor() =
+    UIColor(red = red / 255.0, green = green / 255.0, blue = blue / 255.0, alpha = alpha / 255.0)

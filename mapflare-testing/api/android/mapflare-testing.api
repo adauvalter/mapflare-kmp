@@ -1,0 +1,42 @@
+public final class com/dauvalter/mapflare/testing/FakeMapEngine : com/dauvalter/mapflare/core/MapEngine {
+	public static final field $stable I
+	public fun <init> (Lcom/dauvalter/mapflare/core/CameraPosition;)V
+	public fun addObject (Lcom/dauvalter/mapflare/core/MapObject;)V
+	public fun animateCamera (Lcom/dauvalter/mapflare/core/CameraUpdate;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun applySettings (Lcom/dauvalter/mapflare/core/MapSettings;)V
+	public final fun click (Ljava/lang/String;)V
+	public fun flush ()V
+	public fun getCameraPosition ()Lcom/dauvalter/mapflare/core/CameraPosition;
+	public final fun getChanges ()Ljava/util/List;
+	public final fun getLastCameraUpdate ()Lcom/dauvalter/mapflare/core/CameraUpdate;
+	public final fun getListener ()Lcom/dauvalter/mapflare/core/MapEngineListener;
+	public final fun getObjects ()Ljava/util/Map;
+	public final fun getSettings ()Lcom/dauvalter/mapflare/core/MapSettings;
+	public fun moveCamera (Lcom/dauvalter/mapflare/core/CameraUpdate;)V
+	public fun removeObject (Lcom/dauvalter/mapflare/core/MapObject;)V
+	public fun setListener (Lcom/dauvalter/mapflare/core/MapEngineListener;)V
+	public fun toLatLng (Lcom/dauvalter/mapflare/core/ScreenPoint;)Lcom/dauvalter/mapflare/core/LatLng;
+	public fun toScreen (Lcom/dauvalter/mapflare/core/LatLng;)Lcom/dauvalter/mapflare/core/ScreenPoint;
+	public fun updateObject (Lcom/dauvalter/mapflare/core/MapObject;Lcom/dauvalter/mapflare/core/MapObject;)V
+}
+
+public final class com/dauvalter/mapflare/testing/FakeMapProvider : com/dauvalter/mapflare/compose/MapProvider {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun Host (Lcom/dauvalter/mapflare/core/CameraPosition;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+	public fun getCapabilities ()Ljava/util/Set;
+	public final fun getEngine ()Lcom/dauvalter/mapflare/testing/FakeMapEngine;
+}
+
+public final class com/dauvalter/mapflare/testing/MapEngineContract {
+	public static final field $stable I
+	public fun <init> (Lkotlin/jvm/functions/Function2;)V
+	public final fun cameraPositionRoundTrips ()V
+	public final fun fitCrossesTheAntimeridian ()V
+	public final fun fitShowsTheWholeBounds ()V
+	public final fun screenPointsRoundTrip ()V
+	public final fun zoomHasTheWebMercatorScale ()V
+}
+

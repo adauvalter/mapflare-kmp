@@ -1,13 +1,13 @@
 #!/bin/sh
 # Runs the iOS tests of a provider as an app in a simulator: map views cannot be created in the bare
 # process that `iosSimulatorArm64Test` starts.
-# Usage: scripts/test-ios.sh <module, such as unimap-apple> [simulator UDID, default: the booted one]
+# Usage: scripts/test-ios.sh <module, such as mapflare-apple> [simulator UDID, default: the booted one]
 set -eu
 cd "$(dirname "$0")/.."
 module=$1
 device=${2:-booted}
-id=com.dauvalter.unimap.tests
-app=$module/build/test-app/UnimapTests.app
+id=com.dauvalter.mapflare.tests
+app=$module/build/test-app/MapflareTests.app
 
 if ! link=$(./gradlew -q ":$module:linkDebugTestIosSimulatorArm64" 2>&1); then
     echo "$link"
@@ -17,12 +17,12 @@ rm -rf "$app"
 mkdir -p "$app"
 cp "$module/build/bin/iosSimulatorArm64/debugTest/test.kexe" "$app/tests"
 # Resource bundles that Xcode would copy from Swift packages.
-if [ -d "build/kotlin/swiftPMCheckouts" ] && [ "$module" = unimap-google ]; then
+if [ -d "build/kotlin/swiftPMCheckouts" ] && [ "$module" = mapflare-google ]; then
     find build/kotlin/swiftPMCheckouts -type d -name GoogleMaps.bundle -path "*/Resources/*" -prune \
         -exec cp -R {} "$app/" \;
 fi
 # The MapLibre SDK is a dynamic framework.
-if [ "$module" = unimap-maplibre ]; then
+if [ "$module" = mapflare-maplibre ]; then
     mkdir -p "$app/Frameworks"
     framework=$(find build/kotlin/swiftPMCheckouts -type d -name MapLibre.framework -path "*simulator*" | head -1)
     cp -R "$framework" "$app/Frameworks/"

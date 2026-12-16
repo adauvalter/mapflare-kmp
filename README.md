@@ -1,6 +1,6 @@
-# Unimap
+# Mapflare
 
-[![CI](https://github.com/adauvalter/kmp-unimap/actions/workflows/ci.yml/badge.svg)](https://github.com/adauvalter/kmp-unimap/actions/workflows/ci.yml)
+[![CI](https://github.com/adauvalter/mapflare-kmp/actions/workflows/ci.yml/badge.svg)](https://github.com/adauvalter/mapflare-kmp/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 One map API for Compose Multiplatform, drawn by Google Maps, Apple Maps or MapLibre. Markers, lines, areas, clusters and the camera behave the same on each, so changing the map SDK is a change of one argument.
@@ -24,17 +24,17 @@ scope.launch { camera.animateTo(bounds, padding = 24.dp) }
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.dauvalter.unimap:unimap-maplibre:0.1.0") // Android, iOS
-            implementation("com.dauvalter.unimap:unimap-google:0.1.0") // Android, iOS
+            implementation("com.dauvalter.mapflare:mapflare-maplibre:0.1.0") // Android, iOS
+            implementation("com.dauvalter.mapflare:mapflare-google:0.1.0") // Android, iOS
         }
         iosMain.dependencies {
-            implementation("com.dauvalter.unimap:unimap-apple:0.1.0")
+            implementation("com.dauvalter.mapflare:mapflare-apple:0.1.0")
         }
     }
 }
 ```
 
-Take only the providers you need. Unimap is built with Kotlin 2.5 and Compose Multiplatform 1.13, and needs Android 7 (API 24) or iOS 16. MapLibre and Google Maps need [some setup on iOS](#maplibre-setup).
+Take only the providers you need. Mapflare is built with Kotlin 2.5 and Compose Multiplatform 1.13, and needs Android 7 (API 24) or iOS 16. MapLibre and Google Maps need [some setup on iOS](#maplibre-setup).
 
 ## Marker icons
 
@@ -69,12 +69,12 @@ Items that would overlap become one marker, the same on every SDK, and a tap on 
 
 | Module | Purpose | Targets |
 | :--- | :--- | :--- |
-| `unimap-core` | Models, `MapEngine` contract, scene diffing, hit testing. No dependencies. | Android, iOS, JVM |
-| `unimap-compose` | `MapView`, `CameraState`, `Marker`, `Polyline`, `Polygon` | Android, iOS, JVM |
-| `unimap-google` | `GoogleMaps` provider | Android, iOS 16+ |
-| `unimap-apple` | `AppleMaps` provider | iOS |
-| `unimap-maplibre` | `MapLibreMaps` provider for any vector map style | Android, iOS 16+ |
-| `unimap-testing` | `FakeMapProvider` for UI tests, `MapEngineContract` for provider authors | Android, iOS, JVM |
+| `mapflare-core` | Models, `MapEngine` contract, scene diffing, hit testing. No dependencies. | Android, iOS, JVM |
+| `mapflare-compose` | `MapView`, `CameraState`, `Marker`, `Polyline`, `Polygon` | Android, iOS, JVM |
+| `mapflare-google` | `GoogleMaps` provider | Android, iOS 16+ |
+| `mapflare-apple` | `AppleMaps` provider | iOS |
+| `mapflare-maplibre` | `MapLibreMaps` provider for any vector map style | Android, iOS 16+ |
+| `mapflare-testing` | `FakeMapProvider` for UI tests, `MapEngineContract` for provider authors | Android, iOS, JVM |
 
 ## MapLibre setup
 
@@ -112,10 +112,10 @@ The user's location, marker rotation and dragging, GeoJSON layers, map padding, 
 ## Developing
 
 ```bash
-./gradlew :unimap-core:jvmTest :unimap-compose:jvmTest :unimap-maplibre:testAndroidHostTest
-scripts/test-ios.sh unimap-apple    # needs a booted simulator
-scripts/test-ios.sh unimap-google
-scripts/test-ios.sh unimap-maplibre
+./gradlew :mapflare-core:jvmTest :mapflare-compose:jvmTest :mapflare-maplibre:testAndroidHostTest
+scripts/test-ios.sh mapflare-apple    # needs a booted simulator
+scripts/test-ios.sh mapflare-google
+scripts/test-ios.sh mapflare-maplibre
 ```
 
 Code style is checked by ktlint. `./gradlew ktlintFormat` fixes most of it, and this makes Git check every commit:

@@ -11,14 +11,14 @@ val localProperties = Properties().apply {
 }
 
 android {
-    namespace = "com.dauvalter.unimap.sample.android"
+    namespace = "com.dauvalter.mapflare.sample.android"
     compileSdk {
         version = release(libs.versions.android.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
         }
     }
     defaultConfig {
-        applicationId = "com.dauvalter.unimap.sample"
+        applicationId = "com.dauvalter.mapflare.sample"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.compileSdk.get().toInt()
         versionCode = 1

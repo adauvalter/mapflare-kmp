@@ -38,12 +38,12 @@ subprojects {
 }
 
 val libraries = mapOf(
-    "unimap-core" to "Map models, the engine contract, scene diffing and clustering without dependencies",
-    "unimap-compose" to "One Compose Multiplatform map API for several map SDKs",
-    "unimap-google" to "Google Maps provider for Unimap on Android and iOS",
-    "unimap-apple" to "Apple Maps provider for Unimap on iOS",
-    "unimap-maplibre" to "MapLibre provider for Unimap on Android and iOS",
-    "unimap-testing" to "A fake map for UI tests and checks for authors of Unimap providers",
+    "mapflare-core" to "Map models, the engine contract, scene diffing and clustering without dependencies",
+    "mapflare-compose" to "One Compose Multiplatform map API for several map SDKs",
+    "mapflare-google" to "Google Maps provider for Mapflare on Android and iOS",
+    "mapflare-apple" to "Apple Maps provider for Mapflare on iOS",
+    "mapflare-maplibre" to "MapLibre provider for Mapflare on Android and iOS",
+    "mapflare-testing" to "A fake map for UI tests and checks for authors of Mapflare providers",
 )
 
 configure(subprojects.filter { it.name in libraries }) {
@@ -56,7 +56,7 @@ configure(subprojects.filter { it.name in libraries }) {
             name = project.name
             description = libraries.getValue(project.name)
             inceptionYear = "2026"
-            url = "https://github.com/adauvalter/kmp-unimap"
+            url = "https://github.com/adauvalter/mapflare-kmp"
             licenses {
                 license {
                     name = "Apache-2.0"
@@ -72,9 +72,9 @@ configure(subprojects.filter { it.name in libraries }) {
                 }
             }
             scm {
-                url = "https://github.com/adauvalter/kmp-unimap"
-                connection = "scm:git:git://github.com/adauvalter/kmp-unimap.git"
-                developerConnection = "scm:git:ssh://git@github.com/adauvalter/kmp-unimap.git"
+                url = "https://github.com/adauvalter/mapflare-kmp"
+                connection = "scm:git:git://github.com/adauvalter/mapflare-kmp.git"
+                developerConnection = "scm:git:ssh://git@github.com/adauvalter/mapflare-kmp.git"
             }
         }
     }

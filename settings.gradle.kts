@@ -13,13 +13,13 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "kmp-unimap"
+rootProject.name = "mapflare-kmp"
 
-include(":unimap-core")
-include(":unimap-compose")
-include(":unimap-google")
-include(":unimap-apple")
-include(":unimap-maplibre")
-include(":unimap-testing")
+include(":mapflare-core")
+include(":mapflare-compose")
+include(":mapflare-google")
+include(":mapflare-apple")
+include(":mapflare-maplibre")
+include(":mapflare-testing")
 include(":sample")
 include(":sample-android")

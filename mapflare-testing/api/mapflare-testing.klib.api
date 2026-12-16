@@ -1,0 +1,66 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.dauvalter.mapflare:mapflare-testing>
+final class com.dauvalter.mapflare.testing/FakeMapEngine : com.dauvalter.mapflare.core/MapEngine { // com.dauvalter.mapflare.testing/FakeMapEngine|null[0]
+    constructor <init>(com.dauvalter.mapflare.core/CameraPosition) // com.dauvalter.mapflare.testing/FakeMapEngine.<init>|<init>(com.dauvalter.mapflare.core.CameraPosition){}[0]
+
+    final val changes // com.dauvalter.mapflare.testing/FakeMapEngine.changes|{}changes[0]
+        final fun <get-changes>(): kotlin.collections/List<kotlin/String> // com.dauvalter.mapflare.testing/FakeMapEngine.changes.<get-changes>|<get-changes>(){}[0]
+    final val objects // com.dauvalter.mapflare.testing/FakeMapEngine.objects|{}objects[0]
+        final fun <get-objects>(): kotlin.collections/Map<kotlin/String, com.dauvalter.mapflare.core/MapObject> // com.dauvalter.mapflare.testing/FakeMapEngine.objects.<get-objects>|<get-objects>(){}[0]
+
+    final var cameraPosition // com.dauvalter.mapflare.testing/FakeMapEngine.cameraPosition|{}cameraPosition[0]
+        final fun <get-cameraPosition>(): com.dauvalter.mapflare.core/CameraPosition // com.dauvalter.mapflare.testing/FakeMapEngine.cameraPosition.<get-cameraPosition>|<get-cameraPosition>(){}[0]
+    final var lastCameraUpdate // com.dauvalter.mapflare.testing/FakeMapEngine.lastCameraUpdate|{}lastCameraUpdate[0]
+        final fun <get-lastCameraUpdate>(): com.dauvalter.mapflare.core/CameraUpdate? // com.dauvalter.mapflare.testing/FakeMapEngine.lastCameraUpdate.<get-lastCameraUpdate>|<get-lastCameraUpdate>(){}[0]
+    final var listener // com.dauvalter.mapflare.testing/FakeMapEngine.listener|{}listener[0]
+        final fun <get-listener>(): com.dauvalter.mapflare.core/MapEngineListener? // com.dauvalter.mapflare.testing/FakeMapEngine.listener.<get-listener>|<get-listener>(){}[0]
+    final var settings // com.dauvalter.mapflare.testing/FakeMapEngine.settings|{}settings[0]
+        final fun <get-settings>(): com.dauvalter.mapflare.core/MapSettings? // com.dauvalter.mapflare.testing/FakeMapEngine.settings.<get-settings>|<get-settings>(){}[0]
+
+    final fun addObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.testing/FakeMapEngine.addObject|addObject(com.dauvalter.mapflare.core.MapObject){}[0]
+    final fun applySettings(com.dauvalter.mapflare.core/MapSettings) // com.dauvalter.mapflare.testing/FakeMapEngine.applySettings|applySettings(com.dauvalter.mapflare.core.MapSettings){}[0]
+    final fun click(kotlin/String) // com.dauvalter.mapflare.testing/FakeMapEngine.click|click(kotlin.String){}[0]
+    final fun moveCamera(com.dauvalter.mapflare.core/CameraUpdate) // com.dauvalter.mapflare.testing/FakeMapEngine.moveCamera|moveCamera(com.dauvalter.mapflare.core.CameraUpdate){}[0]
+    final fun removeObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.testing/FakeMapEngine.removeObject|removeObject(com.dauvalter.mapflare.core.MapObject){}[0]
+    final fun setListener(com.dauvalter.mapflare.core/MapEngineListener?) // com.dauvalter.mapflare.testing/FakeMapEngine.setListener|setListener(com.dauvalter.mapflare.core.MapEngineListener?){}[0]
+    final fun toLatLng(com.dauvalter.mapflare.core/ScreenPoint): com.dauvalter.mapflare.core/LatLng? // com.dauvalter.mapflare.testing/FakeMapEngine.toLatLng|toLatLng(com.dauvalter.mapflare.core.ScreenPoint){}[0]
+    final fun toScreen(com.dauvalter.mapflare.core/LatLng): com.dauvalter.mapflare.core/ScreenPoint? // com.dauvalter.mapflare.testing/FakeMapEngine.toScreen|toScreen(com.dauvalter.mapflare.core.LatLng){}[0]
+    final fun updateObject(com.dauvalter.mapflare.core/MapObject, com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.testing/FakeMapEngine.updateObject|updateObject(com.dauvalter.mapflare.core.MapObject;com.dauvalter.mapflare.core.MapObject){}[0]
+    final suspend fun animateCamera(com.dauvalter.mapflare.core/CameraUpdate, kotlin/Int) // com.dauvalter.mapflare.testing/FakeMapEngine.animateCamera|animateCamera(com.dauvalter.mapflare.core.CameraUpdate;kotlin.Int){}[0]
+}
+
+final class com.dauvalter.mapflare.testing/FakeMapProvider : com.dauvalter.mapflare.compose/MapProvider { // com.dauvalter.mapflare.testing/FakeMapProvider|null[0]
+    constructor <init>(kotlin.collections/Set<com.dauvalter.mapflare.core/MapCapability> = ...) // com.dauvalter.mapflare.testing/FakeMapProvider.<init>|<init>(kotlin.collections.Set<com.dauvalter.mapflare.core.MapCapability>){}[0]
+
+    final val capabilities // com.dauvalter.mapflare.testing/FakeMapProvider.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): kotlin.collections/Set<com.dauvalter.mapflare.core/MapCapability> // com.dauvalter.mapflare.testing/FakeMapProvider.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+
+    final var engine // com.dauvalter.mapflare.testing/FakeMapProvider.engine|{}engine[0]
+        final fun <get-engine>(): com.dauvalter.mapflare.testing/FakeMapEngine? // com.dauvalter.mapflare.testing/FakeMapProvider.engine.<get-engine>|<get-engine>(){}[0]
+
+    final fun Host(com.dauvalter.mapflare.core/CameraPosition, androidx.compose.ui/Modifier, kotlin/Function1<com.dauvalter.mapflare.core/MapEngine, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // com.dauvalter.mapflare.testing/FakeMapProvider.Host|Host(com.dauvalter.mapflare.core.CameraPosition;androidx.compose.ui.Modifier;kotlin.Function1<com.dauvalter.mapflare.core.MapEngine,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+}
+
+final class com.dauvalter.mapflare.testing/MapEngineContract { // com.dauvalter.mapflare.testing/MapEngineContract|null[0]
+    constructor <init>(kotlin/Function2<kotlin/Double, kotlin/Double, com.dauvalter.mapflare.core/MapEngine>) // com.dauvalter.mapflare.testing/MapEngineContract.<init>|<init>(kotlin.Function2<kotlin.Double,kotlin.Double,com.dauvalter.mapflare.core.MapEngine>){}[0]
+
+    final fun cameraPositionRoundTrips() // com.dauvalter.mapflare.testing/MapEngineContract.cameraPositionRoundTrips|cameraPositionRoundTrips(){}[0]
+    final fun fitCrossesTheAntimeridian() // com.dauvalter.mapflare.testing/MapEngineContract.fitCrossesTheAntimeridian|fitCrossesTheAntimeridian(){}[0]
+    final fun fitShowsTheWholeBounds() // com.dauvalter.mapflare.testing/MapEngineContract.fitShowsTheWholeBounds|fitShowsTheWholeBounds(){}[0]
+    final fun screenPointsRoundTrip() // com.dauvalter.mapflare.testing/MapEngineContract.screenPointsRoundTrip|screenPointsRoundTrip(){}[0]
+    final fun zoomHasTheWebMercatorScale() // com.dauvalter.mapflare.testing/MapEngineContract.zoomHasTheWebMercatorScale|zoomHasTheWebMercatorScale(){}[0]
+}
+
+final val com.dauvalter.mapflare.testing/com_dauvalter_mapflare_testing_FakeMapEngine$stableprop // com.dauvalter.mapflare.testing/com_dauvalter_mapflare_testing_FakeMapEngine$stableprop|#static{}com_dauvalter_mapflare_testing_FakeMapEngine$stableprop[0]
+final val com.dauvalter.mapflare.testing/com_dauvalter_mapflare_testing_FakeMapProvider$stableprop // com.dauvalter.mapflare.testing/com_dauvalter_mapflare_testing_FakeMapProvider$stableprop|#static{}com_dauvalter_mapflare_testing_FakeMapProvider$stableprop[0]
+final val com.dauvalter.mapflare.testing/com_dauvalter_mapflare_testing_MapEngineContract$stableprop // com.dauvalter.mapflare.testing/com_dauvalter_mapflare_testing_MapEngineContract$stableprop|#static{}com_dauvalter_mapflare_testing_MapEngineContract$stableprop[0]
+
+final fun com.dauvalter.mapflare.testing/com_dauvalter_mapflare_testing_FakeMapEngine$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.testing/com_dauvalter_mapflare_testing_FakeMapEngine$stableprop_getter|com_dauvalter_mapflare_testing_FakeMapEngine$stableprop_getter(){}[0]
+final fun com.dauvalter.mapflare.testing/com_dauvalter_mapflare_testing_FakeMapProvider$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.testing/com_dauvalter_mapflare_testing_FakeMapProvider$stableprop_getter|com_dauvalter_mapflare_testing_FakeMapProvider$stableprop_getter(){}[0]
+final fun com.dauvalter.mapflare.testing/com_dauvalter_mapflare_testing_MapEngineContract$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.testing/com_dauvalter_mapflare_testing_MapEngineContract$stableprop_getter|com_dauvalter_mapflare_testing_MapEngineContract$stableprop_getter(){}[0]

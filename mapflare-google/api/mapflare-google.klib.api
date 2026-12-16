@@ -1,0 +1,38 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <com.dauvalter.mapflare:mapflare-google>
+final class com.dauvalter.mapflare.google/GoogleMapEngine : com.dauvalter.mapflare.core/MapEngine { // com.dauvalter.mapflare.google/GoogleMapEngine|null[0]
+    final val cameraPosition // com.dauvalter.mapflare.google/GoogleMapEngine.cameraPosition|{}cameraPosition[0]
+        final fun <get-cameraPosition>(): com.dauvalter.mapflare.core/CameraPosition // com.dauvalter.mapflare.google/GoogleMapEngine.cameraPosition.<get-cameraPosition>|<get-cameraPosition>(){}[0]
+    final val nativeMap // com.dauvalter.mapflare.google/GoogleMapEngine.nativeMap|{}nativeMap[0]
+        final fun <get-nativeMap>(): swiftPMImport.com.dauvalter.mapflare.mapflare.google/GMSMapView // com.dauvalter.mapflare.google/GoogleMapEngine.nativeMap.<get-nativeMap>|<get-nativeMap>(){}[0]
+
+    final fun addObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.google/GoogleMapEngine.addObject|addObject(com.dauvalter.mapflare.core.MapObject){}[0]
+    final fun applySettings(com.dauvalter.mapflare.core/MapSettings) // com.dauvalter.mapflare.google/GoogleMapEngine.applySettings|applySettings(com.dauvalter.mapflare.core.MapSettings){}[0]
+    final fun moveCamera(com.dauvalter.mapflare.core/CameraUpdate) // com.dauvalter.mapflare.google/GoogleMapEngine.moveCamera|moveCamera(com.dauvalter.mapflare.core.CameraUpdate){}[0]
+    final fun removeObject(com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.google/GoogleMapEngine.removeObject|removeObject(com.dauvalter.mapflare.core.MapObject){}[0]
+    final fun setListener(com.dauvalter.mapflare.core/MapEngineListener?) // com.dauvalter.mapflare.google/GoogleMapEngine.setListener|setListener(com.dauvalter.mapflare.core.MapEngineListener?){}[0]
+    final fun toLatLng(com.dauvalter.mapflare.core/ScreenPoint): com.dauvalter.mapflare.core/LatLng? // com.dauvalter.mapflare.google/GoogleMapEngine.toLatLng|toLatLng(com.dauvalter.mapflare.core.ScreenPoint){}[0]
+    final fun toScreen(com.dauvalter.mapflare.core/LatLng): com.dauvalter.mapflare.core/ScreenPoint? // com.dauvalter.mapflare.google/GoogleMapEngine.toScreen|toScreen(com.dauvalter.mapflare.core.LatLng){}[0]
+    final fun updateObject(com.dauvalter.mapflare.core/MapObject, com.dauvalter.mapflare.core/MapObject) // com.dauvalter.mapflare.google/GoogleMapEngine.updateObject|updateObject(com.dauvalter.mapflare.core.MapObject;com.dauvalter.mapflare.core.MapObject){}[0]
+    final suspend fun animateCamera(com.dauvalter.mapflare.core/CameraUpdate, kotlin/Int) // com.dauvalter.mapflare.google/GoogleMapEngine.animateCamera|animateCamera(com.dauvalter.mapflare.core.CameraUpdate;kotlin.Int){}[0]
+}
+
+final object com.dauvalter.mapflare.google/GoogleMaps : com.dauvalter.mapflare.compose/MapProvider { // com.dauvalter.mapflare.google/GoogleMaps|null[0]
+    final val capabilities // com.dauvalter.mapflare.google/GoogleMaps.capabilities|{}capabilities[0]
+        final fun <get-capabilities>(): kotlin.collections/Set<com.dauvalter.mapflare.core/MapCapability> // com.dauvalter.mapflare.google/GoogleMaps.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+
+    final fun Host(com.dauvalter.mapflare.core/CameraPosition, androidx.compose.ui/Modifier, kotlin/Function1<com.dauvalter.mapflare.core/MapEngine, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int) // com.dauvalter.mapflare.google/GoogleMaps.Host|Host(com.dauvalter.mapflare.core.CameraPosition;androidx.compose.ui.Modifier;kotlin.Function1<com.dauvalter.mapflare.core.MapEngine,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+    final fun provideApiKey(kotlin/String) // com.dauvalter.mapflare.google/GoogleMaps.provideApiKey|provideApiKey(kotlin.String){}[0]
+}
+
+final val com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMapEngine$stableprop // com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMapEngine$stableprop|#static{}com_dauvalter_mapflare_google_GoogleMapEngine$stableprop[0]
+final val com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMaps$stableprop // com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMaps$stableprop|#static{}com_dauvalter_mapflare_google_GoogleMaps$stableprop[0]
+
+final fun com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMapEngine$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMapEngine$stableprop_getter|com_dauvalter_mapflare_google_GoogleMapEngine$stableprop_getter(){}[0]
+final fun com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMaps$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMaps$stableprop_getter|com_dauvalter_mapflare_google_GoogleMaps$stableprop_getter(){}[0]

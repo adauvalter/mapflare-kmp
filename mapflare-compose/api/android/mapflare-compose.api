@@ -1,0 +1,66 @@
+public final class com/dauvalter/mapflare/compose/CameraState {
+	public static final field $stable I
+	public static final field Companion Lcom/dauvalter/mapflare/compose/CameraState$Companion;
+	public static final field DEFAULT_DURATION_MILLIS I
+	public fun <init> (Lcom/dauvalter/mapflare/core/CameraPosition;)V
+	public final fun animateTo (Lcom/dauvalter/mapflare/core/CameraPosition;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun animateTo (Lcom/dauvalter/mapflare/core/LatLng;Ljava/lang/Double;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun animateTo$default (Lcom/dauvalter/mapflare/compose/CameraState;Lcom/dauvalter/mapflare/core/CameraPosition;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun animateTo$default (Lcom/dauvalter/mapflare/compose/CameraState;Lcom/dauvalter/mapflare/core/LatLng;Ljava/lang/Double;ILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun animateTo-ziNgDLE (Lcom/dauvalter/mapflare/core/LatLngBounds;FILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun animateTo-ziNgDLE$default (Lcom/dauvalter/mapflare/compose/CameraState;Lcom/dauvalter/mapflare/core/LatLngBounds;FILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun getPosition ()Lcom/dauvalter/mapflare/core/CameraPosition;
+	public final fun isMovedByGesture ()Z
+	public final fun isMoving ()Z
+	public final fun moveTo (Lcom/dauvalter/mapflare/core/CameraPosition;)V
+	public final fun moveTo-3ABfNKs (Lcom/dauvalter/mapflare/core/LatLngBounds;F)V
+	public static synthetic fun moveTo-3ABfNKs$default (Lcom/dauvalter/mapflare/compose/CameraState;Lcom/dauvalter/mapflare/core/LatLngBounds;FILjava/lang/Object;)V
+}
+
+public final class com/dauvalter/mapflare/compose/CameraState$Companion {
+	public final fun getSaver ()Landroidx/compose/runtime/saveable/Saver;
+}
+
+public final class com/dauvalter/mapflare/compose/CameraStateKt {
+	public static final fun rememberCameraState (Lcom/dauvalter/mapflare/core/CameraPosition;Landroidx/compose/runtime/Composer;I)Lcom/dauvalter/mapflare/compose/CameraState;
+	public static final fun rememberCameraState (Lcom/dauvalter/mapflare/core/LatLng;DLandroidx/compose/runtime/Composer;II)Lcom/dauvalter/mapflare/compose/CameraState;
+}
+
+public final class com/dauvalter/mapflare/compose/ClusteringKt {
+	public static final fun ClusterMarker-t6yy7ic (Lcom/dauvalter/mapflare/compose/MapScope;Lcom/dauvalter/mapflare/core/Cluster;JJLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Clustered-gNPyAyM (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FIILkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+}
+
+public abstract interface annotation class com/dauvalter/mapflare/compose/MapDsl : java/lang/annotation/Annotation {
+}
+
+public abstract interface class com/dauvalter/mapflare/compose/MapProvider {
+	public abstract fun Host (Lcom/dauvalter/mapflare/core/CameraPosition;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun getCapabilities ()Ljava/util/Set;
+}
+
+public final class com/dauvalter/mapflare/compose/MapScope {
+	public static final field $stable I
+}
+
+public final class com/dauvalter/mapflare/compose/MapScopeKt {
+	public static final fun Marker (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Lcom/dauvalter/mapflare/core/LatLng;Lcom/dauvalter/mapflare/core/MarkerIcon$Image;Ljava/lang/String;Ljava/lang/String;FFLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Marker-Ccamzx0 (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Lcom/dauvalter/mapflare/core/LatLng;Ljava/lang/String;Ljava/lang/String;JFFLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Polygon-cm3T3N0 (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Ljava/util/List;Ljava/util/List;JJFFLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Polyline-Ik4Y2ug (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Ljava/util/List;JFLcom/dauvalter/mapflare/core/LineDash;FLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/dauvalter/mapflare/compose/MapViewKt {
+	public static final fun MapView (Lcom/dauvalter/mapflare/compose/MapProvider;Lcom/dauvalter/mapflare/compose/CameraState;Landroidx/compose/ui/Modifier;Lcom/dauvalter/mapflare/core/MapSettings;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/dauvalter/mapflare/compose/MarkerIconsKt {
+	public static final fun rememberMarkerIcon (Lcom/dauvalter/mapflare/core/MarkerAnchor;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)Lcom/dauvalter/mapflare/core/MarkerIcon$Image;
+	public static final fun rememberMarkerIcon-A12zsi8 (Landroidx/compose/ui/graphics/painter/Painter;JJLcom/dauvalter/mapflare/core/MarkerAnchor;Landroidx/compose/runtime/Composer;II)Lcom/dauvalter/mapflare/core/MarkerIcon$Image;
+	public static final fun toMarkerIcon-Z0zw9zE (Landroidx/compose/ui/graphics/painter/Painter;JJLcom/dauvalter/mapflare/core/MarkerAnchor;Landroidx/compose/ui/unit/Density;Landroidx/compose/ui/unit/LayoutDirection;)Lcom/dauvalter/mapflare/core/MarkerIcon$Image;
+}
+
+public final class com/dauvalter/mapflare/compose/NativeMapHostKt {
+	public static final fun NativeMapHost (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+

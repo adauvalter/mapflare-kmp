@@ -1,0 +1,398 @@
+public final class com/dauvalter/mapflare/core/CameraPosition {
+	public fun <init> (Lcom/dauvalter/mapflare/core/LatLng;DDD)V
+	public synthetic fun <init> (Lcom/dauvalter/mapflare/core/LatLng;DDDILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/dauvalter/mapflare/core/LatLng;
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun copy (Lcom/dauvalter/mapflare/core/LatLng;DDD)Lcom/dauvalter/mapflare/core/CameraPosition;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/CameraPosition;Lcom/dauvalter/mapflare/core/LatLng;DDDILjava/lang/Object;)Lcom/dauvalter/mapflare/core/CameraPosition;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBearing ()D
+	public final fun getTarget ()Lcom/dauvalter/mapflare/core/LatLng;
+	public final fun getTilt ()D
+	public final fun getZoom ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/dauvalter/mapflare/core/CameraUpdate {
+}
+
+public final class com/dauvalter/mapflare/core/CameraUpdate$Fit : com/dauvalter/mapflare/core/CameraUpdate {
+	public fun <init> (Lcom/dauvalter/mapflare/core/LatLngBounds;D)V
+	public synthetic fun <init> (Lcom/dauvalter/mapflare/core/LatLngBounds;DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/dauvalter/mapflare/core/LatLngBounds;
+	public final fun component2 ()D
+	public final fun copy (Lcom/dauvalter/mapflare/core/LatLngBounds;D)Lcom/dauvalter/mapflare/core/CameraUpdate$Fit;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/CameraUpdate$Fit;Lcom/dauvalter/mapflare/core/LatLngBounds;DILjava/lang/Object;)Lcom/dauvalter/mapflare/core/CameraUpdate$Fit;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBounds ()Lcom/dauvalter/mapflare/core/LatLngBounds;
+	public final fun getPadding ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/CameraUpdate$To : com/dauvalter/mapflare/core/CameraUpdate {
+	public fun <init> (Lcom/dauvalter/mapflare/core/CameraPosition;)V
+	public final fun component1 ()Lcom/dauvalter/mapflare/core/CameraPosition;
+	public final fun copy (Lcom/dauvalter/mapflare/core/CameraPosition;)Lcom/dauvalter/mapflare/core/CameraUpdate$To;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/CameraUpdate$To;Lcom/dauvalter/mapflare/core/CameraPosition;ILjava/lang/Object;)Lcom/dauvalter/mapflare/core/CameraUpdate$To;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPosition ()Lcom/dauvalter/mapflare/core/CameraPosition;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/Cluster : com/dauvalter/mapflare/core/ClusterNode {
+	public final fun getExpansionZoom ()D
+	public fun getId ()Ljava/lang/String;
+	public final fun getItems ()Ljava/util/List;
+	public fun getPosition ()Lcom/dauvalter/mapflare/core/LatLng;
+	public final fun getSize ()I
+}
+
+public final class com/dauvalter/mapflare/core/ClusterIndex {
+	public static final field Companion Lcom/dauvalter/mapflare/core/ClusterIndex$Companion;
+	public static final field DEFAULT_MAX_ZOOM I
+	public static final field DEFAULT_RADIUS D
+	public fun <init> (Ljava/util/Collection;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;DII)V
+	public synthetic fun <init> (Ljava/util/Collection;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;DIIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun query (Lcom/dauvalter/mapflare/core/ClusterViewport;)Ljava/util/List;
+}
+
+public final class com/dauvalter/mapflare/core/ClusterIndex$Companion {
+}
+
+public final class com/dauvalter/mapflare/core/ClusterItem : com/dauvalter/mapflare/core/ClusterNode {
+	public fun getId ()Ljava/lang/String;
+	public final fun getItem ()Ljava/lang/Object;
+	public fun getPosition ()Lcom/dauvalter/mapflare/core/LatLng;
+}
+
+public abstract interface class com/dauvalter/mapflare/core/ClusterNode {
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun getPosition ()Lcom/dauvalter/mapflare/core/LatLng;
+}
+
+public final class com/dauvalter/mapflare/core/ClusterViewport {
+	public static final field Companion Lcom/dauvalter/mapflare/core/ClusterViewport$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/ClusterViewport$Companion {
+	public final fun of (Lcom/dauvalter/mapflare/core/CameraPosition;DD)Lcom/dauvalter/mapflare/core/ClusterViewport;
+}
+
+public final class com/dauvalter/mapflare/core/DashesKt {
+	public static final fun cutIntoDashes (Ljava/util/List;Lcom/dauvalter/mapflare/core/LineDash;DI)Ljava/util/List;
+	public static synthetic fun cutIntoDashes$default (Ljava/util/List;Lcom/dauvalter/mapflare/core/LineDash;DIILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class com/dauvalter/mapflare/core/HitTestKt {
+	public static final fun hitTestShapes (Ljava/lang/Iterable;Lcom/dauvalter/mapflare/core/ScreenPoint;DLkotlin/jvm/functions/Function1;)Lcom/dauvalter/mapflare/core/MapObject;
+	public static synthetic fun hitTestShapes$default (Ljava/lang/Iterable;Lcom/dauvalter/mapflare/core/ScreenPoint;DLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MapObject;
+}
+
+public final class com/dauvalter/mapflare/core/LatLng {
+	public fun <init> (DD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun copy (DD)Lcom/dauvalter/mapflare/core/LatLng;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/LatLng;DDILjava/lang/Object;)Lcom/dauvalter/mapflare/core/LatLng;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLatitude ()D
+	public final fun getLongitude ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/LatLngBounds {
+	public static final field Companion Lcom/dauvalter/mapflare/core/LatLngBounds$Companion;
+	public fun <init> (Lcom/dauvalter/mapflare/core/LatLng;Lcom/dauvalter/mapflare/core/LatLng;)V
+	public final fun component1 ()Lcom/dauvalter/mapflare/core/LatLng;
+	public final fun component2 ()Lcom/dauvalter/mapflare/core/LatLng;
+	public final fun contains (Lcom/dauvalter/mapflare/core/LatLng;)Z
+	public final fun copy (Lcom/dauvalter/mapflare/core/LatLng;Lcom/dauvalter/mapflare/core/LatLng;)Lcom/dauvalter/mapflare/core/LatLngBounds;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/LatLngBounds;Lcom/dauvalter/mapflare/core/LatLng;Lcom/dauvalter/mapflare/core/LatLng;ILjava/lang/Object;)Lcom/dauvalter/mapflare/core/LatLngBounds;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCenter ()Lcom/dauvalter/mapflare/core/LatLng;
+	public final fun getCrossesAntimeridian ()Z
+	public final fun getNortheast ()Lcom/dauvalter/mapflare/core/LatLng;
+	public final fun getSouthwest ()Lcom/dauvalter/mapflare/core/LatLng;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/LatLngBounds$Companion {
+	public final fun of (Ljava/util/Collection;)Lcom/dauvalter/mapflare/core/LatLngBounds;
+}
+
+public final class com/dauvalter/mapflare/core/LineDash {
+	public fun <init> (DD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun copy (DD)Lcom/dauvalter/mapflare/core/LineDash;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/LineDash;DDILjava/lang/Object;)Lcom/dauvalter/mapflare/core/LineDash;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGap ()D
+	public final fun getLength ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/MapCapability : java/lang/Enum {
+	public static final field ExactMarkerColor Lcom/dauvalter/mapflare/core/MapCapability;
+	public static final field Satellite Lcom/dauvalter/mapflare/core/MapCapability;
+	public static final field Terrain Lcom/dauvalter/mapflare/core/MapCapability;
+	public static final field Traffic Lcom/dauvalter/mapflare/core/MapCapability;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dauvalter/mapflare/core/MapCapability;
+	public static fun values ()[Lcom/dauvalter/mapflare/core/MapCapability;
+}
+
+public final class com/dauvalter/mapflare/core/MapColor {
+	public static final synthetic fun box-impl (I)Lcom/dauvalter/mapflare/core/MapColor;
+	public static fun constructor-impl (I)I
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (ILjava/lang/Object;)Z
+	public static final fun equals-impl0 (II)Z
+	public static final fun getAlpha-impl (I)I
+	public final fun getArgb ()I
+	public static final fun getBlue-impl (I)I
+	public static final fun getGreen-impl (I)I
+	public static final fun getRed-impl (I)I
+	public fun hashCode ()I
+	public static fun hashCode-impl (I)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (I)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()I
+}
+
+public final class com/dauvalter/mapflare/core/MapColorScheme : java/lang/Enum {
+	public static final field Dark Lcom/dauvalter/mapflare/core/MapColorScheme;
+	public static final field Light Lcom/dauvalter/mapflare/core/MapColorScheme;
+	public static final field System Lcom/dauvalter/mapflare/core/MapColorScheme;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dauvalter/mapflare/core/MapColorScheme;
+	public static fun values ()[Lcom/dauvalter/mapflare/core/MapColorScheme;
+}
+
+public abstract interface class com/dauvalter/mapflare/core/MapEngine {
+	public abstract fun addObject (Lcom/dauvalter/mapflare/core/MapObject;)V
+	public abstract fun animateCamera (Lcom/dauvalter/mapflare/core/CameraUpdate;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun applySettings (Lcom/dauvalter/mapflare/core/MapSettings;)V
+	public fun flush ()V
+	public abstract fun getCameraPosition ()Lcom/dauvalter/mapflare/core/CameraPosition;
+	public abstract fun moveCamera (Lcom/dauvalter/mapflare/core/CameraUpdate;)V
+	public abstract fun removeObject (Lcom/dauvalter/mapflare/core/MapObject;)V
+	public abstract fun setListener (Lcom/dauvalter/mapflare/core/MapEngineListener;)V
+	public abstract fun toLatLng (Lcom/dauvalter/mapflare/core/ScreenPoint;)Lcom/dauvalter/mapflare/core/LatLng;
+	public abstract fun toScreen (Lcom/dauvalter/mapflare/core/LatLng;)Lcom/dauvalter/mapflare/core/ScreenPoint;
+	public abstract fun updateObject (Lcom/dauvalter/mapflare/core/MapObject;Lcom/dauvalter/mapflare/core/MapObject;)V
+}
+
+public final class com/dauvalter/mapflare/core/MapEngine$DefaultImpls {
+	public static fun flush (Lcom/dauvalter/mapflare/core/MapEngine;)V
+}
+
+public abstract interface class com/dauvalter/mapflare/core/MapEngineListener {
+	public abstract fun onCameraIdle (Lcom/dauvalter/mapflare/core/CameraPosition;)V
+	public abstract fun onCameraMove (Lcom/dauvalter/mapflare/core/CameraPosition;)V
+	public abstract fun onCameraMoveStarted (Z)V
+	public abstract fun onMapClick (Lcom/dauvalter/mapflare/core/LatLng;)V
+	public abstract fun onMapLongClick (Lcom/dauvalter/mapflare/core/LatLng;)V
+	public abstract fun onObjectClick (Ljava/lang/String;)V
+}
+
+public abstract interface class com/dauvalter/mapflare/core/MapObject {
+	public abstract fun getClickable ()Z
+	public abstract fun getId ()Ljava/lang/String;
+	public abstract fun getZIndex ()F
+}
+
+public final class com/dauvalter/mapflare/core/MapObject$Marker : com/dauvalter/mapflare/core/MapObject {
+	public fun <init> (Ljava/lang/String;Lcom/dauvalter/mapflare/core/LatLng;Ljava/lang/String;Ljava/lang/String;Lcom/dauvalter/mapflare/core/MarkerIcon;FFZ)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/dauvalter/mapflare/core/LatLng;Ljava/lang/String;Ljava/lang/String;Lcom/dauvalter/mapflare/core/MarkerIcon;FFZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/dauvalter/mapflare/core/LatLng;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Lcom/dauvalter/mapflare/core/MarkerIcon;
+	public final fun component6 ()F
+	public final fun component7 ()F
+	public final fun component8 ()Z
+	public final fun copy (Ljava/lang/String;Lcom/dauvalter/mapflare/core/LatLng;Ljava/lang/String;Ljava/lang/String;Lcom/dauvalter/mapflare/core/MarkerIcon;FFZ)Lcom/dauvalter/mapflare/core/MapObject$Marker;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/MapObject$Marker;Ljava/lang/String;Lcom/dauvalter/mapflare/core/LatLng;Ljava/lang/String;Ljava/lang/String;Lcom/dauvalter/mapflare/core/MarkerIcon;FFZILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MapObject$Marker;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlpha ()F
+	public fun getClickable ()Z
+	public final fun getIcon ()Lcom/dauvalter/mapflare/core/MarkerIcon;
+	public fun getId ()Ljava/lang/String;
+	public final fun getPosition ()Lcom/dauvalter/mapflare/core/LatLng;
+	public final fun getSnippet ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun getZIndex ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/MapObject$Polygon : com/dauvalter/mapflare/core/MapObject {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;IIDFZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;IIDFZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun component4-8AAm5QM ()I
+	public final fun component5-8AAm5QM ()I
+	public final fun component6 ()D
+	public final fun component7 ()F
+	public final fun component8 ()Z
+	public final fun copy-qkOy8d8 (Ljava/lang/String;Ljava/util/List;Ljava/util/List;IIDFZ)Lcom/dauvalter/mapflare/core/MapObject$Polygon;
+	public static synthetic fun copy-qkOy8d8$default (Lcom/dauvalter/mapflare/core/MapObject$Polygon;Ljava/lang/String;Ljava/util/List;Ljava/util/List;IIDFZILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MapObject$Polygon;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getClickable ()Z
+	public final fun getFillColor-8AAm5QM ()I
+	public final fun getHoles ()Ljava/util/List;
+	public fun getId ()Ljava/lang/String;
+	public final fun getPoints ()Ljava/util/List;
+	public final fun getStrokeColor-8AAm5QM ()I
+	public final fun getStrokeWidth ()D
+	public fun getZIndex ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/MapObject$Polyline : com/dauvalter/mapflare/core/MapObject {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;IDLcom/dauvalter/mapflare/core/LineDash;FZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;IDLcom/dauvalter/mapflare/core/LineDash;FZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3-8AAm5QM ()I
+	public final fun component4 ()D
+	public final fun component5 ()Lcom/dauvalter/mapflare/core/LineDash;
+	public final fun component6 ()F
+	public final fun component7 ()Z
+	public final fun copy-DvijwK0 (Ljava/lang/String;Ljava/util/List;IDLcom/dauvalter/mapflare/core/LineDash;FZ)Lcom/dauvalter/mapflare/core/MapObject$Polyline;
+	public static synthetic fun copy-DvijwK0$default (Lcom/dauvalter/mapflare/core/MapObject$Polyline;Ljava/lang/String;Ljava/util/List;IDLcom/dauvalter/mapflare/core/LineDash;FZILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MapObject$Polyline;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getClickable ()Z
+	public final fun getColor-8AAm5QM ()I
+	public final fun getDash ()Lcom/dauvalter/mapflare/core/LineDash;
+	public fun getId ()Ljava/lang/String;
+	public final fun getPoints ()Ljava/util/List;
+	public final fun getWidth ()D
+	public fun getZIndex ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/MapSettings {
+	public fun <init> ()V
+	public fun <init> (Lcom/dauvalter/mapflare/core/MapType;Lcom/dauvalter/mapflare/core/MapColorScheme;ZZZZZZ)V
+	public synthetic fun <init> (Lcom/dauvalter/mapflare/core/MapType;Lcom/dauvalter/mapflare/core/MapColorScheme;ZZZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/dauvalter/mapflare/core/MapType;
+	public final fun component2 ()Lcom/dauvalter/mapflare/core/MapColorScheme;
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun component7 ()Z
+	public final fun component8 ()Z
+	public final fun copy (Lcom/dauvalter/mapflare/core/MapType;Lcom/dauvalter/mapflare/core/MapColorScheme;ZZZZZZ)Lcom/dauvalter/mapflare/core/MapSettings;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/MapSettings;Lcom/dauvalter/mapflare/core/MapType;Lcom/dauvalter/mapflare/core/MapColorScheme;ZZZZZZILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MapSettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColorScheme ()Lcom/dauvalter/mapflare/core/MapColorScheme;
+	public final fun getMapType ()Lcom/dauvalter/mapflare/core/MapType;
+	public fun hashCode ()I
+	public final fun isCompassEnabled ()Z
+	public final fun isRotateEnabled ()Z
+	public final fun isScrollEnabled ()Z
+	public final fun isTiltEnabled ()Z
+	public final fun isTrafficEnabled ()Z
+	public final fun isZoomEnabled ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/MapType : java/lang/Enum {
+	public static final field Hybrid Lcom/dauvalter/mapflare/core/MapType;
+	public static final field Satellite Lcom/dauvalter/mapflare/core/MapType;
+	public static final field Standard Lcom/dauvalter/mapflare/core/MapType;
+	public static final field Terrain Lcom/dauvalter/mapflare/core/MapType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/dauvalter/mapflare/core/MapType;
+	public static fun values ()[Lcom/dauvalter/mapflare/core/MapType;
+}
+
+public final class com/dauvalter/mapflare/core/MarkerAnchor {
+	public static final field Companion Lcom/dauvalter/mapflare/core/MarkerAnchor$Companion;
+	public fun <init> (FF)V
+	public final fun component1 ()F
+	public final fun component2 ()F
+	public final fun copy (FF)Lcom/dauvalter/mapflare/core/MarkerAnchor;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/MarkerAnchor;FFILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MarkerAnchor;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getX ()F
+	public final fun getY ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/MarkerAnchor$Companion {
+	public final fun getBottomCenter ()Lcom/dauvalter/mapflare/core/MarkerAnchor;
+	public final fun getCenter ()Lcom/dauvalter/mapflare/core/MarkerAnchor;
+}
+
+public abstract interface class com/dauvalter/mapflare/core/MarkerIcon {
+}
+
+public final class com/dauvalter/mapflare/core/MarkerIcon$Image : com/dauvalter/mapflare/core/MarkerIcon {
+	public fun <init> ([IIIFLcom/dauvalter/mapflare/core/MarkerAnchor;)V
+	public synthetic fun <init> ([IIIFLcom/dauvalter/mapflare/core/MarkerAnchor;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAnchor ()Lcom/dauvalter/mapflare/core/MarkerAnchor;
+	public final fun getDensity ()F
+	public final fun getHeight ()I
+	public final fun getPixels ()[I
+	public final fun getWidth ()I
+}
+
+public final class com/dauvalter/mapflare/core/MarkerIcon$Pin : com/dauvalter/mapflare/core/MarkerIcon {
+	public fun <init> ()V
+	public synthetic fun <init> (Lcom/dauvalter/mapflare/core/MapColor;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/dauvalter/mapflare/core/MapColor;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-KWWSCtc ()Lcom/dauvalter/mapflare/core/MapColor;
+	public final fun copy-gDzwMDI (Lcom/dauvalter/mapflare/core/MapColor;)Lcom/dauvalter/mapflare/core/MarkerIcon$Pin;
+	public static synthetic fun copy-gDzwMDI$default (Lcom/dauvalter/mapflare/core/MarkerIcon$Pin;Lcom/dauvalter/mapflare/core/MapColor;ILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MarkerIcon$Pin;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-KWWSCtc ()Lcom/dauvalter/mapflare/core/MapColor;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/core/MarkerImageCache {
+	public fun <init> (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun acquire (Lcom/dauvalter/mapflare/core/MarkerIcon$Image;)Ljava/lang/Object;
+	public final fun release (Lcom/dauvalter/mapflare/core/MarkerIcon$Image;)V
+}
+
+public final class com/dauvalter/mapflare/core/SceneReconciler {
+	public fun <init> (Lcom/dauvalter/mapflare/core/MapEngine;)V
+	public final fun apply (Ljava/util/Collection;)V
+}
+
+public final class com/dauvalter/mapflare/core/ScreenPoint {
+	public fun <init> (DD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun copy (DD)Lcom/dauvalter/mapflare/core/ScreenPoint;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/core/ScreenPoint;DDILjava/lang/Object;)Lcom/dauvalter/mapflare/core/ScreenPoint;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getX ()D
+	public final fun getY ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
