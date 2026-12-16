@@ -6,6 +6,6 @@
 build
 captures
 local.properties
-iosApp/Local.xcconfig
+.env
 xcuserdata
 *.gpg

@@ -15,7 +15,7 @@ Code style is checked by ktlint. `./gradlew ktlintFormat` fixes most of it, and 
 git config core.hooksPath .githooks
 ```
 
-Android sample: put `MAPS_API_KEY=…` into `local.properties`, then run `:sample-android:installDebug`. iOS sample: put `MAPS_API_KEY = …` into `iosApp/Local.xcconfig`, then open `iosApp/iosApp.xcodeproj`.
+The samples show MapLibre and Apple Maps without any setup. For Google Maps copy `.env.example` to `.env` and put in your key, once for both platforms. Git ignores that file. Write no `#` comments into it, because Xcode reads it too. The key needs "Maps SDK for Android" and "Maps SDK for iOS" in the Google Cloud console. Then run `:sample-android:installDebug` or open `iosApp/iosApp.xcodeproj`.
 
 Compose UI tests of apps must use `androidx.compose.ui.test.v2`. The older API runs coroutines in the middle of effects, so objects can be recreated.
 

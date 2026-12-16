@@ -13,5 +13,6 @@ actual val mapProviders: Map<String, MapProvider> =
 fun mainViewController() = ComposeUIViewController {
     App()
 }.also {
-    GoogleMaps.provideApiKey(NSBundle.mainBundle.objectForInfoDictionaryKey("MapsApiKey") as String)
+    val key = NSBundle.mainBundle.objectForInfoDictionaryKey("MapsApiKey") as? String
+    GoogleMaps.provideApiKey(key.orEmpty().ifBlank { "MISSING" })
 }
