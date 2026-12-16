@@ -6,8 +6,10 @@ import com.dauvalter.unimap.core.LatLng
 import com.dauvalter.unimap.core.LineDash
 import com.dauvalter.unimap.core.MapColor
 import com.dauvalter.unimap.core.MapObject
+import com.dauvalter.unimap.core.MarkerIcon
 import com.dauvalter.unimap.testing.MapEngineContract
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectMake
 import platform.MapKit.MKMapView
 import platform.MapKit.MKMultiPolyline
@@ -16,6 +18,8 @@ import platform.MapKit.MKPolyline
 import platform.MapKit.overlays
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -87,7 +91,20 @@ class AppleMapEngineTest {
         val before = engine.mapView.annotations.single()
         engine.updateObject(marker, marker.copy(position = LatLng(1.0, 2.0)))
         assertSame(before, engine.mapView.annotations.single())
-        engine.removeObject(marker)
+        val moved = marker.copy(position = LatLng(1.0, 2.0))
+
+        fun picture() = MarkerIcon.Image(IntArray(6 * 4) { -1 }, width = 6, height = 4, density = 2f)
+        val pictured = moved.copy(icon = picture())
+        engine.updateObject(moved, pictured)
+        val annotation = engine.mapView.annotations.single() as ObjectAnnotation
+        val image = assertNotNull(annotation.image)
+        assertEquals(3.0 to 2.0, image.size.useContents { width to height })
+
+        val other = pictured.copy(icon = picture())
+        engine.updateObject(pictured, other)
+        assertSame(annotation, engine.mapView.annotations.single())
+        assertNotSame(image, annotation.image)
+        engine.removeObject(other)
         assertEquals(0, engine.mapView.annotations.size)
     }
 }

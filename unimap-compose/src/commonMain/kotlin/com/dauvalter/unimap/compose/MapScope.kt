@@ -13,6 +13,7 @@ import com.dauvalter.unimap.core.LatLng
 import com.dauvalter.unimap.core.LineDash
 import com.dauvalter.unimap.core.MapColor
 import com.dauvalter.unimap.core.MapObject
+import com.dauvalter.unimap.core.MarkerIcon
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -68,9 +69,27 @@ public fun MapScope.Marker(
     zIndex: Float = 0f,
     onClick: (() -> Unit)? = null,
 ) {
-    val pinColor = if (color == Color.Unspecified) null else color.toMapColor()
+    val pin = MarkerIcon.Pin(if (color == Color.Unspecified) null else color.toMapColor())
     MapNode(
-        MapObject.Marker(id, position, title, snippet, pinColor, alpha, zIndex, clickable = onClick != null),
+        MapObject.Marker(id, position, title, snippet, pin, alpha, zIndex, clickable = onClick != null),
+        onClick,
+    )
+}
+
+/** A marker with its own picture, see [rememberMarkerIcon]. Otherwise the same as a pin. */
+@Composable
+public fun MapScope.Marker(
+    id: String,
+    position: LatLng,
+    icon: MarkerIcon.Image,
+    title: String? = null,
+    snippet: String? = null,
+    alpha: Float = 1f,
+    zIndex: Float = 0f,
+    onClick: (() -> Unit)? = null,
+) {
+    MapNode(
+        MapObject.Marker(id, position, title, snippet, icon, alpha, zIndex, clickable = onClick != null),
         onClick,
     )
 }

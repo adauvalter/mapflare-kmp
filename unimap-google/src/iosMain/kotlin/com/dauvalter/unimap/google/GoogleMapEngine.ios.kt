@@ -2,6 +2,7 @@
 
 package com.dauvalter.unimap.google
 
+import com.dauvalter.unimap.compose.toUIImage
 import com.dauvalter.unimap.core.CameraPosition
 import com.dauvalter.unimap.core.CameraUpdate
 import com.dauvalter.unimap.core.LatLng
@@ -13,6 +14,8 @@ import com.dauvalter.unimap.core.MapEngineListener
 import com.dauvalter.unimap.core.MapObject
 import com.dauvalter.unimap.core.MapSettings
 import com.dauvalter.unimap.core.MapType
+import com.dauvalter.unimap.core.MarkerIcon
+import com.dauvalter.unimap.core.MarkerImageCache
 import com.dauvalter.unimap.core.ScreenPoint
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -55,6 +58,7 @@ import kotlin.math.pow
 public class GoogleMapEngine internal constructor(public val mapView: GMSMapView) : MapEngine {
     private var listener: MapEngineListener? = null
     private val overlays = HashMap<String, GMSOverlay>()
+    private val images = MarkerImageCache { it.toUIImage() }
     private val clickableMarkers = HashSet<String>()
     private val dashedLines = HashMap<String, MapObject.Polyline>()
     private var dashZoom = mapView.camera.zoom.toDouble()
@@ -130,6 +134,7 @@ public class GoogleMapEngine internal constructor(public val mapView: GMSMapView
     override fun removeObject(obj: MapObject) {
         dashedLines.remove(obj.id)
         clickableMarkers.remove(obj.id)
+        ((obj as? MapObject.Marker)?.icon as? MarkerIcon.Image)?.let(images::release)
         overlays.remove(obj.id)?.map = null
     }
 
@@ -162,8 +167,19 @@ public class GoogleMapEngine internal constructor(public val mapView: GMSMapView
         opacity = new.alpha
         // Every marker stays tappable for the SDK, because a tap may show its callout.
         if (new.clickable) clickableMarkers.add(new.id) else clickableMarkers.remove(new.id)
-        if (old == null || old.color != new.color) {
-            icon = new.color?.let { GMSMarker.markerImageWithColor(it.toUIColor()) }
+        if (old?.icon != new.icon) {
+            when (val newIcon = new.icon) {
+                is MarkerIcon.Pin -> {
+                    icon = newIcon.color?.let { GMSMarker.markerImageWithColor(it.toUIColor()) }
+                    groundAnchor = CGPointMake(0.5, 1.0)
+                }
+
+                is MarkerIcon.Image -> {
+                    icon = images.acquire(newIcon)
+                    groundAnchor = CGPointMake(newIcon.anchor.x.toDouble(), newIcon.anchor.y.toDouble())
+                }
+            }
+            (old?.icon as? MarkerIcon.Image)?.let(images::release)
         }
     }
 

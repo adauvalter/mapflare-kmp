@@ -2,6 +2,7 @@
 
 package com.dauvalter.unimap.apple
 
+import com.dauvalter.unimap.compose.toUIImage
 import com.dauvalter.unimap.core.CameraPosition
 import com.dauvalter.unimap.core.CameraUpdate
 import com.dauvalter.unimap.core.LatLng
@@ -12,6 +13,8 @@ import com.dauvalter.unimap.core.MapEngineListener
 import com.dauvalter.unimap.core.MapObject
 import com.dauvalter.unimap.core.MapSettings
 import com.dauvalter.unimap.core.MapType
+import com.dauvalter.unimap.core.MarkerIcon
+import com.dauvalter.unimap.core.MarkerImageCache
 import com.dauvalter.unimap.core.ScreenPoint
 import com.dauvalter.unimap.core.cutIntoDashes
 import com.dauvalter.unimap.core.hitTestShapes
@@ -55,6 +58,7 @@ import platform.UIKit.UIGestureRecognizerDelegateProtocol
 import platform.UIKit.UIGestureRecognizerStateBegan
 import platform.UIKit.UIGestureRecognizerStateChanged
 import platform.UIKit.UIGestureRecognizerStateEnded
+import platform.UIKit.UIImage
 import platform.UIKit.UILongPressGestureRecognizer
 import platform.UIKit.UITapGestureRecognizer
 import platform.UIKit.UIUserInterfaceStyle
@@ -72,6 +76,7 @@ public class AppleMapEngine internal constructor(public val mapView: MKMapView) 
     private class Shape(var obj: MapObject, var overlays: List<MKOverlayProtocol>)
 
     private var listener: MapEngineListener? = null
+    private val images = MarkerImageCache { it.toUIImage() }
     private val annotations = HashMap<String, ObjectAnnotation>()
 
     /** In drawing order, the same as the map's own overlay list. */
@@ -156,7 +161,7 @@ public class AppleMapEngine internal constructor(public val mapView: MKMapView) 
     override fun addObject(obj: MapObject) {
         when (obj) {
             is MapObject.Marker -> {
-                val annotation = ObjectAnnotation(obj)
+                val annotation = ObjectAnnotation(obj, (obj.icon as? MarkerIcon.Image)?.let(images::acquire))
                 annotations[obj.id] = annotation
                 mapView.addAnnotation(annotation)
             }
@@ -167,9 +172,7 @@ public class AppleMapEngine internal constructor(public val mapView: MKMapView) 
 
     override fun updateObject(old: MapObject, new: MapObject) {
         if (new is MapObject.Marker) {
-            val annotation = annotations.getValue(new.id)
-            annotation.update(new)
-            (mapView.viewForAnnotation(annotation) as? MKMarkerAnnotationView)?.style(new)
+            updateMarker(old as MapObject.Marker, new)
             return
         }
         val shape = shapes.first { it.obj.id == new.id }
@@ -188,9 +191,26 @@ public class AppleMapEngine internal constructor(public val mapView: MKMapView) 
         }
     }
 
+    private fun updateMarker(old: MapObject.Marker, new: MapObject.Marker) {
+        if ((old.icon is MarkerIcon.Image) != (new.icon is MarkerIcon.Image)) {
+            // A pin and a picture are different kinds of view.
+            removeObject(old)
+            addObject(new)
+            return
+        }
+        val annotation = annotations.getValue(new.id)
+        if (old.icon != new.icon) {
+            annotation.image = (new.icon as? MarkerIcon.Image)?.let(images::acquire)
+            (old.icon as? MarkerIcon.Image)?.let(images::release)
+        }
+        annotation.update(new)
+        mapView.viewForAnnotation(annotation)?.style(annotation)
+    }
+
     override fun removeObject(obj: MapObject) {
         if (obj is MapObject.Marker) {
             annotations.remove(obj.id)?.let(mapView::removeAnnotation)
+            (obj.icon as? MarkerIcon.Image)?.let(images::release)
         } else {
             val index = shapes.indexOfFirst { it.obj.id == obj.id }
             if (index >= 0) shapes.removeAt(index).overlays.forEach(mapView::removeOverlay)
@@ -307,10 +327,12 @@ public class AppleMapEngine internal constructor(public val mapView: MKMapView) 
     }
 
     internal fun viewFor(annotation: ObjectAnnotation): MKAnnotationView {
-        val view = mapView.dequeueReusableAnnotationViewWithIdentifier(MARKER_REUSE_ID) as? MKMarkerAnnotationView
-            ?: MKMarkerAnnotationView(annotation, MARKER_REUSE_ID)
+        val isPin = annotation.image == null
+        val reuseId = if (isPin) PIN_REUSE_ID else IMAGE_REUSE_ID
+        val view = mapView.dequeueReusableAnnotationViewWithIdentifier(reuseId)
+            ?: if (isPin) MKMarkerAnnotationView(annotation, reuseId) else MKAnnotationView(annotation, reuseId)
         view.annotation = annotation
-        view.style(annotation.obj)
+        view.style(annotation)
         return view
     }
 
@@ -336,9 +358,11 @@ public class AppleMapEngine internal constructor(public val mapView: MKMapView) 
     }
 }
 
-private const val MARKER_REUSE_ID = "unimap-marker"
+private const val PIN_REUSE_ID = "unimap-pin"
+private const val IMAGE_REUSE_ID = "unimap-image"
 
-internal class ObjectAnnotation(obj: MapObject.Marker) : MKPointAnnotation() {
+/** @property image The picture of a marker that is not a pin. */
+internal class ObjectAnnotation(obj: MapObject.Marker, var image: UIImage?) : MKPointAnnotation() {
     var obj: MapObject.Marker = obj
         private set
 
@@ -354,8 +378,20 @@ internal class ObjectAnnotation(obj: MapObject.Marker) : MKPointAnnotation() {
     }
 }
 
-private fun MKMarkerAnnotationView.style(marker: MapObject.Marker) {
-    markerTintColor = marker.color?.toUIColor()
+private fun MKAnnotationView.style(annotation: ObjectAnnotation) {
+    val marker = annotation.obj
+    when (val icon = marker.icon) {
+        is MarkerIcon.Pin -> (this as MKMarkerAnnotationView).markerTintColor = icon.color?.toUIColor()
+
+        is MarkerIcon.Image -> {
+            image = annotation.image
+            // MapKit puts the centre of the view on the position.
+            centerOffset = CGPointMake(
+                (0.5 - icon.anchor.x) * icon.width / icon.density,
+                (0.5 - icon.anchor.y) * icon.height / icon.density,
+            )
+        }
+    }
     alpha = marker.alpha.toDouble()
     zPriority = marker.zIndex
     canShowCallout = !marker.clickable && marker.title != null

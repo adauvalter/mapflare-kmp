@@ -8,6 +8,8 @@ import com.dauvalter.unimap.core.LatLng
 import com.dauvalter.unimap.core.LineDash
 import com.dauvalter.unimap.core.MapColor
 import com.dauvalter.unimap.core.MapObject
+import com.dauvalter.unimap.core.MarkerAnchor
+import com.dauvalter.unimap.core.MarkerIcon
 import com.dauvalter.unimap.testing.MapEngineContract
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.CoreGraphics.CGRectMake
@@ -64,7 +66,7 @@ class GoogleMapEngineTest {
         engine.moveCamera(CameraUpdate.To(CameraPosition(berlin, zoom = 12.0)))
         val points = listOf(berlin, LatLng(52.53, 13.41), LatLng(52.50, 13.45))
         val white = MapColor(-1)
-        val marker = MapObject.Marker("marker", berlin, title = "Berlin", color = white)
+        val marker = MapObject.Marker("marker", berlin, title = "Berlin", icon = MarkerIcon.Pin(white))
         val line = MapObject.Polyline("line", points, white, 4.0, LineDash(8.0, 6.0))
         val area = MapObject.Polygon(
             "area",
@@ -75,11 +77,13 @@ class GoogleMapEngineTest {
             strokeWidth = 1.0,
         )
         for (obj in listOf(marker, line, area)) engine.addObject(obj)
-        engine.updateObject(marker, marker.copy(position = points[1], color = null))
+        val picture = MarkerIcon.Image(IntArray(6 * 4) { -1 }, width = 6, height = 4, density = 2f, MarkerAnchor.Center)
+        val pictured = marker.copy(position = points[1], icon = picture)
+        engine.updateObject(marker, pictured)
         engine.updateObject(line, line.copy(dash = null))
         engine.updateObject(area, area.copy(holes = emptyList()))
         // Reaches the dash refresh with and without dashed lines.
         engine.moveCamera(CameraUpdate.To(CameraPosition(berlin, zoom = 15.0)))
-        for (obj in listOf(marker, line, area)) engine.removeObject(obj)
+        for (obj in listOf(pictured, line, area)) engine.removeObject(obj)
     }
 }

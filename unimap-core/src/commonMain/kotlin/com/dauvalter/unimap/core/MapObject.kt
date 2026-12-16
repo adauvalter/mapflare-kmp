@@ -20,16 +20,12 @@ public sealed interface MapObject {
     public val zIndex: Float
     public val clickable: Boolean
 
-    /**
-     * @property color Tint of the default pin. Without
-     * [MapCapability.ExactMarkerColor] only its hue counts.
-     */
     public data class Marker(
         override val id: String,
         val position: LatLng,
         val title: String? = null,
         val snippet: String? = null,
-        val color: MapColor? = null,
+        val icon: MarkerIcon = MarkerIcon.Pin(),
         val alpha: Float = 1f,
         override val zIndex: Float = 0f,
         override val clickable: Boolean = false,

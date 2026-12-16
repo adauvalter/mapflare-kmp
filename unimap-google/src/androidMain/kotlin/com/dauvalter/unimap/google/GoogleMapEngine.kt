@@ -1,18 +1,20 @@
 package com.dauvalter.unimap.google
 
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Point
 import com.dauvalter.unimap.core.CameraPosition
 import com.dauvalter.unimap.core.CameraUpdate
 import com.dauvalter.unimap.core.LatLng
 import com.dauvalter.unimap.core.LineDash
-import com.dauvalter.unimap.core.MapColor
 import com.dauvalter.unimap.core.MapColorScheme
 import com.dauvalter.unimap.core.MapEngine
 import com.dauvalter.unimap.core.MapEngineListener
 import com.dauvalter.unimap.core.MapObject
 import com.dauvalter.unimap.core.MapSettings
 import com.dauvalter.unimap.core.MapType
+import com.dauvalter.unimap.core.MarkerIcon
+import com.dauvalter.unimap.core.MarkerImageCache
 import com.dauvalter.unimap.core.ScreenPoint
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -35,6 +37,7 @@ import kotlin.math.roundToInt
 /** @property map The native map, for anything the common API does not cover. */
 public class GoogleMapEngine internal constructor(public val map: GoogleMap, private val density: Float) : MapEngine {
     private val natives = HashMap<String, Any>()
+    private val images = MarkerImageCache { it.toDescriptor() }
 
     override val cameraPosition: CameraPosition get() = map.cameraPosition.toCore()
 
@@ -135,6 +138,7 @@ public class GoogleMapEngine internal constructor(public val map: GoogleMap, pri
     }
 
     override fun removeObject(obj: MapObject) {
+        ((obj as? MapObject.Marker)?.icon as? MarkerIcon.Image)?.let(images::release)
         when (val native = natives.remove(obj.id)) {
             is Marker -> native.remove()
             is Polyline -> native.remove()
@@ -158,7 +162,20 @@ public class GoogleMapEngine internal constructor(public val map: GoogleMap, pri
         snippet = new.snippet
         alpha = new.alpha
         zIndex = new.zIndex
-        if (old == null || old.color != new.color) setIcon(new.color.toPin())
+        if (old?.icon != new.icon) {
+            when (val icon = new.icon) {
+                is MarkerIcon.Pin -> {
+                    setIcon(icon.toDescriptor())
+                    setAnchor(0.5f, 1f)
+                }
+
+                is MarkerIcon.Image -> {
+                    setIcon(images.acquire(icon))
+                    setAnchor(icon.anchor.x, icon.anchor.y)
+                }
+            }
+            (old?.icon as? MarkerIcon.Image)?.let(images::release)
+        }
         if (isInfoWindowShown) showInfoWindow()
     }
 
@@ -183,6 +200,20 @@ public class GoogleMapEngine internal constructor(public val map: GoogleMap, pri
         isClickable = new.clickable
     }
 
+    /** The SDK shows a bitmap pixel for pixel, so one made for another density is scaled. */
+    private fun MarkerIcon.Image.toDescriptor(): BitmapDescriptor {
+        val bitmap = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
+        val scale = this@GoogleMapEngine.density / density
+        val sized = if (scale == 1f) {
+            bitmap
+        } else {
+            bitmap.scale((width * scale).roundToInt().coerceAtLeast(1), (height * scale).roundToInt().coerceAtLeast(1))
+        }
+        return BitmapDescriptorFactory.fromBitmap(sized)
+    }
+
+    private fun Bitmap.scale(width: Int, height: Int) = Bitmap.createScaledBitmap(this, width, height, true)
+
     private fun LineDash.toPattern(): List<PatternItem> = listOf(Dash(length.toPx()), Gap(gap.toPx()))
 
     private fun Double.toPx(): Float = (this * density).toFloat()
@@ -198,10 +229,10 @@ public class GoogleMapEngine internal constructor(public val map: GoogleMap, pri
 }
 
 /** The stock pin can only be recoloured by hue. */
-private fun MapColor?.toPin(): BitmapDescriptor {
-    if (this == null) return BitmapDescriptorFactory.defaultMarker()
+private fun MarkerIcon.Pin.toDescriptor(): BitmapDescriptor {
+    val color = color ?: return BitmapDescriptorFactory.defaultMarker()
     val hsv = FloatArray(3)
-    Color.colorToHSV(argb, hsv)
+    Color.colorToHSV(color.argb, hsv)
     return BitmapDescriptorFactory.defaultMarker(hsv[0])
 }
 
