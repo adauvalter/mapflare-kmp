@@ -10,6 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import com.dauvalter.unimap.core.CameraPosition
 import com.dauvalter.unimap.core.LatLng
 import com.dauvalter.unimap.core.MapEngine
@@ -47,8 +49,21 @@ public fun MapView(
         val currentOnMapLongClick by rememberUpdatedState(onMapLongClick)
         val currentOnReady by rememberUpdatedState(onReady)
 
-        provider.Host(camera.position, modifier) { engine = it }
-        scope.content()
+        Layout(
+            content = {
+                provider.Host(camera.position, Modifier) { engine = it }
+                scope.content()
+            },
+            modifier = modifier,
+        ) { measurables, constraints ->
+            // The map comes first. Anything after it only prepares marker icons and takes no space.
+            val map = measurables.first().measure(constraints)
+            val others = measurables.drop(1).map { it.measure(Constraints()) }
+            layout(map.width, map.height) {
+                map.place(0, 0)
+                others.forEach { it.place(0, 0) }
+            }
+        }
 
         engine?.let { ready ->
             LaunchedEffect(ready, settings) { ready.applySettings(settings) }
