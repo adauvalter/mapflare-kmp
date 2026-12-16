@@ -70,6 +70,9 @@ abstract interface com.dauvalter.mapflare.core/MapEngineListener { // com.dauval
     abstract fun onMapClick(com.dauvalter.mapflare.core/LatLng) // com.dauvalter.mapflare.core/MapEngineListener.onMapClick|onMapClick(com.dauvalter.mapflare.core.LatLng){}[0]
     abstract fun onMapLongClick(com.dauvalter.mapflare.core/LatLng) // com.dauvalter.mapflare.core/MapEngineListener.onMapLongClick|onMapLongClick(com.dauvalter.mapflare.core.LatLng){}[0]
     abstract fun onObjectClick(kotlin/String) // com.dauvalter.mapflare.core/MapEngineListener.onObjectClick|onObjectClick(kotlin.String){}[0]
+    open fun onMarkerDrag(kotlin/String, com.dauvalter.mapflare.core/LatLng) // com.dauvalter.mapflare.core/MapEngineListener.onMarkerDrag|onMarkerDrag(kotlin.String;com.dauvalter.mapflare.core.LatLng){}[0]
+    open fun onMarkerDragEnd(kotlin/String, com.dauvalter.mapflare.core/LatLng) // com.dauvalter.mapflare.core/MapEngineListener.onMarkerDragEnd|onMarkerDragEnd(kotlin.String;com.dauvalter.mapflare.core.LatLng){}[0]
+    open fun onMarkerDragStart(kotlin/String) // com.dauvalter.mapflare.core/MapEngineListener.onMarkerDragStart|onMarkerDragStart(kotlin.String){}[0]
 }
 
 sealed interface <#A: kotlin/Any?> com.dauvalter.mapflare.core/ClusterNode { // com.dauvalter.mapflare.core/ClusterNode|null[0]
@@ -119,7 +122,7 @@ sealed interface com.dauvalter.mapflare.core/MapObject { // com.dauvalter.mapfla
         abstract fun <get-zIndex>(): kotlin/Float // com.dauvalter.mapflare.core/MapObject.zIndex.<get-zIndex>|<get-zIndex>(){}[0]
 
     final class Marker : com.dauvalter.mapflare.core/MapObject { // com.dauvalter.mapflare.core/MapObject.Marker|null[0]
-        constructor <init>(kotlin/String, com.dauvalter.mapflare.core/LatLng, kotlin/String? = ..., kotlin/String? = ..., com.dauvalter.mapflare.core/MarkerIcon = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Boolean = ..., kotlin/Float = ..., kotlin/Boolean = ...) // com.dauvalter.mapflare.core/MapObject.Marker.<init>|<init>(kotlin.String;com.dauvalter.mapflare.core.LatLng;kotlin.String?;kotlin.String?;com.dauvalter.mapflare.core.MarkerIcon;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;kotlin.Boolean){}[0]
+        constructor <init>(kotlin/String, com.dauvalter.mapflare.core/LatLng, kotlin/String? = ..., kotlin/String? = ..., com.dauvalter.mapflare.core/MarkerIcon = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Boolean = ..., kotlin/Float = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // com.dauvalter.mapflare.core/MapObject.Marker.<init>|<init>(kotlin.String;com.dauvalter.mapflare.core.LatLng;kotlin.String?;kotlin.String?;com.dauvalter.mapflare.core.MarkerIcon;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;kotlin.Boolean;kotlin.Boolean){}[0]
 
         final val alpha // com.dauvalter.mapflare.core/MapObject.Marker.alpha|{}alpha[0]
             final fun <get-alpha>(): kotlin/Float // com.dauvalter.mapflare.core/MapObject.Marker.alpha.<get-alpha>|<get-alpha>(){}[0]
@@ -129,6 +132,8 @@ sealed interface com.dauvalter.mapflare.core/MapObject { // com.dauvalter.mapfla
             final fun <get-icon>(): com.dauvalter.mapflare.core/MarkerIcon // com.dauvalter.mapflare.core/MapObject.Marker.icon.<get-icon>|<get-icon>(){}[0]
         final val id // com.dauvalter.mapflare.core/MapObject.Marker.id|{}id[0]
             final fun <get-id>(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Marker.id.<get-id>|<get-id>(){}[0]
+        final val isDraggable // com.dauvalter.mapflare.core/MapObject.Marker.isDraggable|{}isDraggable[0]
+            final fun <get-isDraggable>(): kotlin/Boolean // com.dauvalter.mapflare.core/MapObject.Marker.isDraggable.<get-isDraggable>|<get-isDraggable>(){}[0]
         final val isFlat // com.dauvalter.mapflare.core/MapObject.Marker.isFlat|{}isFlat[0]
             final fun <get-isFlat>(): kotlin/Boolean // com.dauvalter.mapflare.core/MapObject.Marker.isFlat.<get-isFlat>|<get-isFlat>(){}[0]
         final val position // com.dauvalter.mapflare.core/MapObject.Marker.position|{}position[0]
@@ -144,6 +149,7 @@ sealed interface com.dauvalter.mapflare.core/MapObject { // com.dauvalter.mapfla
 
         final fun component1(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Marker.component1|component1(){}[0]
         final fun component10(): kotlin/Boolean // com.dauvalter.mapflare.core/MapObject.Marker.component10|component10(){}[0]
+        final fun component11(): kotlin/Boolean // com.dauvalter.mapflare.core/MapObject.Marker.component11|component11(){}[0]
         final fun component2(): com.dauvalter.mapflare.core/LatLng // com.dauvalter.mapflare.core/MapObject.Marker.component2|component2(){}[0]
         final fun component3(): kotlin/String? // com.dauvalter.mapflare.core/MapObject.Marker.component3|component3(){}[0]
         final fun component4(): kotlin/String? // com.dauvalter.mapflare.core/MapObject.Marker.component4|component4(){}[0]
@@ -152,7 +158,7 @@ sealed interface com.dauvalter.mapflare.core/MapObject { // com.dauvalter.mapfla
         final fun component7(): kotlin/Float // com.dauvalter.mapflare.core/MapObject.Marker.component7|component7(){}[0]
         final fun component8(): kotlin/Boolean // com.dauvalter.mapflare.core/MapObject.Marker.component8|component8(){}[0]
         final fun component9(): kotlin/Float // com.dauvalter.mapflare.core/MapObject.Marker.component9|component9(){}[0]
-        final fun copy(kotlin/String = ..., com.dauvalter.mapflare.core/LatLng = ..., kotlin/String? = ..., kotlin/String? = ..., com.dauvalter.mapflare.core/MarkerIcon = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Boolean = ..., kotlin/Float = ..., kotlin/Boolean = ...): com.dauvalter.mapflare.core/MapObject.Marker // com.dauvalter.mapflare.core/MapObject.Marker.copy|copy(kotlin.String;com.dauvalter.mapflare.core.LatLng;kotlin.String?;kotlin.String?;com.dauvalter.mapflare.core.MarkerIcon;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;kotlin.Boolean){}[0]
+        final fun copy(kotlin/String = ..., com.dauvalter.mapflare.core/LatLng = ..., kotlin/String? = ..., kotlin/String? = ..., com.dauvalter.mapflare.core/MarkerIcon = ..., kotlin/Float = ..., kotlin/Float = ..., kotlin/Boolean = ..., kotlin/Float = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): com.dauvalter.mapflare.core/MapObject.Marker // com.dauvalter.mapflare.core/MapObject.Marker.copy|copy(kotlin.String;com.dauvalter.mapflare.core.LatLng;kotlin.String?;kotlin.String?;com.dauvalter.mapflare.core.MarkerIcon;kotlin.Float;kotlin.Float;kotlin.Boolean;kotlin.Float;kotlin.Boolean;kotlin.Boolean){}[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.core/MapObject.Marker.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.core/MapObject.Marker.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Marker.toString|toString(){}[0]
@@ -467,6 +473,14 @@ final class com.dauvalter.mapflare.core/MarkerAnchor { // com.dauvalter.mapflare
         final val Center // com.dauvalter.mapflare.core/MarkerAnchor.Companion.Center|{}Center[0]
             final fun <get-Center>(): com.dauvalter.mapflare.core/MarkerAnchor // com.dauvalter.mapflare.core/MarkerAnchor.Companion.Center.<get-Center>|<get-Center>(){}[0]
     }
+}
+
+final class com.dauvalter.mapflare.core/MarkerDrag { // com.dauvalter.mapflare.core/MarkerDrag|null[0]
+    constructor <init>(com.dauvalter.mapflare.core/MapEngine) // com.dauvalter.mapflare.core/MarkerDrag.<init>|<init>(com.dauvalter.mapflare.core.MapEngine){}[0]
+
+    final fun end(com.dauvalter.mapflare.core/MapEngineListener?) // com.dauvalter.mapflare.core/MarkerDrag.end|end(com.dauvalter.mapflare.core.MapEngineListener?){}[0]
+    final fun move(com.dauvalter.mapflare.core/ScreenPoint, com.dauvalter.mapflare.core/MapEngineListener?) // com.dauvalter.mapflare.core/MarkerDrag.move|move(com.dauvalter.mapflare.core.ScreenPoint;com.dauvalter.mapflare.core.MapEngineListener?){}[0]
+    final fun start(com.dauvalter.mapflare.core/MapObject.Marker, com.dauvalter.mapflare.core/ScreenPoint, com.dauvalter.mapflare.core/MapEngineListener?): kotlin/Boolean // com.dauvalter.mapflare.core/MarkerDrag.start|start(com.dauvalter.mapflare.core.MapObject.Marker;com.dauvalter.mapflare.core.ScreenPoint;com.dauvalter.mapflare.core.MapEngineListener?){}[0]
 }
 
 final class com.dauvalter.mapflare.core/SceneReconciler { // com.dauvalter.mapflare.core/SceneReconciler|null[0]

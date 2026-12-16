@@ -178,6 +178,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
         val canTurn = new.icon is MarkerIcon.Image
         rotation = if (canTurn) new.rotation.toDouble() else 0.0
         flat = canTurn && new.isFlat
+        draggable = new.isDraggable
         // Every marker stays tappable for the SDK, because a tap may show its callout.
         if (new.clickable) clickableMarkers.add(new.id) else clickableMarkers.remove(new.id)
         if (old?.icon != new.icon) {
@@ -274,6 +275,19 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
         if (id in clickableMarkers) listener?.onObjectClick(id) else mapView.selectedMarker = marker
     }
 
+    internal fun onMarkerDragStart(marker: GMSMarker) {
+        listener?.onMarkerDragStart(marker.userData as? String ?: return)
+        onMarkerDrag(marker)
+    }
+
+    internal fun onMarkerDrag(marker: GMSMarker) {
+        listener?.onMarkerDrag(marker.userData as? String ?: return, marker.position.toCoreOrNull() ?: return)
+    }
+
+    internal fun onMarkerDragEnd(marker: GMSMarker) {
+        listener?.onMarkerDragEnd(marker.userData as? String ?: return, marker.position.toCoreOrNull() ?: return)
+    }
+
     internal fun onShapeTap(overlay: GMSOverlay) {
         (overlay.userData as? String)?.let { listener?.onObjectClick(it) }
     }
@@ -326,6 +340,17 @@ private class MapDelegate(private val engine: GoogleMapEngine) :
     }
 
     override fun mapView(mapView: GMSMapView, didTapOverlay: GMSOverlay) = engine.onShapeTap(didTapOverlay)
+
+    @ObjCSignatureOverride
+    override fun mapView(mapView: GMSMapView, didBeginDraggingMarker: GMSMarker) =
+        engine.onMarkerDragStart(didBeginDraggingMarker)
+
+    @ObjCSignatureOverride
+    override fun mapView(mapView: GMSMapView, didDragMarker: GMSMarker) = engine.onMarkerDrag(didDragMarker)
+
+    @ObjCSignatureOverride
+    override fun mapView(mapView: GMSMapView, didEndDraggingMarker: GMSMarker) =
+        engine.onMarkerDragEnd(didEndDraggingMarker)
 }
 
 private fun CameraUpdate.toGoogle(): GMSCameraUpdate = when (this) {

@@ -5,6 +5,7 @@ public final class com/dauvalter/mapflare/testing/FakeMapEngine : com/dauvalter/
 	public fun animateCamera (Lcom/dauvalter/mapflare/core/CameraUpdate;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun applySettings (Lcom/dauvalter/mapflare/core/MapSettings;)V
 	public final fun click (Ljava/lang/String;)V
+	public final fun drag (Ljava/lang/String;[Lcom/dauvalter/mapflare/core/LatLng;)V
 	public fun flush ()V
 	public fun getCameraPosition ()Lcom/dauvalter/mapflare/core/CameraPosition;
 	public final fun getChanges ()Ljava/util/List;

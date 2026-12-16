@@ -27,6 +27,7 @@ public sealed interface MapObject {
      * @property isFlat Whether the marker lies on the map. It then turns and tilts with the map, and its
      * [rotation] counts from north. Otherwise it faces the viewer, and [rotation] counts from the top
      * of the view.
+     * @property isDraggable Whether a long press picks the marker up, so that it follows the finger.
      */
     public data class Marker(
         override val id: String,
@@ -39,6 +40,7 @@ public sealed interface MapObject {
         override val clickable: Boolean = false,
         val rotation: Float = 0f,
         val isFlat: Boolean = false,
+        val isDraggable: Boolean = false,
     ) : MapObject
 
     /** @property width Line width in dp. */

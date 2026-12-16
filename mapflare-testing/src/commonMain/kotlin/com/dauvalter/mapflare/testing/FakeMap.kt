@@ -113,6 +113,14 @@ public class FakeMapEngine(initialCamera: CameraPosition) : MapEngine {
 
     override fun toLatLng(point: ScreenPoint): LatLng? = null
 
+    /** Drags a marker through [path] the way a user would: nothing happens unless it is draggable. */
+    public fun drag(id: String, vararg path: LatLng) {
+        if ((mutableObjects.getValue(id) as? MapObject.Marker)?.isDraggable != true || path.isEmpty()) return
+        listener?.onMarkerDragStart(id)
+        for (position in path) listener?.onMarkerDrag(id, position)
+        listener?.onMarkerDragEnd(id, path.last())
+    }
+
     /** Taps an object the way a user would: nothing happens unless it is clickable. */
     public fun click(id: String) {
         if (mutableObjects.getValue(id).clickable) listener?.onObjectClick(id)

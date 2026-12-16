@@ -12,10 +12,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.DpSize
@@ -28,6 +31,7 @@ import com.dauvalter.mapflare.core.MapEngineListener
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.SceneReconciler
+import kotlinx.coroutines.launch
 
 /**
  * A map drawn by [provider].
@@ -60,6 +64,7 @@ public fun MapView(
         val coroutineScope = rememberCoroutineScope()
         val scope = remember { MapScope(scene, camera, coroutineScope) }
         var engine by remember { mutableStateOf<MapEngine?>(null) }
+        val haptics = LocalHapticFeedback.current
         val density = LocalDensity.current
         val padding = contentPadding.toMapPadding(LocalLayoutDirection.current)
         SideEffect { camera.setPadding(padding) }
@@ -101,6 +106,22 @@ public fun MapView(
                         override fun onMapLongClick(position: LatLng) = currentOnMapLongClick(position)
 
                         override fun onObjectClick(id: String) = scene.click(id)
+
+                        override fun onMarkerDragStart(id: String) {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            scene.dragStart(id)
+                        }
+
+                        override fun onMarkerDrag(id: String, position: LatLng) = scene.drag(id, position)
+
+                        override fun onMarkerDragEnd(id: String, position: LatLng) {
+                            val release = scene.dragEnd(id, position)
+                            coroutineScope.launch {
+                                // The first frame recomposes with the new position, the second shows it.
+                                repeat(2) { withFrameNanos {} }
+                                release()
+                            }
+                        }
                     },
                 )
                 camera.attach(ready)

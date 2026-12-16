@@ -44,8 +44,8 @@ public final class com/dauvalter/mapflare/compose/MapScope {
 }
 
 public final class com/dauvalter/mapflare/compose/MapScopeKt {
-	public static final fun Marker (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Lcom/dauvalter/mapflare/core/LatLng;Lcom/dauvalter/mapflare/core/MarkerIcon$Image;Ljava/lang/String;Ljava/lang/String;FFZFLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;III)V
-	public static final fun Marker-Ccamzx0 (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Lcom/dauvalter/mapflare/core/LatLng;Ljava/lang/String;Ljava/lang/String;JFFLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Marker (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Lcom/dauvalter/mapflare/core/LatLng;Lcom/dauvalter/mapflare/core/MarkerIcon$Image;Ljava/lang/String;Ljava/lang/String;FFZFLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;III)V
+	public static final fun Marker-kWc7xho (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Lcom/dauvalter/mapflare/core/LatLng;Ljava/lang/String;Ljava/lang/String;JFFLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;III)V
 	public static final fun Polygon-cm3T3N0 (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Ljava/util/List;Ljava/util/List;JJFFLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
 	public static final fun Polyline-Ik4Y2ug (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Ljava/util/List;JFLcom/dauvalter/mapflare/core/LineDash;FLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
 }
