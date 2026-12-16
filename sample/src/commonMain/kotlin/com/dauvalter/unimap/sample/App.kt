@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.dauvalter.unimap.compose.Clustered
 import com.dauvalter.unimap.compose.MapProvider
 import com.dauvalter.unimap.compose.MapView
 import com.dauvalter.unimap.compose.Marker
@@ -45,7 +46,11 @@ import com.dauvalter.unimap.core.MapSettings
 import com.dauvalter.unimap.core.MarkerAnchor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.random.Random
 
 /** The SDKs this platform offers, by the name on their button. */
 expect val mapProviders: Map<String, MapProvider>
@@ -79,6 +84,8 @@ fun App() {
         val scope = rememberCoroutineScope()
         var providerName by remember { mutableStateOf(mapProviders.keys.first()) }
         var dark by remember { mutableStateOf(false) }
+        var showBikes by remember { mutableStateOf(false) }
+        val bikeIcon = rememberMarkerIcon(BikePainter, DpSize(18.dp, 18.dp), anchor = MarkerAnchor.Center)
         var event by remember { mutableStateOf("Tap something") }
         var bus by remember { mutableStateOf(route.first()) }
 
@@ -111,6 +118,11 @@ fun App() {
                 if (price != null) {
                     Marker("hotel", LatLng(52.5230, 13.3880), price, onClick = { event = "Marker hotel" })
                 }
+                if (showBikes) {
+                    Clustered(bikes, id = { it.id }, position = { it.position }) { bike ->
+                        Marker(bike.id, bike.position, bikeIcon, onClick = { event = "Bike ${bike.id}" })
+                    }
+                }
                 Polyline("route", route, color = Color(0xFF1565C0), width = 6.dp, onClick = { event = "Line route" })
                 Polyline("walk", listOf(brandenburgGate, LatLng(52.5145, 13.3501)), dash = LineDash(8.0, 6.0))
                 Polygon(
@@ -130,7 +142,7 @@ fun App() {
                 with(camera.position) {
                     Text("${target.short()}, zoom ${zoom.short()}${if (camera.isMoving) ", moving" else ""}")
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = {
                         scope.launch {
                             camera.animateTo(LatLngBounds.of(route + tiergarten), padding = 48.dp)
@@ -144,6 +156,7 @@ fun App() {
                         }
                     }) { Text("Fly") }
                     Button(onClick = { dark = !dark }) { Text("Dark") }
+                    Button(onClick = { showBikes = !showBikes }) { Text("Bikes") }
                     if (mapProviders.size > 1) {
                         val names = mapProviders.keys.toList()
                         val next = names[(names.indexOf(providerName) + 1) % names.size]
@@ -177,6 +190,26 @@ private object BusPainter : Painter() {
         drawCircle(Color(0x551565C0))
         drawCircle(Color.White, radius = size.minDimension * 0.3f)
         drawCircle(Color(0xFF1565C0), radius = size.minDimension * 0.22f)
+    }
+}
+
+private class Bike(val id: String, val position: LatLng)
+
+private val bikes = Random(1).let { random ->
+    List(5000) {
+        // Denser towards the centre.
+        val distance = random.nextDouble() * random.nextDouble()
+        val angle = random.nextDouble() * 2 * PI
+        Bike("bike-$it", LatLng(52.52 + distance * 0.15 * sin(angle), 13.40 + distance * 0.25 * cos(angle)))
+    }
+}
+
+private object BikePainter : Painter() {
+    override val intrinsicSize = Size.Unspecified
+
+    override fun DrawScope.onDraw() {
+        drawCircle(Color.White)
+        drawCircle(Color(0xFFEF6C00), radius = size.minDimension * 0.38f)
     }
 }
 
