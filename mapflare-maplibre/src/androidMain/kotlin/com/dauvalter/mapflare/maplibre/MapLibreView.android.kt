@@ -3,7 +3,9 @@ package com.dauvalter.mapflare.maplibre
 import android.graphics.Bitmap
 import android.graphics.PointF
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.DisplayMetrics
+import android.view.MotionEvent
 import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -78,6 +80,9 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
     override var listener: MapLibrePlatform.Listener? = null
     private var style: Style? = null
 
+    /** Whether the finger on the map moves a marker. */
+    private var isDragging = false
+
     private val ornaments = with(map.uiSettings) {
         listOf(
             Ornament(compassMarginLeft, compassMarginTop, compassMarginRight, compassMarginBottom, ::setCompassMargins),
@@ -121,8 +126,31 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
             true
         }
         map.addOnMapLongClickListener { position ->
-            listener?.onLongPress(toScreen(position))
+            isDragging = listener?.onLongPress(toScreen(position)) ?: false
+            if (isDragging) letGoOfTheMap()
             true
+        }
+        view.setOnTouchListener { _, event -> isDragging.also { if (it) onDragTouch(event) } }
+    }
+
+    /** The SDK has seen the finger go down, so without this it would wait for the rest. */
+    private fun letGoOfTheMap() {
+        val now = SystemClock.uptimeMillis()
+        val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+        view.onTouchEvent(cancel)
+        cancel.recycle()
+        view.parent?.requestDisallowInterceptTouchEvent(true)
+    }
+
+    private fun onDragTouch(event: MotionEvent) {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_MOVE ->
+                listener?.onDrag(ScreenPoint(event.x.toDouble() / density, event.y.toDouble() / density))
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                isDragging = false
+                listener?.onDragEnd()
+            }
         }
     }
 

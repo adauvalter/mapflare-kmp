@@ -65,7 +65,12 @@ internal interface MapLibrePlatform {
 
         fun onTap(point: ScreenPoint)
 
-        fun onLongPress(point: ScreenPoint)
+        /** Returns whether it picks up a marker. [onDrag] and [onDragEnd] then get the finger, not the map. */
+        fun onLongPress(point: ScreenPoint): Boolean
+
+        fun onDrag(point: ScreenPoint)
+
+        fun onDragEnd()
     }
 }
 

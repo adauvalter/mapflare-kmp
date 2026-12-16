@@ -15,6 +15,7 @@ import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MapType
+import com.dauvalter.mapflare.core.MarkerDrag
 import com.dauvalter.mapflare.core.MarkerIcon
 import com.dauvalter.mapflare.core.MarkerImageCache
 import com.dauvalter.mapflare.core.ScreenPoint
@@ -104,8 +105,16 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
     // MapKit and UIKit hold both weakly.
     private val delegate = MapDelegate(this)
 
+    private val markerDrag = MarkerDrag(this)
+
     // MapKit reports taps on pins only.
-    private val gestures = MapTapRecognizer(mapView, ignore = ::isOnAnnotation, ::onTap, ::onLongPress)
+    private val gestures = MapTapRecognizer(
+        view = mapView,
+        onTap = ::onTap,
+        onLongPress = ::onLongPress,
+        onDrag = { markerDrag.move(it, listener) },
+        onDragEnd = { markerDrag.end(listener) },
+    )
 
     init {
         mapView.delegate = delegate
@@ -402,12 +411,13 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         listener?.onObjectClick(annotation.obj.id)
     }
 
-    private fun isOnAnnotation(point: ScreenPoint): Boolean {
+    private fun annotationAt(point: ScreenPoint): MKAnnotationView? {
         val touched = mapView.hitTest(CGPointMake(point.x, point.y), withEvent = null)
-        return generateSequence(touched) { it.superview }.any { it is MKAnnotationView }
+        return generateSequence(touched) { it.superview }.firstNotNullOfOrNull { it as? MKAnnotationView }
     }
 
     private fun onTap(tap: ScreenPoint) {
+        if (annotationAt(tap) != null) return
         val shape = hitTestShapes(shapes.map { it.obj }, tap, toScreen = ::toScreen)
         if (shape != null) {
             listener?.onObjectClick(shape.id)
@@ -416,8 +426,14 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         }
     }
 
-    private fun onLongPress(point: ScreenPoint) {
-        toLatLng(point)?.let { listener?.onMapLongClick(it) }
+    private fun onLongPress(point: ScreenPoint): Boolean {
+        val view = annotationAt(point)
+        if (view == null) {
+            toLatLng(point)?.let { listener?.onMapLongClick(it) }
+            return false
+        }
+        val marker = (view.annotation as? ObjectAnnotation)?.obj ?: return false
+        return markerDrag.start(marker, point, listener)
     }
 }
 
