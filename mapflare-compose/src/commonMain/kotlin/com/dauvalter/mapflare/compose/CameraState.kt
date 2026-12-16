@@ -81,6 +81,12 @@ public class CameraState(initialPosition: CameraPosition) {
         }
     }
 
+    /** Moves unless a gesture has come since there were [gestures] of them. */
+    internal fun follow(position: CameraPosition, gestures: Int) {
+        if (gestureCount == gestures && engine.value?.isGestureActive == true) gestureCount++
+        if (gestureCount == gestures) moveTo(position)
+    }
+
     private suspend fun animate(update: CameraUpdate, durationMillis: Int) {
         animate(awaitEngine(), update, durationMillis)
     }

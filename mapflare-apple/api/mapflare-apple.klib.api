@@ -9,6 +9,8 @@
 final class com.dauvalter.mapflare.apple/AppleMapEngine : com.dauvalter.mapflare.core/MapEngine { // com.dauvalter.mapflare.apple/AppleMapEngine|null[0]
     final val cameraPosition // com.dauvalter.mapflare.apple/AppleMapEngine.cameraPosition|{}cameraPosition[0]
         final fun <get-cameraPosition>(): com.dauvalter.mapflare.core/CameraPosition // com.dauvalter.mapflare.apple/AppleMapEngine.cameraPosition.<get-cameraPosition>|<get-cameraPosition>(){}[0]
+    final val isGestureActive // com.dauvalter.mapflare.apple/AppleMapEngine.isGestureActive|{}isGestureActive[0]
+        final fun <get-isGestureActive>(): kotlin/Boolean // com.dauvalter.mapflare.apple/AppleMapEngine.isGestureActive.<get-isGestureActive>|<get-isGestureActive>(){}[0]
     final val nativeMap // com.dauvalter.mapflare.apple/AppleMapEngine.nativeMap|{}nativeMap[0]
         final fun <get-nativeMap>(): platform.MapKit/MKMapView // com.dauvalter.mapflare.apple/AppleMapEngine.nativeMap.<get-nativeMap>|<get-nativeMap>(){}[0]
 

@@ -16,6 +16,9 @@ final class com.dauvalter.mapflare.testing/FakeMapEngine : com.dauvalter.mapflar
 
     final var cameraPosition // com.dauvalter.mapflare.testing/FakeMapEngine.cameraPosition|{}cameraPosition[0]
         final fun <get-cameraPosition>(): com.dauvalter.mapflare.core/CameraPosition // com.dauvalter.mapflare.testing/FakeMapEngine.cameraPosition.<get-cameraPosition>|<get-cameraPosition>(){}[0]
+    final var isGestureActive // com.dauvalter.mapflare.testing/FakeMapEngine.isGestureActive|{}isGestureActive[0]
+        final fun <get-isGestureActive>(): kotlin/Boolean // com.dauvalter.mapflare.testing/FakeMapEngine.isGestureActive.<get-isGestureActive>|<get-isGestureActive>(){}[0]
+        final fun <set-isGestureActive>(kotlin/Boolean) // com.dauvalter.mapflare.testing/FakeMapEngine.isGestureActive.<set-isGestureActive>|<set-isGestureActive>(kotlin.Boolean){}[0]
     final var lastCameraUpdate // com.dauvalter.mapflare.testing/FakeMapEngine.lastCameraUpdate|{}lastCameraUpdate[0]
         final fun <get-lastCameraUpdate>(): com.dauvalter.mapflare.core/CameraUpdate? // com.dauvalter.mapflare.testing/FakeMapEngine.lastCameraUpdate.<get-lastCameraUpdate>|<get-lastCameraUpdate>(){}[0]
     final var listener // com.dauvalter.mapflare.testing/FakeMapEngine.listener|{}listener[0]

@@ -50,6 +50,9 @@ public class FakeMapEngine(initialCamera: CameraPosition) : MapEngine {
     override var cameraPosition: CameraPosition = initialCamera
         private set
 
+    /** Set it to act like an SDK that tells about a gesture only when asked. */
+    override var isGestureActive: Boolean = false
+
     override fun setListener(listener: MapEngineListener?) {
         this.listener = listener
     }

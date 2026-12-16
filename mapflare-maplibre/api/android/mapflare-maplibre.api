@@ -5,6 +5,7 @@ public final class com/dauvalter/mapflare/maplibre/MapLibreEngine : com/dauvalte
 	public fun applySettings (Lcom/dauvalter/mapflare/core/MapSettings;)V
 	public fun flush ()V
 	public fun getCameraPosition ()Lcom/dauvalter/mapflare/core/CameraPosition;
+	public fun isGestureActive ()Z
 	public fun moveCamera (Lcom/dauvalter/mapflare/core/CameraUpdate;)V
 	public fun removeObject (Lcom/dauvalter/mapflare/core/MapObject;)V
 	public fun setListener (Lcom/dauvalter/mapflare/core/MapEngineListener;)V

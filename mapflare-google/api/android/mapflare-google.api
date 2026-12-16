@@ -6,6 +6,7 @@ public final class com/dauvalter/mapflare/google/GoogleMapEngine : com/dauvalter
 	public fun flush ()V
 	public fun getCameraPosition ()Lcom/dauvalter/mapflare/core/CameraPosition;
 	public final fun getNativeMap ()Lcom/google/android/gms/maps/GoogleMap;
+	public fun isGestureActive ()Z
 	public fun moveCamera (Lcom/dauvalter/mapflare/core/CameraUpdate;)V
 	public fun removeObject (Lcom/dauvalter/mapflare/core/MapObject;)V
 	public fun setListener (Lcom/dauvalter/mapflare/core/MapEngineListener;)V

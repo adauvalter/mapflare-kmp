@@ -119,21 +119,21 @@ private suspend fun CameraState.follow(shown: ShownLocation, withHeading: Boolea
     val gestures = gestureCount
     val from = position
     animateFrames(FOLLOW_START_MILLIS) { progress ->
-        if (gestureCount != gestures) return@animateFrames
         val eased = progress * progress * (3 - 2 * progress)
         val bearing = shown.heading.takeIf { withHeading } ?: from.bearing
-        moveTo(
+        follow(
             from.copy(
                 target = between(from.target, shown.position, eased),
                 zoom = from.zoom + ((zoom ?: from.zoom) - from.zoom) * eased,
                 bearing = from.bearing + turn(from.bearing, bearing) * eased,
             ),
+            gestures,
         )
     }
+    // Not from the current position: some SDKs report it a frame late.
+    val resting = from.copy(zoom = zoom ?: from.zoom)
     snapshotFlow { shown.position to shown.heading.takeIf { withHeading } }.collect { (target, heading) ->
-        if (gestureCount == gestures) {
-            moveTo(position.copy(target = target, bearing = heading ?: position.bearing))
-        }
+        follow(resting.copy(target = target, bearing = heading ?: resting.bearing), gestures)
     }
 }
 
@@ -218,7 +218,7 @@ private class UserPainter(private val color: Color, private val beam: Int?) : Pa
         if (beam != null) {
             drawArc(
                 brush = Brush.radialGradient(
-                    listOf(color.copy(alpha = color.alpha * 0.6f), color.copy(alpha = 0f)),
+                    listOf(color.copy(alpha = color.alpha * 0.9f), color.copy(alpha = 0f)),
                     radius = radius,
                 ),
                 startAngle = beam - 90f - BEAM_WIDTH / 2,

@@ -7,6 +7,12 @@ package com.dauvalter.mapflare.core
 public interface MapEngine {
     public val cameraPosition: CameraPosition
 
+    /**
+     * Whether fingers move the map right now. Needed only from SDKs whose gestures break off when the
+     * camera is moved meanwhile: the camera then lets go of the user before it moves again.
+     */
+    public val isGestureActive: Boolean get() = false
+
     public fun setListener(listener: MapEngineListener?)
 
     public fun applySettings(settings: MapSettings)
