@@ -47,6 +47,7 @@ import platform.MapKit.MKPolylineRenderer
 import platform.MapKit.insertOverlay
 import platform.MapKit.removeOverlay
 import platform.MapKit.rendererForOverlay
+import platform.QuartzCore.CACurrentMediaTime
 import platform.UIKit.UIColor
 import platform.UIKit.UIEdgeInsetsMake
 import platform.UIKit.UIGestureRecognizer
@@ -59,7 +60,11 @@ import platform.UIKit.UIView
 import platform.UIKit.UIViewAnimationOptionAllowUserInteraction
 import platform.UIKit.UIViewAnimationOptionCurveEaseInOut
 import platform.UIKit.gestureRecognizers
+import platform.darwin.DISPATCH_TIME_NOW
 import platform.darwin.NSObject
+import platform.darwin.dispatch_after
+import platform.darwin.dispatch_get_main_queue
+import platform.darwin.dispatch_time
 import kotlin.coroutines.resume
 import kotlin.math.abs
 
@@ -67,8 +72,18 @@ import kotlin.math.abs
 public class AppleMapEngine internal constructor(public val nativeMap: MKMapView) : MapEngine {
     private val mapView = nativeMap
 
-    /** [overlays] lie next to each other on the map, bottom first. */
-    private class Shape(var obj: MapObject, var overlays: List<MKOverlayProtocol>)
+    /**
+     * On the map lie first [retired], then [overlays], each bottom first.
+     *
+     * @property retired What the shape looked like before, until MapKit has drawn its successor.
+     */
+    private class Shape(var obj: MapObject, var overlays: List<MKOverlayProtocol>) {
+        var retired: List<MKOverlayProtocol> = emptyList()
+        var drawnAt = CACurrentMediaTime()
+        var isWaiting = false
+
+        val all: List<MKOverlayProtocol> get() = retired + overlays
+    }
 
     private var listener: MapEngineListener? = null
     private val images = MarkerImageCache { it.toUIImage() }
@@ -172,8 +187,13 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
             return
         }
         val shape = shapes.first { it.obj.id == new.id }
-        if (old.zIndex == new.zIndex && old.hasGeometryOf(new)) {
-            shape.obj = new
+        if (old.zIndex != new.zIndex || old::class != new::class) {
+            removeObject(old)
+            addShape(new)
+            return
+        }
+        shape.obj = new
+        if (old.hasGeometryOf(new)) {
             for (overlay in shape.overlays) {
                 (mapView.rendererForOverlay(overlay) as? MKOverlayPathRenderer)?.let {
                     it.style(new)
@@ -181,9 +201,34 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
                 }
             }
         } else {
-            // MapKit overlays cannot change their points.
-            removeObject(old)
-            addShape(new)
+            redrawSoon(shape)
+        }
+    }
+
+    /**
+     * MapKit overlays cannot change their points, so a new one takes over. MapKit draws it a moment
+     * later. Were a line that grows in every frame replaced in every frame, it would never be seen.
+     */
+    private fun redrawSoon(shape: Shape) {
+        if (shape.isWaiting) return
+        val wait = shape.drawnAt + REDRAW_SECONDS - CACurrentMediaTime()
+        if (wait <= 0) return redraw(shape)
+        shape.isWaiting = true
+        onMainAfter(wait) {
+            shape.isWaiting = false
+            if (shape in shapes) redraw(shape)
+        }
+    }
+
+    private fun redraw(shape: Shape) {
+        val old = shape.overlays
+        shape.retired += old
+        shape.overlays = createOverlays(shape.obj)
+        shape.drawnAt = CACurrentMediaTime()
+        insertOverlays(shape)
+        onMainAfter(TAKEOVER_SECONDS) {
+            old.forEach(mapView::removeOverlay)
+            shape.retired -= old.toSet()
         }
     }
 
@@ -209,7 +254,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
             (obj.icon as? MarkerIcon.Image)?.let(images::release)
         } else {
             val index = shapes.indexOfFirst { it.obj.id == obj.id }
-            if (index >= 0) shapes.removeAt(index).overlays.forEach(mapView::removeOverlay)
+            if (index >= 0) shapes.removeAt(index).all.forEach(mapView::removeOverlay)
         }
     }
 
@@ -244,7 +289,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
     }
 
     private fun insertOverlays(shape: Shape) {
-        val start = shapes.takeWhile { it !== shape }.sumOf { it.overlays.size }
+        val start = shapes.takeWhile { it !== shape }.sumOf { it.all.size } + shape.retired.size
         shape.overlays.forEachIndexed { i, overlay -> mapView.insertOverlay(overlay, atIndex = (start + i).toULong()) }
     }
 
@@ -262,12 +307,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         if (abs(zoom - dashZoom) < minZoomChange) return
         dashZoom = zoom
         for (shape in shapes) {
-            if (!shape.isDashed) continue
-            val old = shape.overlays
-            shape.overlays = createOverlays(shape.obj)
-            // In this order the line never disappears.
-            insertOverlays(shape)
-            old.forEach(mapView::removeOverlay)
+            if (shape.isDashed) redrawSoon(shape)
         }
     }
 
@@ -309,7 +349,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
     }
 
     internal fun rendererFor(overlay: MKOverlayProtocol): MKOverlayRenderer {
-        val shape = shapes.firstOrNull { overlay in it.overlays } ?: return MKOverlayRenderer(overlay)
+        val shape = shapes.firstOrNull { overlay in it.all } ?: return MKOverlayRenderer(overlay)
         val renderer = when (overlay) {
             is MKPolyline -> MKPolylineRenderer(polyline = overlay)
             is MKMultiPolyline -> MKMultiPolylineRenderer(multiPolyline = overlay)
@@ -355,6 +395,15 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         toLatLng(point)?.let { listener?.onMapLongClick(it) }
     }
 }
+
+/** The shortest time between two versions of a shape. */
+private const val REDRAW_SECONDS = 0.1
+
+/** Longer than MapKit needs to draw a new overlay. */
+private const val TAKEOVER_SECONDS = 0.25
+
+private fun onMainAfter(seconds: Double, action: () -> Unit) =
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (seconds * 1e9).toLong()), dispatch_get_main_queue(), action)
 
 private const val PIN_REUSE_ID = "mapflare-pin"
 private const val IMAGE_REUSE_ID = "mapflare-image"

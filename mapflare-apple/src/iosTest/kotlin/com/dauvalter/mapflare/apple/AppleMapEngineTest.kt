@@ -11,11 +11,16 @@ import com.dauvalter.mapflare.testing.MapEngineContract
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectMake
+import platform.Foundation.NSDate
+import platform.Foundation.NSRunLoop
+import platform.Foundation.dateWithTimeIntervalSinceNow
+import platform.Foundation.runUntilDate
 import platform.MapKit.MKMapView
 import platform.MapKit.MKMultiPolyline
 import platform.MapKit.MKPolygon
 import platform.MapKit.MKPolyline
 import platform.MapKit.overlays
+import platform.QuartzCore.CACurrentMediaTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -75,6 +80,30 @@ class AppleMapEngineTest {
         assertEquals(listOf("MKMultiPolyline"), engine.overlayTypes())
         engine.removeObject(dashedBelow)
         assertEquals(emptyList(), engine.overlayTypes())
+    }
+
+    @Test
+    fun growingLineIsNotReplacedInEveryFrame() {
+        val engine = engine()
+        var line = MapObject.Polyline("line", listOf(berlin, berlin), MapColor(-1), 4.0)
+        engine.addObject(line)
+        val seen = mutableSetOf<Any>()
+        val end = CACurrentMediaTime() + 1.0
+        while (CACurrentMediaTime() < end) {
+            val longer = line.copy(points = line.points + LatLng(52.0 + seen.size * 0.01, line.points.size * 0.01))
+            engine.updateObject(line, longer)
+            line = longer
+            NSRunLoop.mainRunLoop.runUntilDate(NSDate.dateWithTimeIntervalSinceNow(0.016))
+            val overlays = engine.nativeMap.overlays
+            assertTrue(overlays.isNotEmpty())
+            seen.addAll(overlays.filterNotNull())
+        }
+        assertTrue(seen.size in 5..12, "${seen.size} overlays in a second")
+
+        // In the end only the latest is left.
+        NSRunLoop.mainRunLoop.runUntilDate(NSDate.dateWithTimeIntervalSinceNow(0.6))
+        val last = engine.nativeMap.overlays.single() as MKPolyline
+        assertEquals(line.points.size, last.pointCount.toInt())
     }
 
     private fun AppleMapEngine.overlayTypes() = nativeMap.overlays.map {
