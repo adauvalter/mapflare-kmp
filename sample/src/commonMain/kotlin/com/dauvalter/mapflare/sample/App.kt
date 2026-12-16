@@ -53,6 +53,7 @@ import com.dauvalter.mapflare.compose.MapView
 import com.dauvalter.mapflare.compose.Marker
 import com.dauvalter.mapflare.compose.Polygon
 import com.dauvalter.mapflare.compose.Polyline
+import com.dauvalter.mapflare.compose.TileLayer
 import com.dauvalter.mapflare.compose.UserLocationFollow
 import com.dauvalter.mapflare.compose.UserLocationMarker
 import com.dauvalter.mapflare.compose.rememberCameraState
@@ -135,6 +136,7 @@ private fun Playground() {
         var providerName by remember { mutableStateOf(mapProviders.keys.first()) }
         var dark by remember { mutableStateOf(false) }
         var showBikes by remember { mutableStateOf(false) }
+        var isNight by remember { mutableStateOf(false) }
         val bikeIcon = rememberMarkerIcon(BikePainter, DpSize(18.dp, 18.dp), anchor = MarkerAnchor.Center)
         var event by remember { mutableStateOf("Tap something") }
         var bus by remember { mutableStateOf(route.first()) }
@@ -178,6 +180,7 @@ private fun Playground() {
                 onMapClick = { event = "Map ${it.short()}" },
                 onMapLongClick = { event = "Long press ${it.short()}" },
             ) {
+                if (isNight) TileLayer("night", NIGHT_LIGHTS, maxZoom = 8, alpha = 0.85f)
                 Marker("alex", alexanderplatz, title = "Alexanderplatz", snippet = "Shows a callout")
                 Marker("gate", brandenburgGate, color = Color(0xFF2E7D32), onClick = { event = "Marker gate" })
                 Marker(
@@ -252,6 +255,14 @@ private fun Playground() {
                         }
                     }) { Text("Follow: $follow") }
                     Button(onClick = { isPanelTall = !isPanelTall }) { Text("Panel") }
+                    Button(onClick = {
+                        isNight = !isNight
+                        if (isNight) {
+                            scope.launch {
+                                camera.animateTo(LatLng(47.0, 9.0), zoom = 4.3, durationMillis = 2000)
+                            }
+                        }
+                    }) { Text("Night") }
                     Button(onClick = { scope.launch { photo = camera.snapshot() } }) { Text("Photo") }
                     if (mapProviders.size > 1) {
                         val names = mapProviders.keys.toList()
@@ -344,3 +355,7 @@ private fun headingOf(from: LatLng, to: LatLng): Float {
 private fun Double.short(): String = ((this * 1000).roundToInt() / 1000.0).toString()
 
 private fun LatLng.short(): String = "${latitude.short()}, ${longitude.short()}"
+
+/** Lights of the earth, put together from many nights of 2012. Imagery by NASA's GIBS, free to use. */
+private const val NIGHT_LIGHTS = "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/" +
+    "VIIRS_CityLights_2012/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg"
