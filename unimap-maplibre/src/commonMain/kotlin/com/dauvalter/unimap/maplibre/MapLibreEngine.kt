@@ -17,6 +17,7 @@ import com.dauvalter.unimap.core.MarkerIcon
 import com.dauvalter.unimap.core.MarkerImageCache
 import com.dauvalter.unimap.core.ScreenPoint
 import com.dauvalter.unimap.core.hitTestShapes
+import kotlin.math.abs
 
 /**
  * Draws the scene with style layers: one or two per shape, and a single layer above them for all
@@ -41,6 +42,7 @@ public class MapLibreEngine internal constructor(
 
     /** In drawing order. */
     private val shapes = mutableListOf<Shape>()
+    private var dashZoom = platform.cameraPosition.zoom
 
     private val markers = LinkedHashMap<String, StyledMarker>()
     private var areMarkersOutdated = false
@@ -151,7 +153,7 @@ public class MapLibreEngine internal constructor(
         if (!isStyleLoaded) return
         val geoJson = new.geoJson()
         if (geoJson != old.geoJson()) platform.setSource(shape.key, geoJson)
-        shape.layers(old).zip(shape.layers(new)) { before, after -> if (before != after) platform.setLayer(after) }
+        (shape.layers(new) - shape.layers(old).toSet()).forEach(platform::setLayer)
     }
 
     override fun removeObject(obj: MapObject) {
@@ -201,6 +203,17 @@ public class MapLibreEngine internal constructor(
         shape.isDrawn = true
     }
 
+    private fun refreshDashes(minZoomChange: Double) {
+        val zoom = cameraPosition.zoom
+        if (abs(zoom - dashZoom) < minZoomChange) return
+        dashZoom = zoom
+        if (!isStyleLoaded) return
+        for (shape in shapes) {
+            val line = shape.obj as? MapObject.Polyline ?: continue
+            if (line.dash != null) platform.setSource(shape.key, line.geoJson())
+        }
+    }
+
     private fun newName() = "unimap-${createdNames++}"
 
     private fun MapObject.Marker.image(): MarkerIcon.Image = when (val icon = icon) {
@@ -209,14 +222,16 @@ public class MapLibreEngine internal constructor(
     }
 
     private fun MapObject.geoJson(): String = when (this) {
-        is MapObject.Polyline -> toGeoJson()
+        is MapObject.Polyline -> toGeoJson(dashZoom)
         is MapObject.Polygon -> toGeoJson()
         is MapObject.Marker -> error("Markers share one source")
     }
 
     /** From the bottom up, and always the same number for one type of object. */
     private fun Shape.layers(obj: MapObject): List<StyleLayer> = when (obj) {
-        is MapObject.Polyline -> listOf(StyleLayer.Line(key, key, obj.color, obj.width, obj.dash))
+        is MapObject.Polyline -> listOf(
+            StyleLayer.Line(key, key, obj.color, obj.width, hasRoundEnds = obj.dash == null),
+        )
 
         is MapObject.Polygon -> listOf(
             StyleLayer.Fill("$key-fill", key, obj.fillColor),
@@ -251,11 +266,13 @@ public class MapLibreEngine internal constructor(
 
         override fun onCameraMove() {
             cameraRevision++
+            refreshDashes(minZoomChange = 0.25)
             listener?.onCameraMove(cameraPosition)
         }
 
         override fun onCameraIdle() {
             cameraRevision++
+            refreshDashes(minZoomChange = 0.01)
             listener?.onCameraIdle(cameraPosition)
         }
 

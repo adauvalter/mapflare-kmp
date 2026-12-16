@@ -112,9 +112,19 @@ class MapLibreEngineTest {
         val line = line("a")
         scene.apply(listOf(line))
         platform.log.clear()
-        scene.apply(listOf(line.copy(dash = LineDash(8.0, 6.0))))
+        scene.apply(listOf(line.copy(width = 5.0)))
         assertEquals(listOf("setLayer"), platform.log)
-        assertEquals(listOf(4.0, 3.0), (platform.layers.first() as StyleLayer.Line).dashArray)
+    }
+
+    @Test
+    fun dashesAreCutAgainWhenTheZoomChanges() {
+        load()
+        scene.apply(listOf(line("solid"), line("dashed").copy(dash = LineDash(8.0, 6.0))))
+        val before = platform.sources.toMap()
+        platform.cameraPosition = CameraPosition(LatLng(0.0, 0.0), zoom = 13.0)
+        platform.listener?.onCameraIdle()
+        val changed = platform.sources.keys.filter { platform.sources[it] != before[it] }
+        assertEquals(listOf(platform.layers[1].source), changed)
     }
 
     @Test
@@ -218,7 +228,7 @@ private class FakePlatform : MapLibrePlatform {
         listener?.onStyleLoaded()
     }
 
-    override val cameraPosition = CameraPosition(LatLng(0.0, 0.0))
+    override var cameraPosition = CameraPosition(LatLng(0.0, 0.0), zoom = 3.0)
 
     override fun applyGestures(settings: MapSettings) = Unit
 

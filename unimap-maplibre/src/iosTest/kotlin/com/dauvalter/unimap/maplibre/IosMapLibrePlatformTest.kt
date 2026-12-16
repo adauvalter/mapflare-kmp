@@ -1,0 +1,36 @@
+@file:OptIn(ExperimentalForeignApi::class)
+
+package com.dauvalter.unimap.maplibre
+
+import com.dauvalter.unimap.core.MarkerIcon
+import com.dauvalter.unimap.testing.MapEngineContract
+import kotlinx.cinterop.ExperimentalForeignApi
+import platform.CoreGraphics.CGRectMake
+import kotlin.test.Test
+
+class IosMapLibrePlatformTest {
+    private val contract = MapEngineContract { width, height ->
+        val view = createMapView().apply {
+            setFrame(CGRectMake(0.0, 0.0, width, height))
+            layoutIfNeeded()
+        }
+        MapLibreEngine(IosMapLibrePlatform(view), MapLibreStyles.OpenFreeMap) {
+            MarkerIcon.Image(IntArray(1), width = 1, height = 1, density = 1f)
+        }
+    }
+
+    @Test
+    fun zoomHasTheWebMercatorScale() = contract.zoomHasTheWebMercatorScale()
+
+    @Test
+    fun cameraPositionRoundTrips() = contract.cameraPositionRoundTrips()
+
+    @Test
+    fun fitShowsTheWholeBounds() = contract.fitShowsTheWholeBounds()
+
+    @Test
+    fun fitCrossesTheAntimeridian() = contract.fitCrossesTheAntimeridian()
+
+    @Test
+    fun screenPointsRoundTrip() = contract.screenPointsRoundTrip()
+}

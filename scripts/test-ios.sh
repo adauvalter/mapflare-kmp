@@ -21,6 +21,14 @@ if [ -d "build/kotlin/swiftPMCheckouts" ] && [ "$module" = unimap-google ]; then
     find build/kotlin/swiftPMCheckouts -type d -name GoogleMaps.bundle -path "*/Resources/*" -prune \
         -exec cp -R {} "$app/" \;
 fi
+# The MapLibre SDK is a dynamic framework.
+if [ "$module" = unimap-maplibre ]; then
+    mkdir -p "$app/Frameworks"
+    framework=$(find build/kotlin/swiftPMCheckouts -type d -name MapLibre.framework -path "*simulator*" | head -1)
+    cp -R "$framework" "$app/Frameworks/"
+    install_name_tool -add_rpath @executable_path/Frameworks "$app/tests" 2>/dev/null || true
+    codesign --force --sign - "$app/Frameworks/MapLibre.framework"
+fi
 plutil -create xml1 "$app/Info.plist"
 plutil -insert CFBundleIdentifier -string "$id" "$app/Info.plist"
 plutil -insert CFBundleExecutable -string tests "$app/Info.plist"

@@ -3,25 +3,27 @@ package com.dauvalter.unimap.maplibre
 import com.dauvalter.unimap.core.LatLng
 import com.dauvalter.unimap.core.MapObject
 import com.dauvalter.unimap.core.MarkerIcon
+import com.dauvalter.unimap.core.cutIntoDashes
 
 internal const val EMPTY_GEO_JSON = """{"type":"FeatureCollection","features":[]}"""
 
-internal fun MapObject.Polyline.toGeoJson(): String =
-    if (points.size < 2) EMPTY_GEO_JSON else buildString { appendFeature("LineString") { appendPoints(points) } }
+/**
+ * Dashes are lines of their own, cut for [zoom]. The SDK can draw dashes too, but stretches them up
+ * to twice between zoom levels.
+ */
+internal fun MapObject.Polyline.toGeoJson(zoom: Double): String {
+    val dash = dash
+    val lines = if (dash == null) listOf(points) else cutIntoDashes(points, dash, zoom)
+    if (points.size < 2) return EMPTY_GEO_JSON
+    return buildString { appendFeature("MultiLineString") { appendLines(lines) } }
+}
 
 /** Rings are closed here, as GeoJSON wants it. */
 internal fun MapObject.Polygon.toGeoJson(): String {
     val rings = (listOf(points) + holes).filter { it.size >= 3 }
     if (points.size < 3) return EMPTY_GEO_JSON
     return buildString {
-        appendFeature("Polygon") {
-            append('[')
-            rings.forEachIndexed { i, ring ->
-                if (i > 0) append(',')
-                appendPoints(ring + ring.first())
-            }
-            append(']')
-        }
+        appendFeature("Polygon") { appendLines(rings.map { it + it.first() }) }
     }
 }
 
@@ -51,6 +53,15 @@ private inline fun StringBuilder.appendFeature(type: String, coordinates: String
     append("""{"type":"Feature","properties":{},"geometry":{"type":"$type","coordinates":""")
     coordinates()
     append("}}")
+}
+
+private fun StringBuilder.appendLines(lines: List<List<LatLng>>) {
+    append('[')
+    lines.forEachIndexed { i, line ->
+        if (i > 0) append(',')
+        appendPoints(line)
+    }
+    append(']')
 }
 
 private fun StringBuilder.appendPoints(points: List<LatLng>) {

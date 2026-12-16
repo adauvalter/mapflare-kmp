@@ -3,7 +3,6 @@ package com.dauvalter.unimap.maplibre
 import com.dauvalter.unimap.core.CameraPosition
 import com.dauvalter.unimap.core.CameraUpdate
 import com.dauvalter.unimap.core.LatLng
-import com.dauvalter.unimap.core.LineDash
 import com.dauvalter.unimap.core.MapColor
 import com.dauvalter.unimap.core.MapSettings
 import com.dauvalter.unimap.core.MarkerIcon
@@ -72,12 +71,8 @@ internal sealed interface StyleLayer {
         override val source: String,
         val color: MapColor,
         val width: Double,
-        val dash: LineDash? = null,
-    ) : StyleLayer {
-        /** The style language measures dashes in line widths. Null for a solid line. */
-        val dashArray: List<Double>?
-            get() = dash?.takeIf { width > 0 }?.let { listOf(it.length / width, it.gap / width) }
-    }
+        val hasRoundEnds: Boolean = true,
+    ) : StyleLayer
 
     data class Fill(override val id: String, override val source: String, val color: MapColor) : StyleLayer
 
