@@ -1,5 +1,6 @@
 package com.dauvalter.mapflare.maplibre
 
+import com.dauvalter.mapflare.core.HeatData
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MarkerIcon
@@ -43,6 +44,18 @@ internal fun MapObject.Polygon.toGeoJson(): String {
             append(']')
         }
     }
+}
+
+internal fun HeatData.toGeoJson(): String = buildString {
+    append("""{"type":"FeatureCollection","features":[""")
+    points.forEachIndexed { i, (point, weight) ->
+        if (i > 0) append(',')
+        append("""{"type":"Feature","properties":{"${MarkerProperty.WEIGHT}":$weight},""")
+        append(""""geometry":{"type":"Point","coordinates":""")
+        appendPoint(point)
+        append("}}")
+    }
+    append("]}")
 }
 
 /** A marker as the marker layer needs it. [image] is the name of its picture in the style. */

@@ -3,6 +3,7 @@
 package com.dauvalter.mapflare.google
 
 import com.dauvalter.mapflare.compose.TileLoader
+import com.dauvalter.mapflare.compose.loader
 import com.dauvalter.mapflare.compose.takeMapSnapshot
 import com.dauvalter.mapflare.compose.toUIImage
 import com.dauvalter.mapflare.core.CameraLimits
@@ -157,8 +158,13 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
     }
 
     override fun addObject(obj: MapObject) {
-        if (obj is MapObject.Tiles) {
-            tileLayers[obj.id] = UrlTileLayer(obj).apply {
+        val loader = when (obj) {
+            is MapObject.Tiles -> obj.loader()
+            is MapObject.HeatMap -> obj.loader()
+            else -> null
+        }
+        if (loader != null) {
+            tileLayers[obj.id] = LoadedTileLayer(loader).apply {
                 tileSize = (TILE_SIZE * UIScreen.mainScreen.scale).toLong()
                 setLook(obj)
                 map = mapView
@@ -166,7 +172,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
             return
         }
         val overlay = when (obj) {
-            is MapObject.Tiles -> error("Tiles are no overlays")
+            is MapObject.Tiles, is MapObject.HeatMap -> error("Tiles are no overlays")
             is MapObject.Marker -> GMSMarker()
             is MapObject.Polyline -> GMSPolyline()
             is MapObject.Polygon -> GMSPolygon()
@@ -177,9 +183,12 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
     }
 
     override fun updateObject(old: MapObject, new: MapObject) {
-        if (new !is MapObject.Tiles) {
-            overlays.getValue(new.id).set(new, old)
-        } else if (new.copy(alpha = old.alphaOfTiles, zIndex = old.zIndex) == old) {
+        val isSameLayer = when (new) {
+            is MapObject.Tiles -> new.copy(alpha = (old as MapObject.Tiles).alpha, zIndex = old.zIndex) == old
+            is MapObject.HeatMap -> new.copy(alpha = (old as MapObject.HeatMap).alpha, zIndex = old.zIndex) == old
+            else -> return overlays.getValue(new.id).set(new, old)
+        }
+        if (isSameLayer) {
             tileLayers.getValue(new.id).setLook(new)
         } else {
             removeObject(old)
@@ -187,12 +196,22 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
         }
     }
 
-    private val MapObject.alphaOfTiles: Float get() = (this as MapObject.Tiles).alpha
+    /** The SDK orders them together with lines and areas. */
+    private fun GMSTileLayer.setLook(obj: MapObject) {
+        val index = (obj.zIndex * Z_INDEX_STEPS).toInt()
+        when (obj) {
+            is MapObject.Tiles -> {
+                opacity = obj.alpha
+                zIndex = TILES_Z_INDEX + index
+            }
 
-    private fun GMSTileLayer.setLook(tiles: MapObject.Tiles) {
-        opacity = tiles.alpha
-        // The SDK orders them together with lines and areas.
-        zIndex = TILES_Z_INDEX + (tiles.zIndex * Z_INDEX_STEPS).toInt()
+            is MapObject.HeatMap -> {
+                opacity = obj.alpha
+                zIndex = HEAT_MAPS_Z_INDEX + index
+            }
+
+            else -> Unit
+        }
     }
 
     override fun removeObject(obj: MapObject) {
@@ -223,7 +242,7 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
             is MapObject.Marker -> (this as GMSMarker).setMarker(new, old as MapObject.Marker?)
             is MapObject.Polyline -> (this as GMSPolyline).setLine(new, old as MapObject.Polyline?)
             is MapObject.Polygon -> (this as GMSPolygon).setArea(new, old as MapObject.Polygon?)
-            is MapObject.Tiles -> error("Tiles are no overlays")
+            is MapObject.Tiles, is MapObject.HeatMap -> error("Tiles are no overlays")
         }
         CATransaction.commit()
     }
@@ -358,6 +377,7 @@ private const val Z_INDEX_STEPS = 1000
 
 /** Below everything that has a sensible index. */
 private const val TILES_Z_INDEX = -1_000_000_000
+private const val HEAT_MAPS_Z_INDEX = -500_000_000
 
 /** In points. */
 private const val TILE_SIZE = 256
@@ -376,13 +396,11 @@ internal fun projectedDashScale(dash: LineDash, pathLength: Double, zoom: Double
     return maxOf(exact, smallestAllowed)
 }
 
-private class UrlTileLayer(tiles: MapObject.Tiles) : GMSTileLayer() {
-    private val loader = TileLoader(tiles)
-
+private class LoadedTileLayer(private val loader: TileLoader) : GMSTileLayer() {
     override fun requestTileForX(x: ULong, y: ULong, zoom: ULong, receiver: GMSTileReceiverProtocol) {
         loader.load(x.toInt(), y.toInt(), zoom.toInt()) { result ->
             val image = when (result) {
-                is TileLoader.Result.Picture -> UIImage.imageWithData(result.data)
+                is TileLoader.Result.Picture -> result.image
 
                 TileLoader.Result.Nothing -> kGMSTileLayerNoTile
 

@@ -3,6 +3,7 @@
 package com.dauvalter.mapflare.apple
 
 import com.dauvalter.mapflare.compose.MapTapRecognizer
+import com.dauvalter.mapflare.compose.loader
 import com.dauvalter.mapflare.compose.takeMapSnapshot
 import com.dauvalter.mapflare.compose.toUIImage
 import com.dauvalter.mapflare.core.CameraLimits
@@ -259,10 +260,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         shape.obj = new
         if (old.hasGeometryOf(new)) {
             for (overlay in shape.overlays) {
-                if (new is MapObject.Tiles) {
-                    (mapView.rendererForOverlay(overlay) as? TileRenderer)?.opacity =
-                        new.alpha.toDouble()
-                }
+                (mapView.rendererForOverlay(overlay) as? TileRenderer)?.opacity = new.opacityOfTiles
                 (mapView.rendererForOverlay(overlay) as? MKOverlayPathRenderer)?.let {
                     it.style(lookOf(overlay, new))
                     it.setNeedsDisplay()
@@ -355,7 +353,10 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
             listOf(obj.points.toPolygon(obj.holes), rings.map { it + it.first() }.toMultiPolyline())
         }
 
-        is MapObject.Tiles -> listOf(TileOverlay(obj))
+        is MapObject.Tiles -> listOf(TileOverlay(obj.loader()))
+
+        // MapKit never enlarges tiles, it takes those of the next zoom.
+        is MapObject.HeatMap -> listOf(TileOverlay(obj.loader(zoomAhead = 0.5)))
 
         is MapObject.Marker -> error("Markers are annotations, not overlays")
     }
@@ -455,9 +456,7 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
 
             is MKPolygon -> MKPolygonRenderer(polygon = overlay)
 
-            is TileOverlay -> return TileRenderer(overlay).apply {
-                opacity = (shape.obj as MapObject.Tiles).alpha.toDouble()
-            }
+            is TileOverlay -> return TileRenderer(overlay).apply { opacity = shape.obj.opacityOfTiles }
 
             else -> return MKOverlayRenderer(overlay)
         }
@@ -604,9 +603,16 @@ private fun MKOverlayPathRenderer.style(obj: MapObject) {
                 stroke(obj.strokeColor, obj.strokeWidth)
             }
 
-        is MapObject.Marker, is MapObject.Tiles -> Unit
+        is MapObject.Marker, is MapObject.Tiles, is MapObject.HeatMap -> Unit
     }
 }
+
+private val MapObject.opacityOfTiles: Double
+    get() = when (this) {
+        is MapObject.Tiles -> alpha.toDouble()
+        is MapObject.HeatMap -> alpha.toDouble()
+        else -> 1.0
+    }
 
 /** MapKit draws a gradient with more colors as a bitmap, which it stretches like dashes. */
 internal const val MAX_SHARP_STOPS = 16
@@ -643,6 +649,8 @@ private fun MapObject.hasGeometryOf(other: MapObject): Boolean = when (this) {
     is MapObject.Polygon -> other is MapObject.Polygon && points == other.points && holes == other.holes
 
     is MapObject.Tiles -> this == (other as? MapObject.Tiles)?.copy(alpha = alpha)
+
+    is MapObject.HeatMap -> this == (other as? MapObject.HeatMap)?.copy(alpha = alpha)
 
     is MapObject.Marker -> false
 }

@@ -191,7 +191,10 @@ public class MapLibreEngine internal constructor(
         val shape = shapes.first { it.obj.id == new.id }
         shape.obj = new
         if (!isStyleLoaded) return
-        if (new !is MapObject.Tiles) {
+        // Many points, so they are not even written down again for a new color.
+        val hasSameData =
+            new is MapObject.Tiles || (new is MapObject.HeatMap && new.data === (old as MapObject.HeatMap).data)
+        if (!hasSameData) {
             val geoJson = new.geoJson()
             if (geoJson != old.geoJson()) platform.setSource(shape.key, geoJson)
         }
@@ -303,6 +306,7 @@ public class MapLibreEngine internal constructor(
             is MapObject.Polyline -> points.size
             is MapObject.Polygon -> points.size + holes.sumOf { it.size }
             is MapObject.Marker, is MapObject.Tiles -> 1
+            is MapObject.HeatMap -> data.points.size
         }
 
     private fun MapObject.geoJson(): String = when (this) {
@@ -310,6 +314,7 @@ public class MapLibreEngine internal constructor(
         is MapObject.Polygon -> toGeoJson()
         is MapObject.Marker -> error("Markers share their sources")
         is MapObject.Tiles -> error("Tiles come from a server")
+        is MapObject.HeatMap -> data.toGeoJson()
     }
 
     /** From the bottom up, and always the same number for one type of object. */
@@ -331,6 +336,8 @@ public class MapLibreEngine internal constructor(
         )
 
         is MapObject.Tiles -> listOf(StyleLayer.Raster(key, key, obj.alpha))
+
+        is MapObject.HeatMap -> listOf(StyleLayer.Heat(key, key, obj.data, obj.colors, obj.alpha))
 
         is MapObject.Marker -> error("Markers share their layers")
     }

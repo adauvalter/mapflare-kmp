@@ -4,6 +4,7 @@ import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.ColorStop
+import com.dauvalter.mapflare.core.HeatData
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.MapColor
 import com.dauvalter.mapflare.core.MapObject
@@ -111,6 +112,39 @@ internal sealed interface StyleLayer {
 
     data class Raster(override val id: String, override val source: String, val alpha: Float) : StyleLayer
 
+    /** The points carry [MarkerProperty.WEIGHT]. */
+    data class Heat(
+        override val id: String,
+        override val source: String,
+        val data: HeatData,
+        val colors: List<MapColor>,
+        val alpha: Float,
+    ) : StyleLayer {
+        val radius: Double get() = data.radius
+
+        val colorExpression: String
+            get() {
+                val stops = colors.withIndex().joinToString(",") { (i, color) ->
+                    with(color) { """${i.toDouble() / colors.lastIndex},["rgba",$red,$green,$blue,${alpha / 255.0}]""" }
+                }
+                return """["interpolate",["linear"],["heatmap-density"],$stops]"""
+            }
+
+        /** MapLibre's bell is this high in the middle, ours is 1 high. */
+        val intensityExpression: String
+            get() {
+                val stops = (0..MAX_HEAT_ZOOM).joinToString(",") { zoom ->
+                    "$zoom,${data.intensity(zoom + ZOOM_OFFSET) / BELL_HEIGHT}"
+                }
+                return """["interpolate",["linear"],["zoom"],$stops]"""
+            }
+
+        private companion object {
+            const val MAX_HEAT_ZOOM = 21
+            const val BELL_HEIGHT = 0.3989422804014327
+        }
+    }
+
     data class Fill(override val id: String, override val source: String, val color: MapColor) : StyleLayer
 
     /**
@@ -130,10 +164,12 @@ internal object MarkerProperty {
     const val OFFSET = "offset"
     const val ROTATION = "rotation"
     const val FLAT = "flat"
+    const val WEIGHT = "weight"
 
     const val IMAGE_EXPRESSION = """["get","$IMAGE"]"""
     const val OPACITY_EXPRESSION = """["get","$OPACITY"]"""
     const val ORDER_EXPRESSION = """["get","$ORDER"]"""
+    const val WEIGHT_EXPRESSION = """["get","$WEIGHT"]"""
     const val ROTATION_EXPRESSION = """["get","$ROTATION"]"""
     const val OFFSET_EXPRESSION = """["array","number",2,["get","$OFFSET"]]"""
 }

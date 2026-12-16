@@ -48,6 +48,7 @@ import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNAltitudeForZoom
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNCameraChangeReason
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNCoordinateBoundsMake
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNFillStyleLayer
+import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNHeatmapStyleLayer
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNLineStyleLayer
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNMapCamera
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNMapView
@@ -271,6 +272,8 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
 
             is StyleLayer.Raster -> MLNRasterStyleLayer(layer.id, source)
 
+            is StyleLayer.Heat -> MLNHeatmapStyleLayer(layer.id, source)
+
             is StyleLayer.Markers -> MLNSymbolStyleLayer(layer.id, source).apply {
                 predicate = NSPredicate.predicateWithMLNJSONObject(layer.filter.toJson())
             }
@@ -301,6 +304,14 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
                 lineJoin = constant("round")
                 lineCap = constant(if (layer.hasRoundEnds) "round" else "butt")
                 layer.gradientExpression?.let { lineGradient = json(it) }
+            }
+
+            is StyleLayer.Heat -> with(this as MLNHeatmapStyleLayer) {
+                heatmapRadius = constant(layer.radius)
+                heatmapWeight = json(MarkerProperty.WEIGHT_EXPRESSION)
+                heatmapIntensity = json(layer.intensityExpression)
+                heatmapColor = json(layer.colorExpression)
+                heatmapOpacity = constant(layer.alpha)
             }
 
             is StyleLayer.Raster -> (this as MLNRasterStyleLayer).rasterOpacity = constant(layer.alpha)
