@@ -5,11 +5,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +35,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.dauvalter.mapflare.compose.Clustered
@@ -123,6 +131,10 @@ private fun Playground() {
         val location by rememberUserLocation()
         val requestLocation = rememberLocationRequest()
         var follow by remember { mutableStateOf(UserLocationFollow.Off) }
+        val density = LocalDensity.current
+        var panelHeight by remember { mutableStateOf(0.dp) }
+        var isPanelTall by remember { mutableStateOf(false) }
+        val statusBar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
         var seconds by remember { mutableStateOf(0) }
         val busIcon = rememberMarkerIcon(BusPainter, DpSize(40.dp, 40.dp), anchor = MarkerAnchor.Center)
@@ -143,6 +155,7 @@ private fun Playground() {
                 camera = camera,
                 modifier = Modifier.fillMaxSize(),
                 settings = MapSettings(colorScheme = if (dark) MapColorScheme.Dark else MapColorScheme.Light),
+                contentPadding = PaddingValues(top = statusBar, bottom = panelHeight),
                 onMapClick = { event = "Map ${it.short()}" },
                 onMapLongClick = { event = "Long press ${it.short()}" },
             ) {
@@ -178,9 +191,12 @@ private fun Playground() {
                 )
             }
             Column(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xDDFFFFFF))
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .onSizeChanged { panelHeight = with(density) { it.height.toDp() } }
+                    .background(Color(0xDDFFFFFF))
                     .navigationBarsPadding().padding(8.dp),
             ) {
+                if (isPanelTall) Spacer(Modifier.height(200.dp))
                 Text(event)
                 with(camera.position) {
                     Text("${target.short()}, zoom ${zoom.short()}${if (camera.isMoving) ", moving" else ""}")
@@ -208,6 +224,7 @@ private fun Playground() {
                             UserLocationFollow.Heading -> UserLocationFollow.Off
                         }
                     }) { Text("Follow: $follow") }
+                    Button(onClick = { isPanelTall = !isPanelTall }) { Text("Panel") }
                     if (mapProviders.size > 1) {
                         val names = mapProviders.keys.toList()
                         val next = names[(names.indexOf(providerName) + 1) % names.size]
