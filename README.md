@@ -82,8 +82,6 @@ LaunchedEffect(selected) {
 
 ## Installation
 
-> Version 0.1.0 is on its way to Maven Central. Until it arrives, build the library from source.
-
 ```kotlin
 kotlin {
     sourceSets {
