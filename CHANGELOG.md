@@ -10,6 +10,7 @@
 - Markers with `onDrag` or `onDragEnd` can be picked up with a long press and moved.
 - `MapSettings.cameraLimits` keeps the camera between two zooms and its target within bounds.
 - Lines with `colors` change their color on the way, for example with the pace or the height.
+- `Callout` puts any live content over a place on the map, such as a card with a button.
 - Providers implement `MapEngine.setPadding`, and `MapEngineContract` checks it.
 - Fixed: on MapLibre, markers that move with the camera no longer tremble, and markers no longer vanish for a frame when an icon changes.
 
