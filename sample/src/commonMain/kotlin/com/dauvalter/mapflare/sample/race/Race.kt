@@ -2,7 +2,7 @@ package com.dauvalter.mapflare.sample.race
 
 import androidx.compose.ui.graphics.Color
 import com.dauvalter.mapflare.core.LatLng
-import com.dauvalter.mapflare.sample.decodePolyline
+import com.dauvalter.mapflare.core.decodePolyline
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos

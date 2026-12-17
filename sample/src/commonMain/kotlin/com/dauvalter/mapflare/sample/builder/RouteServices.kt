@@ -1,7 +1,7 @@
 package com.dauvalter.mapflare.sample.builder
 
 import com.dauvalter.mapflare.core.LatLng
-import com.dauvalter.mapflare.sample.decodePolyline
+import com.dauvalter.mapflare.core.decodePolyline
 import com.dauvalter.mapflare.sample.httpGet
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.double
