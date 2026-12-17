@@ -70,7 +70,7 @@ private class WebGestures : MapGestures {
     }
 }
 
-private fun createMapElement(): HTMLElement {
+internal fun createMapElement(): HTMLElement {
     if (document.getElementById(STYLE_ID) == null) {
         val style = document.createElement("style")
         style.id = STYLE_ID

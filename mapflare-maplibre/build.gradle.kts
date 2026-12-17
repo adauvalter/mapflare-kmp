@@ -25,7 +25,11 @@ kotlin {
     iosArm64()
     iosSimulatorArm64()
     @OptIn(ExperimentalWasmDsl::class)
-    wasmJs { browser() }
+    wasmJs {
+        browser()
+        // Tests with Compose need it.
+        binaries.executable()
+    }
 
     swiftPMDependencies {
         iosMinimumDeploymentTarget.set("16.0")
