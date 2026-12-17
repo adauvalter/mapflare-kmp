@@ -31,6 +31,7 @@ import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.HeatmapLayer
 import org.maplibre.android.style.layers.Layer
@@ -241,6 +242,21 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
             it.transition = TransitionOptions(it.transition.duration, it.transition.delay, false)
             listener?.onStyleLoaded()
         }
+    }
+
+    override fun baseLayers(): List<BaseLayer> = loadedStyle.layers
+        .filter { it.visibility.value != Property.NONE }
+        .mapNotNull { layer ->
+            when (layer) {
+                is SymbolLayer -> BaseLayer(layer.id, layer.sourceLayer, isSymbol = true)
+                is CircleLayer -> BaseLayer(layer.id, layer.sourceLayer, isSymbol = false)
+                else -> null
+            }
+        }
+
+    override fun setVisible(layerId: String, isVisible: Boolean) {
+        val visibility = if (isVisible) Property.VISIBLE else Property.NONE
+        checkNotNull(loadedStyle.getLayer(layerId)).setProperties(PropertyFactory.visibility(visibility))
     }
 
     override fun addSource(id: String, geoJson: String, isImmediate: Boolean, hasGradient: Boolean) {

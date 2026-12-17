@@ -20,6 +20,7 @@ public data class MapLibreStyles(
     internal val capabilities: Set<MapCapability>
         get() = buildSet {
             add(MapCapability.ExactMarkerColor)
+            add(MapCapability.HiddenLabels)
             if (satellite != null && hybrid != null) add(MapCapability.Satellite)
             if (terrain != null) add(MapCapability.Terrain)
         }

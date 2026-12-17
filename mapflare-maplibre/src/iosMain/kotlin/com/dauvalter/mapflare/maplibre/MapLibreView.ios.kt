@@ -46,6 +46,7 @@ import platform.UIKit.UIGestureRecognizerStateChanged
 import platform.darwin.NSObject
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNAltitudeForZoomLevel
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNCameraChangeReason
+import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNCircleStyleLayer
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNCoordinateBoundsMake
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNFillStyleLayer
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNHeatmapStyleLayer
@@ -65,6 +66,7 @@ import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNSymbolStyleLaye
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNTileSourceOptionMaximumZoomLevel
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNTileSourceOptionMinimumZoomLevel
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNTileSourceOptionTileSize
+import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.MLNVectorStyleLayer
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.expressionWithMLNJSONObject
 import swiftPMImport.com.dauvalter.mapflare.mapflare.maplibre.predicateWithMLNJSONObject
 import kotlin.coroutines.resume
@@ -227,6 +229,15 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
     override fun loadStyle(url: String) {
         style = null
         mapView.styleURL = NSURL(string = url)
+    }
+
+    override fun baseLayers(): List<BaseLayer> = loadedStyle.layers
+        .filterIsInstance<MLNVectorStyleLayer>()
+        .filter { it.isVisible() && (it is MLNSymbolStyleLayer || it is MLNCircleStyleLayer) }
+        .map { BaseLayer(it.identifier, it.sourceLayerIdentifier.orEmpty(), isSymbol = it is MLNSymbolStyleLayer) }
+
+    override fun setVisible(layerId: String, isVisible: Boolean) {
+        checkNotNull(loadedStyle.layerWithIdentifier(layerId)).setVisible(isVisible)
     }
 
     /** Also called for the empty first style, possibly late. */

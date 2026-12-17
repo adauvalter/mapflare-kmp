@@ -190,6 +190,16 @@ internal fun setStyle(map: JsMap, url: String, onLoaded: () -> Unit): Unit = js(
     }""",
 )
 
+/** The symbols and circles that are shown, one per line: id, source layer and type with tabs between them. */
+internal fun readBaseLayers(map: JsMap): String = js(
+    """map.getStyle().layers
+        .filter((it) => ["symbol", "circle"].includes(it.type) && !(it.layout && it.layout.visibility === "none"))
+        .map((it) => [it.id, it["source-layer"] || "", it.type].join("\t")).join("\n")""",
+)
+
+internal fun setVisible(map: JsMap, id: String, isVisible: Boolean): Unit =
+    js("{ map.setLayoutProperty(id, 'visibility', isVisible ? 'visible' : 'none'); }")
+
 /** [json] is a source as the style specification describes it. */
 internal fun addSource(map: JsMap, id: String, json: String): Unit = js("{ map.addSource(id, JSON.parse(json)); }")
 

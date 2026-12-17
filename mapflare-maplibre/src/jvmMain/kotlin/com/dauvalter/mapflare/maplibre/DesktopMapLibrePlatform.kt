@@ -46,6 +46,7 @@ import org.maplibre.nativeffi.RuntimeEventHandler
 import org.maplibre.nativeffi.RuntimeEventType
 import org.maplibre.nativeffi.RuntimeHandle
 import org.maplibre.nativeffi.StyleImageOptions
+import org.maplibre.nativeffi.StyleLayerVisibility
 import org.maplibre.nativeffi.StyleTransitionOptions
 import org.maplibre.nativeffi.TextureReadbackResult
 import org.maplibre.nativeffi.Wake
@@ -103,6 +104,7 @@ internal class DesktopMapLibrePlatform private constructor(
     private var pixels: TextureReadbackResult? = null
     private var picture: Image? = null
     private var styleUrl: String? = null
+    private var layersOfStyle: List<BaseLayer> = emptyList()
 
     private suspend fun start() {
         runtime.setEventHandler(
@@ -156,6 +158,9 @@ internal class DesktopMapLibrePlatform private constructor(
         if (map.getStyleUrl().await() != styleUrl) return
         // Otherwise a marker fades between its old and its new icon and shows both for a moment.
         change { it.setStyleTransitionOptions(StyleTransitionOptions(enablePlacementTransitions = false)) }
+        layersOfStyle = map.listStyleLayers().await()
+            .filter { it.visibility != StyleLayerVisibility.NONE && it.type in listOf("symbol", "circle") }
+            .map { BaseLayer(it.id, it.sourceLayer, isSymbol = it.type == "symbol") }
         listener?.onStyleLoaded()
         readCredits()
     }
@@ -333,6 +338,12 @@ internal class DesktopMapLibrePlatform private constructor(
     override fun loadStyle(url: String) {
         styleUrl = url
         change { it.setStyleUrl(url) }
+    }
+
+    override fun baseLayers(): List<BaseLayer> = layersOfStyle
+
+    override fun setVisible(layerId: String, isVisible: Boolean) = change {
+        it.setStyleLayerProperty(layerId, "visibility", if (isVisible) "\"visible\"" else "\"none\"")
     }
 
     override fun addSource(id: String, geoJson: String, isImmediate: Boolean, hasGradient: Boolean) = change {
