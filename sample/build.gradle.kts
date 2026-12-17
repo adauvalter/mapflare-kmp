@@ -77,6 +77,10 @@ compose.desktop {
     }
 }
 
+tasks.named<Test>("jvmTest") {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
 /** Apps choose the native library for the systems they run on, see the README. */
 fun mapLibreForThisComputer(): Provider<String> = libs.versions.maplibre.native.ffi.map { version ->
     val system = System.getProperty("os.name").lowercase()
