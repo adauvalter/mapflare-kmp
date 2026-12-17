@@ -25,7 +25,7 @@ jobs:
         run: >
           ./gradlew :mapflare-core:jvmTest :mapflare-compose:jvmTest :mapflare-geojson:jvmTest
           :mapflare-maplibre:testAndroidHostTest :mapflare-location:testAndroidHostTest
-          :sample:testAndroidHostTest :sample-android:assembleDebug
+          :sample:testAndroidHostTest :sample-android:assembleDebug :sample:jvmJar
 
   web:
     runs-on: ubuntu-latest
@@ -57,6 +57,14 @@ jobs:
           key: ${{ runner.os }}-konan-${{ hashFiles('gradle/libs.versions.toml') }}
       - name: Check the public API
         run: ./gradlew checkKotlinAbi
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            25
+            21
+      - name: Test MapLibre on the desktop
+        run: ./gradlew :mapflare-maplibre:jvmTest
       - name: Boot a simulator
         run: |
           device=$(xcrun simctl list devices available --json |

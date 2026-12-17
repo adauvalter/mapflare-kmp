@@ -107,6 +107,7 @@ Take only the providers you need. Mapflare is built with Kotlin 2.5 and Compose 
 | Android | ✅ | – | ✅ |
 | iOS 16+ | ✅ | ✅ | ✅ |
 | Web (Wasm), from 0.4.0 | ✅ | – | – |
+| Desktop, from 0.4.0 | ✅ | – | – |
 | Needs a key | no | no | yes |
 | Markers, lines, areas, clusters | ✅ | ✅ | ✅ |
 | The user's location, following | ✅ | ✅ | ✅ |
@@ -365,6 +366,27 @@ fun main() = ComposeViewport {
 
 MapLibre GL JS draws the map below the canvas of Compose, and Mapflare cuts a hole for it. So your panels and buttons may lie over the map, but a map inside a layer with its own transparency or shape stays empty. Try the sample with `./gradlew :sample:wasmJsBrowserDevelopmentRun`.
 
+## Maps on the desktop
+
+From version 0.4.0 maps run in Compose for Desktop with the `jvm` target and MapLibre. It needs Java 25, and the native library of every system your app runs on:
+
+```kotlin
+jvmMain.dependencies {
+    val maplibre = "org.maplibre.nativeffi:maplibre-native-ffi-runtime"
+    runtimeOnly("$maplibre-metal-jvm:0.202611.0:natives-macos-arm64") // also natives-macos-x64
+    runtimeOnly("$maplibre-opengl-jvm:0.202611.0:natives-windows-x64") // also natives-windows-arm64
+    runtimeOnly("$maplibre-opengl-jvm:0.202611.0:natives-linux-x64") // also natives-linux-arm64
+}
+
+compose.desktop.application {
+    jvmArgs += "--enable-native-access=ALL-UNNAMED"
+}
+```
+
+Drag to move the map and turn the wheel to zoom. Drag with the right button or with Ctrl to turn and tilt it. The map is a picture inside Compose, so everything can lie over it and it can have any shape. Try the sample with `./gradlew :sample:run`.
+
+So far it is tested on a Mac only. The desktop library of MapLibre is young and may still change.
+
 ## Google Maps setup
 
 - **Android:** put the key into the `com.google.android.geo.API_KEY` metadata of the manifest.
@@ -382,14 +404,14 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 | `mapflare-compose` | `MapView`, `CameraState`, `Marker`, `Polyline`, `Polygon` | Android, iOS, Web, JVM |
 | `mapflare-google` | `GoogleMaps` provider | Android, iOS 16+ |
 | `mapflare-apple` | `AppleMaps` provider | iOS |
-| `mapflare-maplibre` | `MapLibreMaps` provider for any vector map style | Android, iOS 16+, Web |
+| `mapflare-maplibre` | `MapLibreMaps` provider for any vector map style | Android, iOS 16+, Web, Desktop |
 | `mapflare-location` | `rememberUserLocation()` from the sensors of the device | Android, iOS, Web |
 | `mapflare-geojson` | `GeoJson` files and `GeoJsonLayer` | Android, iOS, Web, JVM |
 | `mapflare-testing` | `FakeMapProvider` for UI tests, `MapEngineContract` for provider authors | Android, iOS, Web, JVM |
 
 ## Not there yet
 
-Desktop maps, and Google and Apple Maps in the browser.
+Google and Apple Maps in the browser and on the desktop.
 
 ## Contributing
 
