@@ -12,6 +12,7 @@ import com.dauvalter.mapflare.core.UserLocation
  * - on Android `ACCESS_COARSE_LOCATION` in its manifest, and `ACCESS_FINE_LOCATION` for an exact location,
  * - on iOS `NSLocationWhenInUseUsageDescription` in its Info.plist,
  * - on the web a page that came over HTTPS.
+ * On the desktop the value stays null.
  *
  * The sensors run only while this is in the composition and, on Android, while the app is visible.
  */

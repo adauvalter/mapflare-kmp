@@ -1,0 +1,4 @@
+public final class com/dauvalter/mapflare/location/UserLocations_jvmKt {
+	public static final fun rememberUserLocation (Landroidx/compose/runtime/Composer;I)Landroidx/compose/runtime/State;
+}
+
