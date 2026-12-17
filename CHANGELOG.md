@@ -7,6 +7,10 @@
 - The new module `mapflare-geojson` reads GeoJSON files, and `GeoJsonLayer` shows them in the colors of the file or your own.
 - `HeatMap` shows where many points are close together. Its colors adapt to the zoom, and it takes tens of thousands of points.
 - `TileLayer` shows your own tiles over the map: weather, relief, old maps. Closer up than the server goes, its last tiles are enlarged.
+- `rememberMovement` glides markers between positions that come every few seconds, along a route if there is one.
+- `Route` measures a way: the place after some metres, what is left, and the nearest place to a location.
+- `decodePolyline` and `encodePolyline` for the compact lines of routing servers, and `Gpx.parse` for GPX files.
+- `LatLng.bearingTo` for the direction to another place.
 - Fixed: on MapLibre, lines and areas cross the antimeridian instead of going around the world.
 
 For authors of providers: `MapObject.Tiles` and `MapObject.HeatMap` are new kinds of objects, and `isAbove` orders them below all others. `MapObject.Tiles.request`, `HeatData.tile` and `TileLoader` help where an SDK does not enlarge tiles or draw heat maps itself.
