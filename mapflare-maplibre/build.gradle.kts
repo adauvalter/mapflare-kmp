@@ -11,6 +11,8 @@ plugins {
 kotlin {
     explicitApi()
 
+    // MapLibre's library for the desktop needs Java 25.
+    jvm { compilerOptions { jvmTarget = JvmTarget.JVM_25 } }
     android {
         namespace = "com.dauvalter.mapflare.maplibre"
         compileSdk {
@@ -51,6 +53,11 @@ kotlin {
             implementation(libs.kotlin.test)
         }
         androidMain.dependencies { api(libs.maplibre.android) }
+        jvmTest.dependencies {
+            implementation(compose.desktop.currentOs)
+            runtimeOnly(mapLibreForThisComputer())
+        }
+        jvmMain.dependencies { api(libs.maplibre.native.ffi) }
         wasmJsMain.dependencies {
             // Version 6 needs its worker as a file of its own, which every app would have to set up.
             npm("maplibre-gl", libs.versions.maplibre.js.get())
@@ -60,3 +67,20 @@ kotlin {
 
 // MLNMapView needs an app around it, which this task does not give. Use scripts/test-ios.sh.
 tasks.named("iosSimulatorArm64Test") { enabled = false }
+
+tasks.named<Test>("jvmTest") {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    jvmArgs("--enable-native-access=ALL-UNNAMED")
+}
+
+/** Apps choose the native library for the systems they run on, see the README. */
+fun mapLibreForThisComputer(): Provider<String> = libs.versions.maplibre.native.ffi.map { version ->
+    val system = System.getProperty("os.name").lowercase()
+    val (backend, name) = when {
+        "mac" in system -> "metal" to "macos"
+        "win" in system -> "opengl" to "windows"
+        else -> "opengl" to "linux"
+    }
+    val processor = if (System.getProperty("os.arch") == "aarch64") "arm64" else "x64"
+    "org.maplibre.nativeffi:maplibre-native-ffi-runtime-$backend-jvm:$version:natives-$name-$processor"
+}
