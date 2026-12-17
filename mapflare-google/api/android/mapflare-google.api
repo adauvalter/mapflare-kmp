@@ -17,6 +17,26 @@ public final class com/dauvalter/mapflare/google/GoogleMapEngine : com/dauvalter
 	public fun updateObject (Lcom/dauvalter/mapflare/core/MapObject;Lcom/dauvalter/mapflare/core/MapObject;)V
 }
 
+public final class com/dauvalter/mapflare/google/GoogleMapStyles {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/dauvalter/mapflare/google/GoogleMapStyles;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/google/GoogleMapStyles;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/dauvalter/mapflare/google/GoogleMapStyles;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDark ()Ljava/lang/String;
+	public final fun getLight ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/google/GoogleMapStylesKt {
+	public static final fun styled (Lcom/dauvalter/mapflare/google/GoogleMaps;Lcom/dauvalter/mapflare/google/GoogleMapStyles;)Lcom/dauvalter/mapflare/compose/MapProvider;
+}
+
 public final class com/dauvalter/mapflare/google/GoogleMaps : com/dauvalter/mapflare/compose/MapProvider {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/dauvalter/mapflare/google/GoogleMaps;

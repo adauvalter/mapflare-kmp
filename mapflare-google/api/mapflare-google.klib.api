@@ -25,6 +25,22 @@ final class com.dauvalter.mapflare.google/GoogleMapEngine : com.dauvalter.mapfla
     final suspend fun snapshot(): com.dauvalter.mapflare.core/MapSnapshot? // com.dauvalter.mapflare.google/GoogleMapEngine.snapshot|snapshot(){}[0]
 }
 
+final class com.dauvalter.mapflare.google/GoogleMapStyles { // com.dauvalter.mapflare.google/GoogleMapStyles|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ...) // com.dauvalter.mapflare.google/GoogleMapStyles.<init>|<init>(kotlin.String?;kotlin.String?){}[0]
+
+    final val dark // com.dauvalter.mapflare.google/GoogleMapStyles.dark|{}dark[0]
+        final fun <get-dark>(): kotlin/String? // com.dauvalter.mapflare.google/GoogleMapStyles.dark.<get-dark>|<get-dark>(){}[0]
+    final val light // com.dauvalter.mapflare.google/GoogleMapStyles.light|{}light[0]
+        final fun <get-light>(): kotlin/String? // com.dauvalter.mapflare.google/GoogleMapStyles.light.<get-light>|<get-light>(){}[0]
+
+    final fun component1(): kotlin/String? // com.dauvalter.mapflare.google/GoogleMapStyles.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // com.dauvalter.mapflare.google/GoogleMapStyles.component2|component2(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String? = ...): com.dauvalter.mapflare.google/GoogleMapStyles // com.dauvalter.mapflare.google/GoogleMapStyles.copy|copy(kotlin.String?;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.google/GoogleMapStyles.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.google/GoogleMapStyles.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.dauvalter.mapflare.google/GoogleMapStyles.toString|toString(){}[0]
+}
+
 final object com.dauvalter.mapflare.google/GoogleMaps : com.dauvalter.mapflare.compose/MapProvider { // com.dauvalter.mapflare.google/GoogleMaps|null[0]
     final val capabilities // com.dauvalter.mapflare.google/GoogleMaps.capabilities|{}capabilities[0]
         final fun <get-capabilities>(): kotlin.collections/Set<com.dauvalter.mapflare.core/MapCapability> // com.dauvalter.mapflare.google/GoogleMaps.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
@@ -34,7 +50,10 @@ final object com.dauvalter.mapflare.google/GoogleMaps : com.dauvalter.mapflare.c
 }
 
 final val com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMapEngine$stableprop // com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMapEngine$stableprop|#static{}com_dauvalter_mapflare_google_GoogleMapEngine$stableprop[0]
+final val com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMapStyles$stableprop // com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMapStyles$stableprop|#static{}com_dauvalter_mapflare_google_GoogleMapStyles$stableprop[0]
 final val com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMaps$stableprop // com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMaps$stableprop|#static{}com_dauvalter_mapflare_google_GoogleMaps$stableprop[0]
 
+final fun (com.dauvalter.mapflare.google/GoogleMaps).com.dauvalter.mapflare.google/styled(com.dauvalter.mapflare.google/GoogleMapStyles): com.dauvalter.mapflare.compose/MapProvider // com.dauvalter.mapflare.google/styled|styled@com.dauvalter.mapflare.google.GoogleMaps(com.dauvalter.mapflare.google.GoogleMapStyles){}[0]
 final fun com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMapEngine$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMapEngine$stableprop_getter|com_dauvalter_mapflare_google_GoogleMapEngine$stableprop_getter(){}[0]
+final fun com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMapStyles$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMapStyles$stableprop_getter|com_dauvalter_mapflare_google_GoogleMapStyles$stableprop_getter(){}[0]
 final fun com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMaps$stableprop_getter(): kotlin/Int // com.dauvalter.mapflare.google/com_dauvalter_mapflare_google_GoogleMaps$stableprop_getter|com_dauvalter_mapflare_google_GoogleMaps$stableprop_getter(){}[0]

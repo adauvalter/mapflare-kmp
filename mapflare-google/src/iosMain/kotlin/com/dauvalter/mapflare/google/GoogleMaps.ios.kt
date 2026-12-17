@@ -1,6 +1,12 @@
 package com.dauvalter.mapflare.google
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.dauvalter.mapflare.compose.MapProvider
 import com.dauvalter.mapflare.compose.NativeMapHost
@@ -31,19 +37,38 @@ public actual object GoogleMaps : MapProvider {
         hasApiKey = true
     }
 
-    @Composable
-    actual override fun Host(initialCamera: CameraPosition, modifier: Modifier, onReady: (MapEngine) -> Unit) {
-        // Without this check the SDK ends the app with an Objective-C exception.
+    /** Without this check the SDK ends the app with an Objective-C exception. */
+    internal fun checkApiKey() =
         check(hasApiKey) { "Call GoogleMaps.provideApiKey(key) before showing a Google map on iOS" }
-        NativeMapHost(
-            createView = { GMSMapView(GMSMapViewOptions().apply { camera = initialCamera.toGoogle() }) },
-            createEngine = ::GoogleMapEngine,
-            release = {
-                it.delegate = null
-                it.clear()
-            },
-            onReady = onReady,
-            modifier = modifier,
-        )
-    }
+
+    @Composable
+    actual override fun Host(initialCamera: CameraPosition, modifier: Modifier, onReady: (MapEngine) -> Unit): Unit =
+        GoogleMapView(initialCamera, GoogleMapStyles(), isSystemInDarkTheme(), modifier, onReady)
+}
+
+@OptIn(ExperimentalForeignApi::class)
+@Composable
+internal actual fun GoogleMapView(
+    initialCamera: CameraPosition,
+    styles: GoogleMapStyles,
+    isSystemDark: Boolean,
+    modifier: Modifier,
+    onReady: (MapEngine) -> Unit,
+) {
+    var engine by remember { mutableStateOf<GoogleMapEngine?>(null) }
+    engine?.let { SideEffect { it.isSystemDark = isSystemDark } }
+    GoogleMaps.checkApiKey()
+    NativeMapHost(
+        createView = { GMSMapView(GMSMapViewOptions().apply { camera = initialCamera.toGoogle() }) },
+        createEngine = { GoogleMapEngine(it, styles, isSystemDark) },
+        release = {
+            it.delegate = null
+            it.clear()
+        },
+        onReady = {
+            engine = it
+            onReady(it)
+        },
+        modifier = modifier,
+    )
 }

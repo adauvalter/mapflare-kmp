@@ -46,6 +46,7 @@ import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSCameraPosition
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSCameraUpdate
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSCoordinateBounds
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSLengthKind
+import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSMapStyle
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSMapView
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSMapViewDelegateProtocol
 import swiftPMImport.com.dauvalter.mapflare.mapflare.google.GMSMarker
@@ -71,7 +72,11 @@ import kotlin.math.abs
 import kotlin.math.pow
 
 /** @property nativeMap The native map, for anything the common API does not cover. Its delegate is taken. */
-public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapView) : MapEngine {
+public class GoogleMapEngine internal constructor(
+    public val nativeMap: GMSMapView,
+    private val styles: GoogleMapStyles = GoogleMapStyles(),
+    isSystemDark: Boolean = false,
+) : MapEngine {
     private val mapView = nativeMap
     private var listener: MapEngineListener? = null
     private val overlays = HashMap<String, GMSOverlay>()
@@ -84,6 +89,15 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
     /** What is on screen now. During an animation `mapView.camera` may already be the destination. */
     private var visibleCamera: GMSCameraPosition = mapView.camera
 
+    /** Follows the device. Matters only for [MapColorScheme.System]. */
+    internal var isSystemDark: Boolean = isSystemDark
+        set(value) {
+            if (field == value) return
+            field = value
+            settings?.let(::applyStyle)
+        }
+    private var settings: MapSettings? = null
+    private var style: String? = null
     private var limits = CameraLimits.None
     private val widestZoom = mapView.minZoom
     private val closestZoom = mapView.maxZoom
@@ -121,7 +135,16 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GMSMapVi
             rotateGestures = settings.isRotateEnabled
             tiltGestures = settings.isTiltEnabled
         }
+        applyStyle(settings)
         applyLimits(settings.cameraLimits)
+    }
+
+    private fun applyStyle(settings: MapSettings) {
+        this.settings = settings
+        val json = styles.jsonFor(settings, isSystemDark)
+        if (json == style) return
+        style = json
+        mapView.mapStyle = json?.let { GMSMapStyle.styleWithJSONString(it, error = null) }
     }
 
     private fun applyLimits(new: CameraLimits) {

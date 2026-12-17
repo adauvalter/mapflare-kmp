@@ -28,6 +28,7 @@ import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.Dash
 import com.google.android.gms.maps.model.Gap
 import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.PatternItem
@@ -44,9 +45,23 @@ import kotlin.coroutines.resume
 import kotlin.math.roundToInt
 
 /** @property nativeMap The native map, for anything the common API does not cover. */
-public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMap, private val density: Float) :
-    MapEngine {
+public class GoogleMapEngine internal constructor(
+    public val nativeMap: GoogleMap,
+    private val density: Float,
+    private val styles: GoogleMapStyles = GoogleMapStyles(),
+    isSystemDark: Boolean = false,
+) : MapEngine {
     private val map = nativeMap
+
+    /** Follows the device. Matters only for [MapColorScheme.System]. */
+    internal var isSystemDark: Boolean = isSystemDark
+        set(value) {
+            if (field == value) return
+            field = value
+            settings?.let(::applyStyle)
+        }
+    private var settings: MapSettings? = null
+    private var style: String? = null
     private var limits = CameraLimits.None
     private val natives = HashMap<String, Any>()
     private val images = MarkerImageCache { it.toDescriptor() }
@@ -119,7 +134,16 @@ public class GoogleMapEngine internal constructor(public val nativeMap: GoogleMa
             isTiltGesturesEnabled = settings.isTiltEnabled
             isMapToolbarEnabled = false
         }
+        applyStyle(settings)
         applyLimits(settings.cameraLimits)
+    }
+
+    private fun applyStyle(settings: MapSettings) {
+        this.settings = settings
+        val json = styles.jsonFor(settings, isSystemDark)
+        if (json == style) return
+        style = json
+        map.setMapStyle(json?.let(::MapStyleOptions))
     }
 
     private fun applyLimits(new: CameraLimits) {
