@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -23,6 +24,8 @@ kotlin {
     }
     iosArm64()
     iosSimulatorArm64()
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs { browser() }
 
     swiftPMDependencies {
         iosMinimumDeploymentTarget.set("16.0")
@@ -44,6 +47,10 @@ kotlin {
             implementation(libs.kotlin.test)
         }
         androidMain.dependencies { api(libs.maplibre.android) }
+        wasmJsMain.dependencies {
+            // Version 6 needs its worker as a file of its own, which every app would have to set up.
+            npm("maplibre-gl", libs.versions.maplibre.js.get())
+        }
     }
 }
 
