@@ -27,6 +27,21 @@ jobs:
           :mapflare-maplibre:testAndroidHostTest :mapflare-location:testAndroidHostTest
           :sample:testAndroidHostTest :sample-android:assembleDebug
 
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Run tests in Chrome and build the sample
+        run: >
+          ./gradlew :mapflare-core:wasmJsBrowserTest :mapflare-geojson:wasmJsBrowserTest
+          :mapflare-maplibre:wasmJsBrowserTest :mapflare-location:wasmJsBrowserTest
+          :sample:wasmJsBrowserDistribution
+
   ios:
     runs-on: macos-26
     steps:
