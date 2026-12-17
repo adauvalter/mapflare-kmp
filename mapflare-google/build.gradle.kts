@@ -38,6 +38,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":mapflare-compose"))
+            implementation(libs.compose.foundation)
             implementation(libs.coroutines.core)
         }
         iosTest.dependencies {
