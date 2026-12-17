@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (not released yet)
+## 0.3.0
 
 - `Mask` covers the whole world except for some areas, for example to show where a service works.
 - `Area` is a territory with holes that knows which places lie in it.

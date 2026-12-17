@@ -86,12 +86,13 @@ LaunchedEffect(selected) {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("com.dauvalter.mapflare:mapflare-maplibre:0.2.0") // Android, iOS
-            implementation("com.dauvalter.mapflare:mapflare-google:0.2.0") // Android, iOS
-            implementation("com.dauvalter.mapflare:mapflare-location:0.2.0") // only for the user's location
+            implementation("com.dauvalter.mapflare:mapflare-maplibre:0.3.0") // Android, iOS
+            implementation("com.dauvalter.mapflare:mapflare-google:0.3.0") // Android, iOS
+            implementation("com.dauvalter.mapflare:mapflare-location:0.3.0") // only for the user's location
+            implementation("com.dauvalter.mapflare:mapflare-geojson:0.3.0") // only for GeoJSON files
         }
         iosMain.dependencies {
-            implementation("com.dauvalter.mapflare:mapflare-apple:0.2.0")
+            implementation("com.dauvalter.mapflare:mapflare-apple:0.3.0")
         }
     }
 }
@@ -375,7 +376,7 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 
 ## Not there yet
 
-Desktop and web maps.
+Web and desktop maps. They come next.
 
 ## Contributing
 
