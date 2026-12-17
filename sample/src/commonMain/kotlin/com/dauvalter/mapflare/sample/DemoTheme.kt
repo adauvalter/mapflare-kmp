@@ -36,6 +36,7 @@ internal fun digits(size: Int) = TextStyle(fontSize = size.sp, fontFeatureSettin
 internal enum class Demo(val title: String) {
     Race("Race replay"),
     Builder("Route builder"),
+    Courier("Courier"),
     Sharing("Scooter zone"),
     Playground("Playground"),
 }
