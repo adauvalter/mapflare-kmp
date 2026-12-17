@@ -103,7 +103,7 @@ Take only the providers you need. Mapflare is built with Kotlin 2.5 and Compose 
 
 | | MapLibre | Apple Maps | Google Maps |
 | :--- | :---: | :---: | :---: |
-| Android | ✅ | – | ✅ ¹ |
+| Android | ✅ | – | ✅ |
 | iOS 16+ | ✅ | ✅ | ✅ |
 | Needs a key | no | no | yes |
 | Markers, lines, areas, clusters | ✅ | ✅ | ✅ |
@@ -111,10 +111,9 @@ Take only the providers you need. Mapflare is built with Kotlin 2.5 and Compose 
 | Own map design | ✅ | – | – |
 | Satellite | with your style | ✅ | ✅ |
 | Traffic | – | ✅ | ✅ |
-| Dark map | ✅ | ✅ | ✅ ² |
+| Dark map | ✅ | ✅ | ✅ ¹ |
 
-¹ Tested in an emulator only.<br>
-² On Android it needs up-to-date Google Play services. Older ones show the light map.
+¹ On Android it needs up-to-date Google Play services. Older ones show the light map.
 
 ## Marker icons
 
@@ -219,7 +218,7 @@ MapView(provider, camera) {
 }
 ```
 
-`rememberMovement` works for anything that moves, also without a route. With one, it evens out the noise of GPS, and `routeDistance` tells how far it is. The car is shown about one position late, because it needs to know where to go.
+`rememberMovement` works for anything that moves, also without a route. With one, it evens out the noise of GPS, and `routeDistance` tells how far it is. The car is shown a little more than one position late, so that it neither stops nor jerks when the next one takes longer.
 
 `Route` answers the usual questions in metres:
 
