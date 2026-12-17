@@ -109,7 +109,7 @@ internal fun CourierScreen(providers: Map<String, MapProvider>, onOpen: (Demo) -
             ) {
                 val done = car.routeDistance ?: route.nearest(car.position).distance
                 Polyline("edge", route.points, color = Ink, width = 12.dp)
-                Polyline("left", route.points, color = Volt, width = 7.dp, zIndex = 1f)
+                Polyline("left", route.part(from = done), color = Volt, width = 7.dp, zIndex = 1f)
                 Polyline("done", route.part(to = done), color = Done, width = 7.dp, zIndex = 2f)
                 val door = rememberMarkerIcon(MarkerAnchor.Center) { Door() }
                 if (door != null) Marker("door", route.points.last(), door, zIndex = 3f)
