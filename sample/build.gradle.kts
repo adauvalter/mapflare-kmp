@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -26,10 +27,16 @@ kotlin {
         }
     }
 
+    // `./gradlew :sample:wasmJsBrowserDevelopmentRun` shows it at http://localhost:8080.
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
+        browser()
+        binaries.executable()
+    }
+
     sourceSets {
         commonMain.dependencies {
             implementation(project(":mapflare-compose"))
-            implementation(project(":mapflare-google"))
             implementation(project(":mapflare-location"))
             implementation(project(":mapflare-geojson"))
             implementation(project(":mapflare-maplibre"))
@@ -42,7 +49,13 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.coroutines.test)
         }
-        androidMain.dependencies { implementation(libs.androidx.activity.compose) }
-        iosMain.dependencies { implementation(project(":mapflare-apple")) }
+        androidMain.dependencies {
+            implementation(project(":mapflare-google"))
+            implementation(libs.androidx.activity.compose)
+        }
+        iosMain.dependencies {
+            implementation(project(":mapflare-apple"))
+            implementation(project(":mapflare-google"))
+        }
     }
 }
