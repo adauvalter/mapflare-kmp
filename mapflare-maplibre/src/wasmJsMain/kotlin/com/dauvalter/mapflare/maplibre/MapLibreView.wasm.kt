@@ -11,7 +11,6 @@ import com.dauvalter.mapflare.core.CameraLimits
 import com.dauvalter.mapflare.core.CameraPosition
 import com.dauvalter.mapflare.core.CameraUpdate
 import com.dauvalter.mapflare.core.LatLng
-import com.dauvalter.mapflare.core.MapColor
 import com.dauvalter.mapflare.core.MapObject
 import com.dauvalter.mapflare.core.MapPadding
 import com.dauvalter.mapflare.core.MapSettings
@@ -164,12 +163,7 @@ internal class WebMapLibrePlatform(element: HTMLElement, initialCamera: CameraPo
         addSource(map, id, """{"type":"geojson","lineMetrics":$hasGradient,"data":$geoJson}""")
     }
 
-    override fun addTileSource(id: String, tiles: MapObject.Tiles) = addSource(
-        map,
-        id,
-        """{"type":"raster","tiles":[${tiles.url.quoted()}],"tileSize":$TILE_SIZE,""" +
-            """"minzoom":${tiles.minZoom},"maxzoom":${tiles.maxZoom}}""",
-    )
+    override fun addTileSource(id: String, tiles: MapObject.Tiles) = addSource(map, id, tiles.toSourceJson())
 
     override fun setSource(id: String, geoJson: String) {
         if (id != MOVING_MARKERS) return setData(map, id, geoJson)
@@ -209,65 +203,4 @@ private fun JsLngLat.toCore() = LatLng(lat.coerceIn(-90.0, 90.0), wrapLongitude(
 private fun swapRedAndBlue(pixel: Int): Int =
     pixel and 0xFF00FF00.toInt() or (pixel shr 16 and 0xFF) or (pixel and 0xFF shl 16)
 
-private fun StyleLayer.toJson(): String = when (this) {
-    is StyleLayer.Line -> json(
-        "line",
-        paint = listOfNotNull(
-            "line-color" to color.toJson(),
-            "line-width" to width,
-            gradientExpression?.let { "line-gradient" to it },
-        ),
-        layout = listOf("line-join" to "\"round\"", "line-cap" to if (hasRoundEnds) "\"round\"" else "\"butt\""),
-    )
-
-    // The outline has a layer of its own.
-    is StyleLayer.Fill -> json("fill", paint = listOf("fill-color" to color.toJson(), "fill-antialias" to false))
-
-    is StyleLayer.Raster -> json("raster", paint = listOf("raster-opacity" to alpha))
-
-    is StyleLayer.Heat -> json(
-        "heatmap",
-        paint = listOf(
-            "heatmap-radius" to radius,
-            "heatmap-weight" to MarkerProperty.WEIGHT_EXPRESSION,
-            "heatmap-intensity" to intensityExpression,
-            "heatmap-color" to colorExpression,
-            "heatmap-opacity" to alpha,
-        ),
-    )
-
-    is StyleLayer.Markers -> json(
-        "symbol",
-        paint = listOf("icon-opacity" to MarkerProperty.OPACITY_EXPRESSION),
-        layout = listOf(
-            "icon-image" to MarkerProperty.IMAGE_EXPRESSION,
-            "icon-offset" to MarkerProperty.OFFSET_EXPRESSION,
-            "icon-rotate" to MarkerProperty.ROTATION_EXPRESSION,
-            "icon-rotation-alignment" to "\"$alignment\"",
-            "icon-pitch-alignment" to "\"$alignment\"",
-            "symbol-sort-key" to MarkerProperty.ORDER_EXPRESSION,
-            "icon-allow-overlap" to true,
-            "icon-ignore-placement" to true,
-        ),
-        filter = filter,
-    )
-}
-
-private fun StyleLayer.json(
-    type: String,
-    paint: List<Pair<String, Any>>,
-    layout: List<Pair<String, Any>> = emptyList(),
-    filter: String? = null,
-): String {
-    fun List<Pair<String, Any>>.toJson() = joinToString(",", "{", "}") { (name, value) -> "\"$name\":$value" }
-    val filterPart = if (filter == null) "" else "\"filter\":$filter,"
-    return """{"id":"$id","type":"$type","source":"$source",$filterPart"paint":${paint.toJson()},""" +
-        """"layout":${layout.toJson()}}"""
-}
-
-private fun MapColor.toJson() = "\"rgba($red,$green,$blue,${alpha / 255.0})\""
-
-private fun String.quoted() = "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
-
-private const val TILE_SIZE = 256
 private const val STYLE_ID = "mapflare-maplibre"

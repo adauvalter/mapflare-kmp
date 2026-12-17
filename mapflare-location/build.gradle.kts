@@ -11,6 +11,7 @@ plugins {
 kotlin {
     explicitApi()
 
+    jvm { compilerOptions { jvmTarget = JvmTarget.JVM_11 } }
     android {
         namespace = "com.dauvalter.mapflare.location"
         compileSdk {
