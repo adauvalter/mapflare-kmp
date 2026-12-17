@@ -1,0 +1,64 @@
+public final class com/dauvalter/mapflare/maplibre/MapLibreEngine : com/dauvalter/mapflare/core/MapEngine {
+	public static final field $stable I
+	public fun addObject (Lcom/dauvalter/mapflare/core/MapObject;)V
+	public fun animateCamera (Lcom/dauvalter/mapflare/core/CameraUpdate;ILkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun applySettings (Lcom/dauvalter/mapflare/core/MapSettings;)V
+	public fun flush ()V
+	public fun getCameraPosition ()Lcom/dauvalter/mapflare/core/CameraPosition;
+	public fun isGestureActive ()Z
+	public fun moveCamera (Lcom/dauvalter/mapflare/core/CameraUpdate;)V
+	public fun removeObject (Lcom/dauvalter/mapflare/core/MapObject;)V
+	public fun setListener (Lcom/dauvalter/mapflare/core/MapEngineListener;)V
+	public fun setPadding (Lcom/dauvalter/mapflare/core/MapPadding;)V
+	public fun snapshot (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toLatLng (Lcom/dauvalter/mapflare/core/ScreenPoint;)Lcom/dauvalter/mapflare/core/LatLng;
+	public fun toScreen (Lcom/dauvalter/mapflare/core/LatLng;)Lcom/dauvalter/mapflare/core/ScreenPoint;
+	public fun updateObject (Lcom/dauvalter/mapflare/core/MapObject;Lcom/dauvalter/mapflare/core/MapObject;)V
+}
+
+public final class com/dauvalter/mapflare/maplibre/MapLibreMaps : com/dauvalter/mapflare/compose/MapProvider {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lcom/dauvalter/mapflare/maplibre/MapLibreStyles;)V
+	public synthetic fun <init> (Lcom/dauvalter/mapflare/maplibre/MapLibreStyles;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun Host (Lcom/dauvalter/mapflare/core/CameraPosition;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+	public final fun component1 ()Lcom/dauvalter/mapflare/maplibre/MapLibreStyles;
+	public final fun copy (Lcom/dauvalter/mapflare/maplibre/MapLibreStyles;)Lcom/dauvalter/mapflare/maplibre/MapLibreMaps;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/maplibre/MapLibreMaps;Lcom/dauvalter/mapflare/maplibre/MapLibreStyles;ILjava/lang/Object;)Lcom/dauvalter/mapflare/maplibre/MapLibreMaps;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCapabilities ()Ljava/util/Set;
+	public final fun getStyles ()Lcom/dauvalter/mapflare/maplibre/MapLibreStyles;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/maplibre/MapLibreStyles {
+	public static final field $stable I
+	public static final field Companion Lcom/dauvalter/mapflare/maplibre/MapLibreStyles$Companion;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/dauvalter/mapflare/maplibre/MapLibreStyles;
+	public static synthetic fun copy$default (Lcom/dauvalter/mapflare/maplibre/MapLibreStyles;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/dauvalter/mapflare/maplibre/MapLibreStyles;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDark ()Ljava/lang/String;
+	public final fun getHybrid ()Ljava/lang/String;
+	public final fun getSatellite ()Ljava/lang/String;
+	public final fun getStandard ()Ljava/lang/String;
+	public final fun getTerrain ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/dauvalter/mapflare/maplibre/MapLibreStyles$Companion {
+	public final fun getOpenFreeMap ()Lcom/dauvalter/mapflare/maplibre/MapLibreStyles;
+}
+
+public final class com/dauvalter/mapflare/maplibre/MapLibreView_jvmKt {
+	public static final fun getNativeMap (Lcom/dauvalter/mapflare/maplibre/MapLibreEngine;)Lorg/maplibre/nativeffi/MapHandle;
+}
+

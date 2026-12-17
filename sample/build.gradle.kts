@@ -27,6 +27,8 @@ kotlin {
         }
     }
 
+    // `./gradlew :sample:run` opens it in a window. MapLibre needs Java 25 there.
+    jvm { compilerOptions { jvmTarget = JvmTarget.JVM_25 } }
     // `./gradlew :sample:wasmJsBrowserDevelopmentRun` shows it at http://localhost:8080.
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
@@ -53,9 +55,36 @@ kotlin {
             implementation(project(":mapflare-google"))
             implementation(libs.androidx.activity.compose)
         }
+        jvmMain.dependencies {
+            implementation(compose.desktop.currentOs)
+            implementation(libs.coroutines.swing)
+            runtimeOnly(mapLibreForThisComputer())
+        }
         iosMain.dependencies {
             implementation(project(":mapflare-apple"))
             implementation(project(":mapflare-google"))
         }
     }
+}
+
+compose.desktop {
+    application {
+        mainClass = "com.dauvalter.mapflare.sample.MainKt"
+        jvmArgs += "--enable-native-access=ALL-UNNAMED"
+        // Everything but the desktop builds without Java 25.
+        runCatching { javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }.get() }
+            .onSuccess { javaHome = it.metadata.installationPath.asFile.path }
+    }
+}
+
+/** Apps choose the native library for the systems they run on, see the README. */
+fun mapLibreForThisComputer(): Provider<String> = libs.versions.maplibre.native.ffi.map { version ->
+    val system = System.getProperty("os.name").lowercase()
+    val (backend, name) = when {
+        "mac" in system -> "metal" to "macos"
+        "win" in system -> "opengl" to "windows"
+        else -> "opengl" to "linux"
+    }
+    val processor = if (System.getProperty("os.arch") == "aarch64") "arm64" else "x64"
+    "org.maplibre.nativeffi:maplibre-native-ffi-runtime-$backend-jvm:$version:natives-$name-$processor"
 }
