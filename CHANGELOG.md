@@ -4,6 +4,8 @@
 
 - Mapflare runs in the browser with Compose for Web (Kotlin/Wasm) and MapLibre. Panels, buttons and callouts lie over the map as everywhere else.
 - Mapflare runs on the desktop, on macOS, Windows and Linux, with MapLibre and Java 25.
+- `MapSettings` can hide the places, the stops and all names of the map: `isPoiEnabled`, `isTransitEnabled`, `areLabelsEnabled`.
+- `GoogleMaps.styled` shows Google Maps in your own design, for a light and a dark map.
 - `rememberUserLocation()` works in the browser too. On the desktop it compiles, but there is never a location.
 
 For authors of providers: `NativeMapHost` and `MapGestures` show a map that is an HTML element.
