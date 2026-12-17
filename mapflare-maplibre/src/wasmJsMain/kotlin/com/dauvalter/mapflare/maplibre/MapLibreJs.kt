@@ -34,8 +34,6 @@ public external interface JsMap : JsAny {
     public fun removeSource(id: String)
 
     public fun removeLayer(id: String)
-
-    public fun removeImage(id: String)
 }
 
 internal external interface JsPoint : JsAny {
@@ -215,8 +213,13 @@ internal fun addImage(map: JsMap, id: String, width: Int, height: Int, density: 
     """{
         const data = new Uint8Array(pixels.buffer);
         map.addImage(id, { width: width, height: height, data: data }, { pixelRatio: density });
+        if (!map.mapflareImages) map.mapflareImages = new Map();
+        map.mapflareImages.set(id, { id: id, width: width, height: height, density: density, data: data });
     }""",
 )
+
+internal fun removeImage(map: JsMap, id: String): Unit =
+    js("{ map.removeImage(id); if (map.mapflareImages) map.mapflareImages.delete(id); }")
 
 internal external interface JsPicture : JsAny {
     val width: Int

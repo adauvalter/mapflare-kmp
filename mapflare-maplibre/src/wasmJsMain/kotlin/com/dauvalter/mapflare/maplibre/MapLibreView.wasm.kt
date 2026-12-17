@@ -117,6 +117,7 @@ internal class WebMapLibrePlatform(element: HTMLElement, initialCamera: CameraPo
     override fun moveCamera(update: CameraUpdate) {
         val position = update.toPosition()
         with(position) { jumpTo(map, target.longitude, target.latitude, zoom - ZOOM_OFFSET, bearing, tilt) }
+        drawSoon(map)
     }
 
     override suspend fun animateCamera(update: CameraUpdate, durationMillis: Int) {
@@ -157,8 +158,11 @@ internal class WebMapLibrePlatform(element: HTMLElement, initialCamera: CameraPo
 
     override fun loadStyle(url: String) = setStyle(map, url) { listener?.onStyleLoaded() }
 
-    override fun addSource(id: String, geoJson: String, isImmediate: Boolean, hasGradient: Boolean) =
+    /** The SDK always prepares data in the background, so the moving markers have layers of their own. */
+    override fun addSource(id: String, geoJson: String, isImmediate: Boolean, hasGradient: Boolean) {
+        if (id == MOVING_MARKERS) return setSource(id, geoJson)
         addSource(map, id, """{"type":"geojson","lineMetrics":$hasGradient,"data":$geoJson}""")
+    }
 
     override fun addTileSource(id: String, tiles: MapObject.Tiles) = addSource(
         map,
@@ -167,11 +171,21 @@ internal class WebMapLibrePlatform(element: HTMLElement, initialCamera: CameraPo
             """"minzoom":${tiles.minZoom},"maxzoom":${tiles.maxZoom}}""",
     )
 
-    override fun setSource(id: String, geoJson: String) = setData(map, id, geoJson)
+    override fun setSource(id: String, geoJson: String) {
+        if (id != MOVING_MARKERS) return setData(map, id, geoJson)
+        setMovingMarkers(map, geoJson)
+        drawSoon(map)
+    }
 
     override fun removeSource(id: String) = map.removeSource(id)
 
-    override fun addLayer(layer: StyleLayer, below: String?) = addLayer(map, layer.toJson(), below)
+    override fun addLayer(layer: StyleLayer, below: String?) {
+        if (layer is StyleLayer.Markers && layer.source == MOVING_MARKERS) {
+            addMovingMarkers(map, layer.id, layer.isFlat)
+        } else {
+            addLayer(map, layer.toJson(), below)
+        }
+    }
 
     override fun setLayer(layer: StyleLayer) = setLayer(map, layer.id, layer.toJson())
 
@@ -183,7 +197,7 @@ internal class WebMapLibrePlatform(element: HTMLElement, initialCamera: CameraPo
         addImage(map, id, image.width, image.height, image.density.toDouble(), pixels)
     }
 
-    override fun removeImage(id: String) = map.removeImage(id)
+    override fun removeImage(id: String) = removeImage(map, id)
 
     private val com.dauvalter.mapflare.core.LatLngBounds.east: Double
         get() = northeast.longitude + if (crossesAntimeridian) 360.0 else 0.0
