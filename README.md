@@ -204,6 +204,36 @@ The picture shows the lights of Europe. We acknowledge the use of imagery provid
 
 <br clear="right">
 
+## Routes and smooth movement
+
+<img align="right" width="220" src="docs/media/courier.gif" alt="A car drives along its route while the way left gets shorter">
+
+```kotlin
+val route = remember { Route(decodePolyline(answer.geometry)) }
+// Comes every few seconds. The car glides in between, around the corners of its route.
+val car = rememberMovement(courier.position, route = route)
+
+MapView(provider, camera) {
+    Polyline("left", route.part(from = car.routeDistance ?: 0.0))
+    Marker("car", car.position, carIcon, rotation = car.heading?.toFloat() ?: 0f, isFlat = true)
+}
+```
+
+`rememberMovement` works for anything that moves, also without a route. With one, it evens out the noise of GPS, and `routeDistance` tells how far it is. The car is shown about one position late, because it needs to know where to go.
+
+`Route` answers the usual questions in metres:
+
+```kotlin
+val here = route.nearest(location.position)
+val left = route.length - here.distance
+val isLost = here.deviation > 50
+val firstKilometre = route.part(to = 1000.0)
+```
+
+`decodePolyline` reads the compact lines of Google, OSRM and Valhalla, and `Gpx.parse` the files of watches and bike computers.
+
+<br clear="right">
+
 ## Cards over a place
 
 <img align="right" width="260" src="docs/media/callout.png" alt="A card with height and slope over a route">
@@ -335,7 +365,7 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 
 | Module | Purpose | Targets |
 | :--- | :--- | :--- |
-| `mapflare-core` | Models, `MapEngine` contract, scene diffing, hit testing. No dependencies. | Android, iOS, JVM |
+| `mapflare-core` | Models, `Route`, GPX files, `MapEngine` contract, scene diffing, hit testing. No dependencies. | Android, iOS, JVM |
 | `mapflare-compose` | `MapView`, `CameraState`, `Marker`, `Polyline`, `Polygon` | Android, iOS, JVM |
 | `mapflare-google` | `GoogleMaps` provider | Android, iOS 16+ |
 | `mapflare-apple` | `AppleMaps` provider | iOS |
@@ -354,7 +384,7 @@ Ideas, bugs and new providers are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) ex
 
 ## Credits
 
-The race, the racers and their times are invented. Its course is made with data from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The maps in the pictures come from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from OpenStreetMap, from Apple Maps and from Google Maps. The route builder asks the [FOSSGIS routing service](https://routing.openstreetmap.de), which uses OpenStreetMap data, for streets and [Open-Meteo](https://open-meteo.com) for heights.
+The race, the racers, the courier and their times are invented. Their ways are made with data from [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. The maps in the pictures come from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://openmaptiles.org), data from OpenStreetMap, from Apple Maps and from Google Maps. The route builder asks the [FOSSGIS routing service](https://routing.openstreetmap.de), which uses OpenStreetMap data, for streets and [Open-Meteo](https://open-meteo.com) for heights.
 
 ## License
 
