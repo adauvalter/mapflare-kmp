@@ -111,7 +111,9 @@ Take only the providers you need. Mapflare is built with Kotlin 2.5 and Compose 
 | Needs a key | no | no | yes |
 | Markers, lines, areas, clusters | ✅ | ✅ | ✅ |
 | The user's location, following | ✅ | ✅ | ✅ |
-| Own map design | ✅ | – | – |
+| Own map design | ✅ | – | ✅ |
+| Without places and stops | ✅ | ✅ | ✅ |
+| Without any names | ✅ | – | ✅ |
 | Satellite | with your style | ✅ | ✅ |
 | Traffic | – | ✅ | ✅ |
 | Dark map | ✅ | ✅ | ✅ ¹ |
@@ -139,6 +141,22 @@ Turn a picture with `rotation`. With `isFlat` it lies on the map, turns and tilt
 
 ```kotlin
 Marker("car", car.position, carIcon, rotation = car.heading, isFlat = true)
+```
+
+## A quieter map
+
+![The same place with everything, without places and stops, and without names](docs/media/map-look.png)
+
+```kotlin
+MapView(provider, camera, settings = MapSettings(isPoiEnabled = false, isTransitEnabled = false))
+```
+
+Shops, restaurants and stops compete with your own markers. Turn them off, or with `areLabelsEnabled = false` all names as well. Apple Maps always shows the names of streets and cities.
+
+For your own colors give MapLibre another [style](#maplibre-setup) and Google Maps its [JSON](https://developers.google.com/maps/documentation/android-sdk/style-reference):
+
+```kotlin
+val maps = GoogleMaps.styled(GoogleMapStyles(light = lightJson, dark = darkJson))
 ```
 
 ## Camera limits
