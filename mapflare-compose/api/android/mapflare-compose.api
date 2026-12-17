@@ -76,6 +76,17 @@ public final class com/dauvalter/mapflare/compose/MaskKt {
 	public static final fun Mask-vywBR7E (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Ljava/util/List;JJFFLandroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/dauvalter/mapflare/compose/Movement {
+	public static final field $stable I
+	public final fun getHeading ()Ljava/lang/Double;
+	public final fun getPosition ()Lcom/dauvalter/mapflare/core/LatLng;
+	public final fun getRouteDistance ()Ljava/lang/Double;
+}
+
+public final class com/dauvalter/mapflare/compose/MovementKt {
+	public static final fun rememberMovement (Lcom/dauvalter/mapflare/core/LatLng;Ljava/lang/Double;Lcom/dauvalter/mapflare/core/Route;Ljava/lang/Integer;Landroidx/compose/runtime/Composer;II)Lcom/dauvalter/mapflare/compose/Movement;
+}
+
 public final class com/dauvalter/mapflare/compose/NativeMapHostKt {
 	public static final fun NativeMapHost (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 }
