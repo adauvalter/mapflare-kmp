@@ -189,24 +189,6 @@ private suspend fun animateFrames(durationMillis: Int, block: (Double) -> Unit) 
     }
 }
 
-private fun between(from: LatLng, to: LatLng, progress: Double): LatLng {
-    if (progress >= 1) return to
-    val longitude = from.longitude + turn(from.longitude, to.longitude) * progress
-    return LatLng(
-        latitude = from.latitude + (to.latitude - from.latitude) * progress,
-        longitude = if (longitude > 180) {
-            longitude - 360
-        } else if (longitude < -180) {
-            longitude + 360
-        } else {
-            longitude
-        },
-    )
-}
-
-/** The short way from one angle to another, -180..180. */
-private fun turn(from: Double, to: Double): Double = (to - from + 180).mod(360.0) - 180
-
 /** A fix comes about once a second. */
 private const val GLIDE_MILLIS = 1000
 private const val TURN_MILLIS = 200
