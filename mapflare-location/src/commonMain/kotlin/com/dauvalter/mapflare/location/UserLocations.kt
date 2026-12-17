@@ -10,7 +10,8 @@ import com.dauvalter.mapflare.core.UserLocation
  * The app asks for the permission itself. Until it has one the value stays null, and it starts to
  * change soon after the user agrees. An app needs
  * - on Android `ACCESS_COARSE_LOCATION` in its manifest, and `ACCESS_FINE_LOCATION` for an exact location,
- * - on iOS `NSLocationWhenInUseUsageDescription` in its Info.plist.
+ * - on iOS `NSLocationWhenInUseUsageDescription` in its Info.plist,
+ * - on the web a page that came over HTTPS.
  *
  * The sensors run only while this is in the composition and, on Android, while the app is visible.
  */

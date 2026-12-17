@@ -42,8 +42,8 @@ val libraries = mapOf(
     "mapflare-compose" to "One Compose Multiplatform map API for several map SDKs",
     "mapflare-google" to "Google Maps provider for Mapflare on Android and iOS",
     "mapflare-apple" to "Apple Maps provider for Mapflare on iOS",
-    "mapflare-maplibre" to "MapLibre provider for Mapflare on Android and iOS",
-    "mapflare-location" to "The user's location for Mapflare on Android and iOS",
+    "mapflare-maplibre" to "MapLibre provider for Mapflare on Android, iOS and the web",
+    "mapflare-location" to "The user's location for Mapflare on Android, iOS and the web",
     "mapflare-geojson" to "GeoJSON files on a Mapflare map",
     "mapflare-testing" to "A fake map for UI tests and checks for authors of Mapflare providers",
 )
