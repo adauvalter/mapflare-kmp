@@ -47,8 +47,6 @@ import com.dauvalter.mapflare.compose.rememberCameraState
 import com.dauvalter.mapflare.compose.rememberMarkerIcon
 import com.dauvalter.mapflare.compose.rememberMovement
 import com.dauvalter.mapflare.core.CameraPosition
-import com.dauvalter.mapflare.core.MapColorScheme
-import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MarkerAnchor
 import com.dauvalter.mapflare.sample.Demo
 import com.dauvalter.mapflare.sample.DemoTitle
@@ -56,6 +54,7 @@ import com.dauvalter.mapflare.sample.Ink
 import com.dauvalter.mapflare.sample.Muted
 import com.dauvalter.mapflare.sample.Panel
 import com.dauvalter.mapflare.sample.Volt
+import com.dauvalter.mapflare.sample.calmMap
 import com.dauvalter.mapflare.sample.digits
 import kotlinx.coroutines.delay
 import kotlin.math.ceil
@@ -105,7 +104,7 @@ internal fun CourierScreen(providers: Map<String, MapProvider>, onOpen: (Demo) -
                 provider = providers.getValue(providerName),
                 camera = camera,
                 modifier = Modifier.fillMaxSize(),
-                settings = MapSettings(colorScheme = MapColorScheme.Dark, isCompassEnabled = false),
+                settings = calmMap,
             ) {
                 val done = car.routeDistance ?: route.nearest(car.position).distance
                 Polyline("edge", route.points, color = Ink, width = 12.dp)

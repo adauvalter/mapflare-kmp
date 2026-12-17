@@ -129,6 +129,9 @@ private val blueMap = MapLibreMaps(MapLibreStyles("https://tiles.openfreemap.org
 private val blueProviders =
     mapProviders.mapValues { (_, provider) -> if (provider is MapLibreMaps) blueMap else provider }
 
+/** Everything, without places and stops, and without any names. */
+private enum class Look { Full, Quiet, Blank }
+
 /** Every feature at once, behind plain buttons. */
 @Composable
 private fun Playground() {
@@ -137,6 +140,7 @@ private fun Playground() {
         val scope = rememberCoroutineScope()
         var providerName by remember { mutableStateOf(mapProviders.keys.first()) }
         var dark by remember { mutableStateOf(false) }
+        var look by remember { mutableStateOf(Look.Full) }
         var showBikes by remember { mutableStateOf(false) }
         var isNight by remember { mutableStateOf(false) }
         val bikeIcon = rememberMarkerIcon(BikePainter, DpSize(18.dp, 18.dp), anchor = MarkerAnchor.Center)
@@ -177,7 +181,12 @@ private fun Playground() {
                 provider = mapProviders.getValue(providerName),
                 camera = camera,
                 modifier = Modifier.fillMaxSize(),
-                settings = MapSettings(colorScheme = if (dark) MapColorScheme.Dark else MapColorScheme.Light),
+                settings = MapSettings(
+                    colorScheme = if (dark) MapColorScheme.Dark else MapColorScheme.Light,
+                    isPoiEnabled = look == Look.Full,
+                    isTransitEnabled = look == Look.Full,
+                    areLabelsEnabled = look != Look.Blank,
+                ),
                 contentPadding = PaddingValues(top = statusBar, bottom = panelHeight),
                 onMapClick = { event = "Map ${it.short()}" },
                 onMapLongClick = { event = "Long press ${it.short()}" },
@@ -247,6 +256,9 @@ private fun Playground() {
                         }
                     }) { Text("Fly") }
                     Button(onClick = { dark = !dark }) { Text("Dark") }
+                    Button(onClick = { look = Look.entries[(look.ordinal + 1) % Look.entries.size] }) {
+                        Text(look.name)
+                    }
                     Button(onClick = { showBikes = !showBikes }) { Text("Bikes") }
                     Button(onClick = {
                         requestLocation()

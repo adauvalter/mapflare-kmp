@@ -39,8 +39,6 @@ import com.dauvalter.mapflare.compose.Mask
 import com.dauvalter.mapflare.compose.rememberCameraState
 import com.dauvalter.mapflare.compose.rememberMarkerIcon
 import com.dauvalter.mapflare.core.LatLng
-import com.dauvalter.mapflare.core.MapColorScheme
-import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MarkerAnchor
 import com.dauvalter.mapflare.geojson.GeoJson
 import com.dauvalter.mapflare.sample.Demo
@@ -49,6 +47,7 @@ import com.dauvalter.mapflare.sample.Ink
 import com.dauvalter.mapflare.sample.Muted
 import com.dauvalter.mapflare.sample.Panel
 import com.dauvalter.mapflare.sample.Volt
+import com.dauvalter.mapflare.sample.calmMap
 
 private val Stop = Color(0xFFFF5A5A)
 
@@ -69,7 +68,7 @@ internal fun SharingZone(providers: Map<String, MapProvider>, onOpen: (Demo) -> 
                 provider = providers.getValue(providerName),
                 camera = camera,
                 modifier = Modifier.fillMaxSize(),
-                settings = MapSettings(colorScheme = MapColorScheme.Dark, isCompassEnabled = false),
+                settings = calmMap,
                 onMapClick = { spot = it },
             ) {
                 Mask("zone", zone.areas, color = Ink.copy(alpha = 0.72f), outlineColor = Volt, outlineWidth = 3.dp)
