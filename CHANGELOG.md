@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 (not released yet)
+
+- Mapflare runs in the browser with Compose for Web (Kotlin/Wasm) and MapLibre. Panels, buttons and callouts lie over the map as everywhere else.
+- `rememberUserLocation()` works in the browser too.
+
+For authors of providers: `NativeMapHost` and `MapGestures` show a map that is an HTML element.
+
 ## 0.3.0
 
 - `Mask` covers the whole world except for some areas, for example to show where a service works.

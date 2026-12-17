@@ -106,6 +106,7 @@ Take only the providers you need. Mapflare is built with Kotlin 2.5 and Compose 
 | :--- | :---: | :---: | :---: |
 | Android | ✅ | – | ✅ |
 | iOS 16+ | ✅ | ✅ | ✅ |
+| Web (Wasm), from 0.4.0 | ✅ | – | – |
 | Needs a key | no | no | yes |
 | Markers, lines, areas, clusters | ✅ | ✅ | ✅ |
 | The user's location, following | ✅ | ✅ | ✅ |
@@ -352,6 +353,18 @@ val maps = MapLibreMaps(MapLibreStyles(standard = "https://…/style.json", dark
 
 On iOS link the SDK to your Xcode project as described for Google Maps. It is a dynamic framework, so the app's runpath must contain `@executable_path/Frameworks`, as it does in Xcode's templates.
 
+## Maps in the browser
+
+From version 0.4.0 the same code runs in Compose for Web with the `wasmJs` target and MapLibre. There is nothing to add to the page:
+
+```kotlin
+fun main() = ComposeViewport {
+    MapView(MapLibreMaps(), rememberCameraState(LatLng(52.52, 13.40)), Modifier.fillMaxSize())
+}
+```
+
+MapLibre GL JS draws the map below the canvas of Compose, and Mapflare cuts a hole for it. So your panels and buttons may lie over the map, but a map inside a layer with its own transparency or shape stays empty. Try the sample with `./gradlew :sample:wasmJsBrowserDevelopmentRun`.
+
 ## Google Maps setup
 
 - **Android:** put the key into the `com.google.android.geo.API_KEY` metadata of the manifest.
@@ -365,18 +378,18 @@ XCODEPROJ_PATH="$PWD/iosApp/iosApp.xcodeproj" ./gradlew :shared:integrateLinkage
 
 | Module | Purpose | Targets |
 | :--- | :--- | :--- |
-| `mapflare-core` | Models, `Route`, GPX files, `MapEngine` contract, scene diffing, hit testing. No dependencies. | Android, iOS, JVM |
-| `mapflare-compose` | `MapView`, `CameraState`, `Marker`, `Polyline`, `Polygon` | Android, iOS, JVM |
+| `mapflare-core` | Models, `Route`, GPX files, `MapEngine` contract, scene diffing, hit testing. No dependencies. | Android, iOS, Web, JVM |
+| `mapflare-compose` | `MapView`, `CameraState`, `Marker`, `Polyline`, `Polygon` | Android, iOS, Web, JVM |
 | `mapflare-google` | `GoogleMaps` provider | Android, iOS 16+ |
 | `mapflare-apple` | `AppleMaps` provider | iOS |
-| `mapflare-maplibre` | `MapLibreMaps` provider for any vector map style | Android, iOS 16+ |
-| `mapflare-location` | `rememberUserLocation()` from the sensors of the device | Android, iOS |
-| `mapflare-geojson` | `GeoJson` files and `GeoJsonLayer` | Android, iOS, JVM |
-| `mapflare-testing` | `FakeMapProvider` for UI tests, `MapEngineContract` for provider authors | Android, iOS, JVM |
+| `mapflare-maplibre` | `MapLibreMaps` provider for any vector map style | Android, iOS 16+, Web |
+| `mapflare-location` | `rememberUserLocation()` from the sensors of the device | Android, iOS, Web |
+| `mapflare-geojson` | `GeoJson` files and `GeoJsonLayer` | Android, iOS, Web, JVM |
+| `mapflare-testing` | `FakeMapProvider` for UI tests, `MapEngineContract` for provider authors | Android, iOS, Web, JVM |
 
 ## Not there yet
 
-Web and desktop maps. They come next.
+Desktop maps, and Google and Apple Maps in the browser.
 
 ## Contributing
 
