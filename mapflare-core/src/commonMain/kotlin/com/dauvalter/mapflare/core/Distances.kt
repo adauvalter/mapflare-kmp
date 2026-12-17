@@ -19,6 +19,16 @@ public fun LatLng.distanceTo(other: LatLng): Double {
     return 2 * EARTH_RADIUS * asin(sqrt(a.coerceIn(0.0, 1.0)))
 }
 
+/** The direction in which the shortest way to [other] starts, in degrees clockwise from north, 0 until 360. */
+public fun LatLng.bearingTo(other: LatLng): Double {
+    val from = latitude * RADIANS
+    val to = other.latitude * RADIANS
+    val turn = (other.longitude - longitude) * RADIANS
+    val east = sin(turn) * cos(to)
+    val north = cos(from) * sin(to) - sin(from) * cos(to) * cos(turn)
+    return (atan2(east, north) / RADIANS).mod(360.0)
+}
+
 /** The points of a circle on the ground with [radius] in metres, for a polygon. */
 public fun LatLng.circle(radius: Double, pointCount: Int = 64): List<LatLng> {
     require(radius.isFinite() && radius >= 0) { "radius must not be negative, was $radius" }

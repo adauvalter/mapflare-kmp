@@ -21,6 +21,14 @@ class DistancesTest {
     }
 
     @Test
+    fun bearingsTurnClockwiseFromNorth() {
+        assertEquals(0.0, berlin.bearingTo(LatLng(53.0, 13.4050)), 1e-9)
+        assertEquals(90.0, LatLng(0.0, 179.9).bearingTo(LatLng(0.0, -179.9)), 1e-9)
+        assertEquals(180.0, berlin.bearingTo(LatLng(52.0, 13.4050)), 1e-9)
+        assertEquals(270.0, LatLng(0.0, 1.0).bearingTo(LatLng(0.0, 0.0)), 1e-9)
+    }
+
+    @Test
     fun circleKeepsItsRadius() {
         for (center in listOf(berlin, LatLng(0.0, 180.0), LatLng(-89.9999, 0.0))) {
             val circle = center.circle(radius = 250.0)
