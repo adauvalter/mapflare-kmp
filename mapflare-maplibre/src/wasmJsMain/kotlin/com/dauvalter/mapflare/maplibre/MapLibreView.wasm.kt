@@ -157,6 +157,13 @@ internal class WebMapLibrePlatform(element: HTMLElement, initialCamera: CameraPo
 
     override fun loadStyle(url: String) = setStyle(map, url) { listener?.onStyleLoaded() }
 
+    override fun baseLayers(): List<BaseLayer> = readBaseLayers(map).split('\n').filter { it.isNotEmpty() }.map {
+        val (id, sourceLayer, type) = it.split('\t')
+        BaseLayer(id, sourceLayer, isSymbol = type == "symbol")
+    }
+
+    override fun setVisible(layerId: String, isVisible: Boolean) = setVisible(map, layerId, isVisible)
+
     /** The SDK always prepares data in the background, so the moving markers have layers of their own. */
     override fun addSource(id: String, geoJson: String, isImmediate: Boolean, hasGradient: Boolean) {
         if (id == MOVING_MARKERS) return setSource(id, geoJson)

@@ -55,6 +55,8 @@ import platform.MapKit.MKOverlayPathRenderer
 import platform.MapKit.MKOverlayProtocol
 import platform.MapKit.MKOverlayRenderer
 import platform.MapKit.MKPointAnnotation
+import platform.MapKit.MKPointOfInterestCategoryPublicTransport
+import platform.MapKit.MKPointOfInterestFilter
 import platform.MapKit.MKPolygon
 import platform.MapKit.MKPolygonRenderer
 import platform.MapKit.MKPolyline
@@ -168,6 +170,16 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         }
         mapView.showsTraffic = settings.isTrafficEnabled
         mapView.showsCompass = settings.isCompassEnabled
+        // The SDK cannot hide the names of streets and cities.
+        val showsPoi = settings.isPoiEnabled && settings.areLabelsEnabled
+        val showsTransit = settings.isTransitEnabled && settings.areLabelsEnabled
+        val transit = listOf(MKPointOfInterestCategoryPublicTransport)
+        mapView.pointOfInterestFilter = when {
+            showsPoi && showsTransit -> MKPointOfInterestFilter.filterIncludingAllCategories
+            showsPoi -> MKPointOfInterestFilter(excludingCategories = transit)
+            showsTransit -> MKPointOfInterestFilter(includingCategories = transit)
+            else -> MKPointOfInterestFilter.filterExcludingAllCategories
+        }
         mapView.scrollEnabled = settings.isScrollEnabled
         mapView.zoomEnabled = settings.isZoomEnabled
         mapView.rotateEnabled = settings.isRotateEnabled

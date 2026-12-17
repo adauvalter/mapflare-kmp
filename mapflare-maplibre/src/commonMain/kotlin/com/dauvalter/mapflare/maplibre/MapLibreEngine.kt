@@ -53,6 +53,8 @@ public class MapLibreEngine internal constructor(
     private var limits = CameraLimits.None
     private var styleUrl: String? = null
     private var isStyleLoaded = false
+    private var baseLayers: List<BaseLayer> = emptyList()
+    private var hiddenLayers: Set<String> = emptySet()
     private var createdNames = 0
 
     /** In drawing order. */
@@ -116,6 +118,7 @@ public class MapLibreEngine internal constructor(
         platform.applyGestures(settings)
         applyLimits(settings.cameraLimits)
         updateStyle()
+        if (isStyleLoaded) hideBaseLayers()
     }
 
     private fun applyLimits(new: CameraLimits) {
@@ -138,6 +141,14 @@ public class MapLibreEngine internal constructor(
         styleUrl = url
         isStyleLoaded = false
         platform.loadStyle(url)
+    }
+
+    private fun hideBaseLayers() {
+        val settings = settings ?: return
+        val hidden = baseLayers.filterNot { it.isShown(settings) }.mapTo(HashSet()) { it.id }
+        for (id in hidden - hiddenLayers) platform.setVisible(id, isVisible = false)
+        for (id in hiddenLayers - hidden) platform.setVisible(id, isVisible = true)
+        hiddenLayers = hidden
     }
 
     override fun setPadding(padding: MapPadding) {
@@ -244,6 +255,9 @@ public class MapLibreEngine internal constructor(
 
     private fun drawEverything() {
         isStyleLoaded = true
+        baseLayers = platform.baseLayers()
+        hiddenLayers = emptySet()
+        hideBaseLayers()
         retiredImages.clear()
         shapes.forEach { it.isDrawn = false }
         for ((name, image) in images) platform.addImage(name, image)

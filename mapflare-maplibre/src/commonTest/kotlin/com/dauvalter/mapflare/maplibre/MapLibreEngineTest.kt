@@ -68,6 +68,30 @@ class MapLibreEngineTest {
     }
 
     @Test
+    fun hidesPlacesStopsAndLabels() {
+        platform.base = listOf(
+            BaseLayer("poi_r1", "poi", isSymbol = true),
+            BaseLayer("poi_transit", "poi", isSymbol = true),
+            BaseLayer("stops", "public_transport", isSymbol = false),
+            BaseLayer("road_one_way_arrow", "transportation", isSymbol = true),
+            BaseLayer("highway-name", "transportation_name", isSymbol = true),
+            BaseLayer("label_city", "place", isSymbol = true),
+        )
+        load()
+        assertEquals(emptySet(), platform.hidden)
+        engine.applySettings(MapSettings(isPoiEnabled = false))
+        assertEquals(setOf("poi_r1"), platform.hidden)
+        engine.applySettings(MapSettings(isTransitEnabled = false))
+        assertEquals(setOf("poi_transit", "stops"), platform.hidden)
+        engine.applySettings(MapSettings(areLabelsEnabled = false))
+        assertEquals(platform.base.map { it.id }.toSet() - "road_one_way_arrow", platform.hidden)
+
+        // A new style shows everything again at first.
+        load(MapSettings(colorScheme = MapColorScheme.Dark, isPoiEnabled = false))
+        assertEquals(setOf("poi_r1"), platform.hidden)
+    }
+
+    @Test
     fun newStyleGetsTheWholeScene() {
         load()
         scene.apply(listOf(area("a"), marker("m")))
@@ -428,6 +452,20 @@ private class FakePlatform : MapLibrePlatform {
         sources.clear()
         layers.clear()
         images.clear()
+    }
+
+    var base: List<BaseLayer> = emptyList()
+    val hidden = mutableSetOf<String>()
+
+    override fun baseLayers(): List<BaseLayer> {
+        check(isLoaded && layers.isEmpty())
+        hidden.clear()
+        return base
+    }
+
+    override fun setVisible(layerId: String, isVisible: Boolean) {
+        call("setVisible")
+        check(if (isVisible) hidden.remove(layerId) else hidden.add(layerId)) { "$layerId is like that already" }
     }
 
     private fun call(name: String) {

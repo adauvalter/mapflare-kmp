@@ -42,6 +42,11 @@ internal interface MapLibrePlatform {
 
     fun loadStyle(url: String)
 
+    /** The layers that the loaded style shows by itself. Called before anything is added to it. */
+    fun baseLayers(): List<BaseLayer>
+
+    fun setVisible(layerId: String, isVisible: Boolean)
+
     /**
      * @param isImmediate Whether changes are shown in the next frame. Otherwise the SDK prepares them in
      * the background, some frames late, which is better for much data.
@@ -84,6 +89,28 @@ internal interface MapLibrePlatform {
         fun onDrag(point: ScreenPoint)
 
         fun onDragEnd()
+    }
+}
+
+/** A layer of the map itself. [sourceLayer] names the kind of things in it, as the server calls it. */
+internal data class BaseLayer(val id: String, val sourceLayer: String, val isSymbol: Boolean) {
+    private val isTransit: Boolean
+        get() = TRANSIT.any { it in sourceLayer } || (sourceLayer.startsWith("poi") && TRANSIT.any { it in id })
+
+    fun isShown(settings: MapSettings): Boolean = when {
+        // One-way arrows on the streets are symbols too.
+        isSymbol && !settings.areLabelsEnabled && sourceLayer != "transportation" -> false
+
+        isTransit -> settings.isTransitEnabled && settings.areLabelsEnabled
+
+        sourceLayer.startsWith("poi") -> settings.isPoiEnabled && settings.areLabelsEnabled
+
+        else -> true
+    }
+
+    private companion object {
+        /** In the tiles of OpenMapTiles, Shortbread, Protomaps and others, and in the ids of their styles. */
+        val TRANSIT = listOf("transit", "public_transport", "station", "bus")
     }
 }
 
