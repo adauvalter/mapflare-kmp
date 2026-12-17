@@ -24,11 +24,21 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dauvalter.mapflare.core.MapColorScheme
+import com.dauvalter.mapflare.core.MapSettings
 
 internal val Ink = Color(0xFF0D111B)
 internal val Panel = Color(0xFF121826)
 internal val Volt = Color(0xFFC8FF4D)
 internal val Muted = Color(0xFF8D97AD)
+
+/** For screens where only the own lines and markers matter. */
+internal val calmMap = MapSettings(
+    colorScheme = MapColorScheme.Dark,
+    isCompassEnabled = false,
+    isPoiEnabled = false,
+    isTransitEnabled = false,
+)
 
 /** Digits of one width, so that running numbers do not jump. */
 internal fun digits(size: Int) = TextStyle(fontSize = size.sp, fontFeatureSettings = "tnum")

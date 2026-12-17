@@ -55,8 +55,6 @@ import com.dauvalter.mapflare.compose.rememberMarkerIcon
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.LatLngBounds
 import com.dauvalter.mapflare.core.LineDash
-import com.dauvalter.mapflare.core.MapColorScheme
-import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MarkerAnchor
 import com.dauvalter.mapflare.sample.Demo
 import com.dauvalter.mapflare.sample.DemoTitle
@@ -64,6 +62,7 @@ import com.dauvalter.mapflare.sample.Ink
 import com.dauvalter.mapflare.sample.Muted
 import com.dauvalter.mapflare.sample.Panel
 import com.dauvalter.mapflare.sample.Volt
+import com.dauvalter.mapflare.sample.calmMap
 import com.dauvalter.mapflare.sample.digits
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -89,7 +88,7 @@ internal fun RouteBuilder(providers: Map<String, MapProvider>, onOpen: (Demo) ->
                 provider = providers.getValue(providerName),
                 camera = camera,
                 modifier = Modifier.fillMaxSize(),
-                settings = MapSettings(colorScheme = MapColorScheme.Dark, isCompassEnabled = false),
+                settings = calmMap,
                 onMapClick = plan::add,
             ) {
                 PlannedRoute(plan)
