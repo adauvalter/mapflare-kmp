@@ -9,6 +9,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.dauvalter.mapflare.core.LatLng
 import com.dauvalter.mapflare.core.Route
 import com.dauvalter.mapflare.core.distanceTo
+import kotlin.math.abs
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,31 +52,56 @@ class MovementTest {
         assertNull(car.heading)
         position = corner
         pass(500)
-        assertEquals(0.5, south.distanceTo(car.position) / south.distanceTo(corner), 0.05)
+        val done = south.distanceTo(car.position) / south.distanceTo(corner)
+        assertTrue(done in 0.1..0.5, "it speeds up gently, was at $done")
         assertEquals(0.0, car.heading)
-        pass(600)
+        pass(900)
         assertEquals(corner, car.position)
         assertNull(car.routeDistance)
     }
 
     @Test
-    fun takesAsLongAsThePositionsAreApart() = runComposeUiTest {
+    fun takesABitLongerThanThePositionsAreApart() = runComposeUiTest {
         start()
         position = LatLng(52.501, 13.400)
         pass(3000)
         position = LatLng(52.502, 13.400)
-        pass(3000) { assertTrue(car.position.latitude <= 52.502) }
-        position = LatLng(52.503, 13.400)
-        pass(1500)
-        assertEquals(52.5025, car.position.latitude, 0.00003)
-        pass(1500)
-        // Now it stands for a minute. The next move still takes three seconds.
-        pass(60_000)
-        position = LatLng(52.504, 13.400)
-        pass(1500)
-        assertEquals(52.5035, car.position.latitude, 0.00003)
-        pass(1600)
+        pass(3500)
+        assertTrue(car.position.latitude < 52.502)
+        pass(400)
         assertEquals(position, car.position)
+        // Now it stands for a minute. The next move still takes as long.
+        pass(60_000)
+        position = LatLng(52.503, 13.400)
+        pass(3000)
+        assertTrue(car.position.latitude < 52.503)
+        pass(2000)
+        assertEquals(position, car.position)
+    }
+
+    @Test
+    fun movesEvenlyWhenPositionsDoNot() = runComposeUiTest {
+        val way = Route(listOf(south, LatLng(52.530, 13.400)))
+        route = way
+        start()
+        val noise = Random(5)
+        val steps = mutableListOf<Double>()
+        for (i in 1..40) {
+            val place = way.positionAt(i * 42.0)
+            position = place.copy(latitude = place.latitude + noise.nextDouble(-7.0, 7.0) / 111_320)
+            var last = car.routeDistance!!
+            // Some come a few frames late.
+            pass(750L + noise.nextInt(0, 4) * 16) {
+                steps += car.routeDistance!! - last
+                last = car.routeDistance!!
+            }
+        }
+        val onTheWay = steps.drop(150)
+        val usual = onTheWay.average()
+        assertTrue(onTheWay.min() > usual / 2, "it nearly stopped")
+        assertTrue(onTheWay.max() < usual * 1.6, "it raced")
+        val change = onTheWay.zipWithNext { a, b -> abs(b - a) }.max()
+        assertTrue(change < usual * 0.1, "it jerked by ${change / usual}")
     }
 
     @Test
@@ -112,12 +138,12 @@ class MovementTest {
         route = around
         start()
         position = LatLng(52.500, 13.402)
-        pass(1100)
+        pass(1400)
         assertEquals(position, car.position)
         assertNull(car.routeDistance)
         assertEquals(90.0, car.heading!!, 0.01)
         position = east
-        pass(1500)
+        pass(2000)
         assertEquals(east, car.position)
         assertEquals(around.length, car.routeDistance)
     }
@@ -152,7 +178,8 @@ class MovementTest {
                 place.longitude + noise.nextDouble(-7.0, 7.0) / 67_800,
             )
             pass(3000)
-            assertEquals(i * 42.0, car.routeDistance!!, 20.0, "at report $i")
+            // It is always a little behind.
+            assertEquals(i * 42.0 - 10, car.routeDistance!!, 20.0, "at report $i")
         }
     }
 
@@ -166,7 +193,7 @@ class MovementTest {
         pass(1100)
         assertEquals(distance, car.routeDistance)
         position = LatLng(52.5001, 13.400)
-        pass(1300)
+        pass(2000)
         assertEquals(position.latitude, car.position.latitude, 1e-6)
     }
 

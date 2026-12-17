@@ -27,8 +27,9 @@ import kotlin.math.exp
  * }
  * ```
  *
- * Every move takes as long as the last two positions were apart, so what is shown is about one position
- * behind. Places that are too far away for a drive are taken at once.
+ * Every move takes a bit longer than the last two positions were apart, so what is shown is a little more than
+ * one position behind. This way it does not stop and go when a position is late, and its speed changes
+ * gently. Places that are too far away for a drive are taken at once.
  *
  * @param heading Where it faces, in degrees clockwise from north. If null, it faces where it goes.
  * @param route The way it follows, if there is one. Positions close to it are put on it, and the movement
@@ -94,6 +95,7 @@ public class Movement internal constructor(position: LatLng, heading: Double?, r
             start = position.takeIf { !isJump },
             // A place far along the route but close by, such as the other side of a street, is taken directly.
             startDistance = here?.takeIf { onRoute != null && abs(onRoute.distance - it) <= reach },
+            startSpeed = plan.speedAt(now),
             // The position came since the last frame. Positions that come with every frame would never be reached otherwise.
             startMillis = now - timeSinceLastFrame(now, atMost = FRAME_MILLIS),
             durationMillis = if (isJump) 0 else duration,
@@ -114,7 +116,7 @@ public class Movement internal constructor(position: LatLng, heading: Double?, r
 
             else -> gap
         }
-        return expected.coerceAtMost(MAX_GLIDE_MILLIS).toInt()
+        return (expected * LATE).toLong().coerceAtMost(MAX_GLIDE_MILLIS).toInt()
     }
 
     private fun timeSinceLastFrame(now: Long, atMost: Long) =
@@ -140,7 +142,10 @@ public class Movement internal constructor(position: LatLng, heading: Double?, r
 /**
  * One move from a place to the next.
  *
+ * It starts with the speed of the last move and ends with the average speed of this one.
+ *
  * @property goal The position that was given, next to the route perhaps.
+ * @param startSpeed In metres per millisecond, along the route if the move is on it.
  */
 private class MovePlan(
     val goal: LatLng,
@@ -148,6 +153,7 @@ private class MovePlan(
     onRoute: RoutePlace?,
     private val start: LatLng? = null,
     private val startDistance: Double? = null,
+    startSpeed: Double = 0.0,
     private val startMillis: Long = 0,
     private val durationMillis: Int = 0,
 ) {
@@ -159,8 +165,27 @@ private class MovePlan(
 
     private val direction = start?.takeIf { it.distanceTo(end) > MIN_DIRECTION_METERS }?.bearingTo(end)
 
-    fun progressAt(now: Long): Double =
+    private val metres = when {
+        start == null -> 0.0
+        toDistance != null && startDistance != null -> toDistance - startDistance
+        else -> start.distanceTo(end)
+    }
+
+    /** Compared to the average speed. Up to three times as fast it never overshoots. */
+    private val startPace = if (metres == 0.0) 1.0 else (startSpeed * durationMillis / metres).coerceIn(0.0, 3.0)
+
+    private fun timeAt(now: Long): Double =
         if (durationMillis == 0) 1.0 else ((now - startMillis).toDouble() / durationMillis).coerceIn(0.0, 1.0)
+
+    fun progressAt(now: Long): Double {
+        val t = timeAt(now)
+        return if (t == 1.0) 1.0 else (startPace + (startPace - 1) * t * (t - 2)) * t
+    }
+
+    fun speedAt(now: Long): Double {
+        val t = timeAt(now)
+        return if (t == 1.0) 0.0 else (startPace + (startPace - 1) * t * (3 * t - 4)) * metres / durationMillis
+    }
 
     fun distanceAt(progress: Double): Double? {
         val to = toDistance ?: return null
@@ -202,6 +227,9 @@ private fun Route.findAhead(point: LatLng, from: Double, reach: Double): RoutePl
 
 /** For the first move, before it is known how often positions come. */
 private const val FIRST_MILLIS = 1000L
+
+/** The next position may be this much later than the last one without a stop. */
+private const val LATE = 1.25
 private const val MAX_GLIDE_MILLIS = 10_000L
 private const val FRAME_MILLIS = 16L
 private const val MAX_FRAME_MILLIS = 50L
