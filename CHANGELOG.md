@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 (not released yet)
+## 0.4.0
 
 - Mapflare runs in the browser with Compose for Web (Kotlin/Wasm) and MapLibre. Panels, buttons and callouts lie over the map as everywhere else.
 - Mapflare runs on the desktop, on macOS, Windows and Linux, with MapLibre and Java 25.
