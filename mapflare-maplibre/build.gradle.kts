@@ -62,11 +62,21 @@ kotlin {
             // Version 6 needs its worker as a file of its own, which every app would have to set up.
             npm("maplibre-gl", libs.versions.maplibre.js.get())
         }
+        wasmJsTest.dependencies {
+            // For tests in WebKit, see karma.config.d.
+            npmDev("karma-webkit-launcher", libs.versions.karma.webkit.launcher.get())
+            npmDev("playwright", libs.versions.playwright.get())
+        }
     }
 }
 
 // MLNMapView needs an app around it, which this task does not give. Use scripts/test-ios.sh.
 tasks.named("iosSimulatorArm64Test") { enabled = false }
+
+// The browser is chosen in karma.config.d, so a test in one browser does not stand for the others.
+tasks.named("wasmJsBrowserTest") {
+    inputs.property("browser", providers.environmentVariable("MAPFLARE_BROWSER").orElse("chrome"))
+}
 
 tasks.named<Test>("jvmTest") {
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
