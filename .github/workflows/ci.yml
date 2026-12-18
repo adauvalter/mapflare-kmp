@@ -42,6 +42,65 @@ jobs:
           :mapflare-maplibre:wasmJsBrowserTest :mapflare-location:wasmJsBrowserTest
           :sample:wasmJsBrowserDistribution
 
+  browsers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      MAPFLARE_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Install WebKit
+        if: matrix.browser == 'webkit'
+        run: |
+          ./gradlew kotlinWasmNpmInstall
+          build/wasm/node_modules/.bin/playwright install --with-deps webkit
+      - name: Run the map tests in ${{ matrix.browser }}
+        run: ./gradlew :mapflare-maplibre:wasmJsBrowserTest
+
+  desktop:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            25
+            21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Draw with OpenGL without a graphics card
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri
+      - name: Draw with OpenGL without a graphics card
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/windows-opengl
+      - name: Test MapLibre on the desktop
+        run: ./gradlew :mapflare-maplibre:jvmTest
+      - name: Keep the picture of the map
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: map-${{ matrix.os }}
+          path: mapflare-maplibre/build/pictures
+          if-no-files-found: ignore
+
   ios:
     runs-on: macos-26
     steps:
@@ -65,6 +124,13 @@ jobs:
             21
       - name: Test MapLibre on the desktop
         run: ./gradlew :mapflare-maplibre:jvmTest
+      - name: Keep the picture of the map
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: map-macos
+          path: mapflare-maplibre/build/pictures
+          if-no-files-found: ignore
       - name: Boot a simulator
         run: |
           device=$(xcrun simctl list devices available --json |
