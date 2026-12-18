@@ -1,0 +1,44 @@
+name: OpenGL without a graphics card on Windows
+description: >
+  Installs Mesa's llvmpipe as the OpenGL driver, so that MapLibre can draw on a machine without a graphics card.
+  The same way the CI of maplibre-native-ffi does it.
+
+runs:
+  using: composite
+  steps:
+    - name: Install Mesa
+      shell: pwsh
+      run: |
+        $ErrorActionPreference = "Stop"
+        $ProgressPreference = "SilentlyContinue"
+        if ($env:RUNNER_ARCH -eq "ARM64") {
+          $version = "26.1.3"
+          $url = "https://github.com/mmozeiko/build-mesa/releases/download/$version/mesa-llvmpipe-arm64-$version.7z"
+          $hash = "442F24756DDAF97C1C08B57C0A90661B22010390A35B2CEF69D3C6FD8B3EA32C"
+          $driver = "opengl32.dll"
+          $folder = "mesa-llvmpipe-arm64"
+        } else {
+          $version = "26.0.8"
+          $url = "https://github.com/pal1000/mesa-dist-win/releases/download/$version/mesa3d-$version-release-msvc.7z"
+          $hash = "A438C26C2752726916E455F9AD121F8A7E3CFECF8626251ABF8E5B3E129D8497"
+          $driver = "libgallium_wgl.dll"
+          $folder = "x64"
+        }
+        $archive = Join-Path $env:RUNNER_TEMP "mesa.7z"
+        $root = Join-Path $env:RUNNER_TEMP "mesa"
+        Invoke-WebRequest -Uri $url -OutFile $archive
+        $actual = (Get-FileHash $archive -Algorithm SHA256).Hash
+        if ($actual -ne $hash) { throw "Mesa has the hash $actual instead of $hash" }
+        7z x $archive "-o$root" -y | Out-Null
+        $dll = Get-ChildItem $root -Recurse -Filter $driver | Where-Object { $_.FullName -match $folder } | Select-Object -First 1
+        if (-not $dll) { throw "No $driver in Mesa" }
+        Copy-Item $dll.FullName (Join-Path $env:WINDIR "System32\mesadrv.dll") -Force
+        $key = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\OpenGLDrivers\MSOGL"
+        New-Item -Path $key -Force | Out-Null
+        New-ItemProperty -Path $key -Name DLL -PropertyType String -Value "mesadrv.dll" -Force | Out-Null
+        New-ItemProperty -Path $key -Name DriverVersion -PropertyType DWord -Value 1 -Force | Out-Null
+        New-ItemProperty -Path $key -Name Flags -PropertyType DWord -Value 1 -Force | Out-Null
+        New-ItemProperty -Path $key -Name Version -PropertyType DWord -Value 2 -Force | Out-Null
+        # The x64 build also has d3d12, which Mesa would prefer.
+        "GALLIUM_DRIVER=llvmpipe" >> $env:GITHUB_ENV
+        "Path=$($dll.Directory.FullName);$env:Path" >> $env:GITHUB_ENV
