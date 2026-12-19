@@ -7,7 +7,11 @@
 scripts/test-ios.sh mapflare-apple    # needs a booted simulator
 scripts/test-ios.sh mapflare-google
 scripts/test-ios.sh mapflare-maplibre
+./gradlew :mapflare-maplibre:jvmTest     # the desktop, needs Java 25
+./gradlew :mapflare-maplibre:wasmJsBrowserTest
 ```
+
+The browser tests run in Chrome. `MAPFLARE_BROWSER=firefox` or `MAPFLARE_BROWSER=webkit` chooses another browser. WebKit comes from Playwright: `build/wasm/node_modules/.bin/playwright install webkit`. On Linux, Firefox has WebGL only with a screen, so run it with `xvfb-run -a`. The desktop test `drawsTheMap` leaves a picture of the map in `mapflare-maplibre/build/pictures`.
 
 Code style is checked by ktlint. `./gradlew ktlintFormat` fixes most of it, and this makes Git check every commit:
 
