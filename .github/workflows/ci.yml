@@ -113,6 +113,12 @@ jobs:
           name: map-${{ matrix.os }}
           path: mapflare-maplibre/build/pictures
           if-no-files-found: ignore
+      - name: Keep the test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tests-${{ matrix.os }}
+          path: mapflare-maplibre/build/reports/tests
 
   ios:
     runs-on: macos-26
