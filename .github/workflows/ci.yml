@@ -57,6 +57,11 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
+      - name: Draw with WebGL without a graphics card
+        if: matrix.browser == 'firefox'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri
       - name: Install WebKit
         if: matrix.browser == 'webkit'
         run: |
@@ -64,6 +69,12 @@ jobs:
           build/wasm/node_modules/.bin/playwright install --with-deps webkit
       - name: Run the map tests in ${{ matrix.browser }}
         run: ./gradlew :mapflare-maplibre:wasmJsBrowserTest
+      - name: Keep the test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: tests-${{ matrix.browser }}
+          path: mapflare-maplibre/build/reports/tests
 
   desktop:
     runs-on: ${{ matrix.os }}
@@ -78,7 +89,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
-          distribution: temurin
+          # Temurin has no Java 25 for Windows on ARM.
+          distribution: ${{ matrix.os == 'windows-11-arm' && 'microsoft' || 'temurin' }}
           java-version: |
             25
             21
