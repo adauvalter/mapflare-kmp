@@ -61,14 +61,15 @@ jobs:
         if: matrix.browser == 'firefox'
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri
+          sudo apt-get install --no-install-recommends --yes xvfb libgl1-mesa-dri libglx-mesa0
       - name: Install WebKit
         if: matrix.browser == 'webkit'
         run: |
           ./gradlew kotlinWasmNpmInstall
           build/wasm/node_modules/.bin/playwright install --with-deps webkit
       - name: Run the map tests in ${{ matrix.browser }}
-        run: ./gradlew :mapflare-maplibre:wasmJsBrowserTest
+        # Firefox has WebGL only with a screen, here a virtual one.
+        run: ${{ matrix.browser == 'firefox' && 'xvfb-run -a' || '' }} ./gradlew :mapflare-maplibre:wasmJsBrowserTest
       - name: Keep the test reports
         if: failure()
         uses: actions/upload-artifact@v7
