@@ -16,7 +16,8 @@ runs:
           $url = "https://github.com/mmozeiko/build-mesa/releases/download/$version/mesa-llvmpipe-arm64-$version.7z"
           $hash = "442F24756DDAF97C1C08B57C0A90661B22010390A35B2CEF69D3C6FD8B3EA32C"
           $driver = "opengl32.dll"
-          $folder = "mesa-llvmpipe-arm64"
+          # The archive has only this one build.
+          $folder = "."
         } else {
           $version = "26.0.8"
           $url = "https://github.com/pal1000/mesa-dist-win/releases/download/$version/mesa3d-$version-release-msvc.7z"
