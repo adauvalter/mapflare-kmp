@@ -382,7 +382,7 @@ fun main() = ComposeViewport {
 }
 ```
 
-MapLibre GL JS draws the map below the canvas of Compose, and Mapflare cuts a hole for it. So your panels and buttons may lie over the map, but a map inside a layer with its own transparency or shape stays empty. Try the sample with `./gradlew :sample:wasmJsBrowserDevelopmentRun`.
+MapLibre GL JS draws the map below the canvas of Compose, and Mapflare cuts a hole for it. So your panels and buttons may lie over the map, but a map inside a layer with its own transparency or shape stays empty. Try the sample with `./gradlew :sample:wasmJsBrowserDevelopmentRun`. It is tested in Chrome, Firefox and WebKit, the engine of Safari.
 
 ## Maps on the desktop
 
@@ -403,7 +403,7 @@ compose.desktop.application {
 
 Drag to move the map and turn the wheel to zoom. Drag with the right button or with Ctrl to turn and tilt it. The map is a picture inside Compose, so everything can lie over it and it can have any shape. Try the sample with `./gradlew :sample:run`.
 
-So far it is tested on a Mac only. The desktop library of MapLibre is young and may still change.
+It is tested on macOS, on Linux for x64 and ARM, and on Windows for x64. Windows on ARM needs the next release of the desktop library of MapLibre, which is young and may still change.
 
 ## Google Maps setup
 
