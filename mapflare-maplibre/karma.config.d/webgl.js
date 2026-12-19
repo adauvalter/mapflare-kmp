@@ -12,10 +12,13 @@ config.set({
         },
         FirefoxWithWebGl: {
             base: "FirefoxHeadless",
-            prefs: { "webgl.force-enabled": true },
+            // Firefox turns WebGL off for drawing in software unless it is forced.
+            prefs: { "webgl.force-enabled": true, "webgl.enable-webgl2": true },
         },
     },
-    client: { mocha: { timeout: 60000 } },
+    client: { captureConsole: true, mocha: { timeout: 60000 } },
+    // So that the reason shows when a browser cannot draw a map.
+    browserConsoleLogOptions: { level: "warn", terminal: true },
 });
 if (browser === "firefox") config.plugins.push(require("karma-firefox-launcher"));
 if (browser === "webkit") config.plugins.push(require("karma-webkit-launcher"));
