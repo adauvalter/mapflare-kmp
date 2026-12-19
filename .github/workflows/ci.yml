@@ -82,7 +82,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm]
+        # windows-11-arm waits for a release of maplibre-native-ffi after 0.202611.0. That one has an x64 DLL
+        # in its package for Windows on ARM, see https://github.com/maplibre/maplibre-native-ffi/issues/1756.
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest]
     defaults:
       run:
         shell: bash
