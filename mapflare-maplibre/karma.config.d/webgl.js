@@ -11,7 +11,8 @@ config.set({
             flags: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
         },
         FirefoxWithWebGl: {
-            base: "FirefoxHeadless",
+            // Without a screen Firefox finds no OpenGL, so on Linux it needs one, for example from xvfb-run.
+            base: process.env.DISPLAY ? "Firefox" : "FirefoxHeadless",
             // Firefox turns WebGL off for drawing in software unless it is forced.
             prefs: { "webgl.force-enabled": true, "webgl.enable-webgl2": true },
         },
