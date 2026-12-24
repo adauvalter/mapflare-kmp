@@ -27,8 +27,11 @@ internal const val BERLIN_ZONE = """{
   }
 }"""
 
+/** [battery] in percent. */
+internal data class Scooter(val number: Int, val position: LatLng, val battery: Int)
+
 /** Spread over the zone, the same in every run. */
-internal fun scootersIn(zone: GeoJson): List<LatLng> {
+internal fun scootersIn(zone: GeoJson, count: Int = 2000): List<Scooter> {
     val bounds = checkNotNull(zone.bounds)
     val random = Random(7)
     return generateSequence {
@@ -36,7 +39,15 @@ internal fun scootersIn(zone: GeoJson): List<LatLng> {
             random.nextDouble(bounds.southwest.latitude, bounds.northeast.latitude),
             random.nextDouble(bounds.southwest.longitude, bounds.northeast.longitude),
         )
-    }.filter { place -> zone.areas.any { place in it } }.take(40).toList()
+    }.filter { place -> zone.areas.any { place in it } }.take(count)
+        .mapIndexed { i, place ->
+            Scooter(
+                1000 + i,
+                place,
+                battery = (random.nextDouble() * random.nextDouble() * 100).toInt().let { 100 - it },
+            )
+        }
+        .toList()
 }
 
 /** Made-up starts of trips, most of them around a few busy squares. */
