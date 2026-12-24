@@ -26,6 +26,8 @@ import com.dauvalter.mapflare.core.MapSettings
 import com.dauvalter.mapflare.core.MapSnapshot
 import com.dauvalter.mapflare.core.ScreenPoint
 import kotlin.math.PI
+import kotlin.math.atan
+import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.tan
@@ -154,7 +156,14 @@ public class FakeMapEngine(initialCamera: CameraPosition) : MapEngine {
 
     private fun northing(position: LatLng) = ln(tan(PI / 4 + position.latitude * PI / 360)) / (2 * PI)
 
-    override fun toLatLng(point: ScreenPoint): LatLng? = null
+    override fun toLatLng(point: ScreenPoint): LatLng? {
+        val world = 256 * 2.0.pow(cameraPosition.zoom)
+        val target = cameraPosition.target
+        val northing = northing(target) - (point.y - height / 2) / world
+        val latitude = (2 * atan(exp(northing * 2 * PI)) - PI / 2) * 180 / PI
+        val longitude = target.longitude + (point.x - width / 2) / world * 360
+        return LatLng(latitude.coerceIn(-90.0, 90.0), (longitude + 180).mod(360.0) - 180)
+    }
 
     /** Drags a marker through [path] the way a user would: nothing happens unless it is draggable. */
     public fun drag(id: String, vararg path: LatLng) {
