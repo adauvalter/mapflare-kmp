@@ -58,6 +58,22 @@ internal fun HeatData.toGeoJson(): String = buildString {
     append("]}")
 }
 
+internal fun MapObject.Points.toGeoJson(): String = buildString {
+    append("""{"type":"FeatureCollection","features":[""")
+    val colors = data.colors
+    data.points.forEachIndexed { i, point ->
+        if (i > 0) append(',')
+        val c = colors?.get(i) ?: color
+        append(
+            """{"type":"Feature","properties":{"${MarkerProperty.COLOR}":"rgba(${c.red},${c.green},${c.blue},${c.alpha / 255.0})"},""",
+        )
+        append(""""geometry":{"type":"Point","coordinates":""")
+        appendPoint(point)
+        append("}}")
+    }
+    append("]}")
+}
+
 /** A marker as the marker layer needs it. [image] is the name of its picture in the style. */
 internal class StyledMarker(val marker: MapObject.Marker, val image: String, val icon: MarkerIcon.Image) {
     /** Pins stand upright, although they are pictures here. */

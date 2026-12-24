@@ -210,6 +210,10 @@ public class GoogleMapEngine internal constructor(
             is MapObject.HeatMap ->
                 checkNotNull(map.addTileOverlay(TileOverlayOptions().tileProvider(HeatTileProvider(obj))))
                     .also { it.set(obj.alpha, HEAT_MAPS_Z_INDEX + obj.zIndex) }
+
+            is MapObject.Points ->
+                checkNotNull(map.addTileOverlay(TileOverlayOptions().tileProvider(PointTileProvider(obj, density))))
+                    .also { it.set(1f, obj.zIndex) }
         }
     }
 
@@ -228,6 +232,12 @@ public class GoogleMapEngine internal constructor(
                 } else {
                     replace(old, new)
                 }
+
+            is MapObject.Points -> if (new.copy(zIndex = old.zIndex) == old) {
+                (native as TileOverlay).set(1f, new.zIndex)
+            } else {
+                replace(old, new)
+            }
 
             is MapObject.Marker -> (native as Marker).set(new, old as MapObject.Marker)
 

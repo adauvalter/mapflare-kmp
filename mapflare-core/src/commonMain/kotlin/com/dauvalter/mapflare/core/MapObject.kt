@@ -106,6 +106,29 @@ public sealed interface MapObject {
     }
 
     /**
+     * Very many points as small discs, such as all scooters of a city. Faster than markers, but the points
+     * have no pictures, and a tap finds the point by its place, see [PointData.nearest].
+     *
+     * @property radius In dp, with the [strokeWidth] inside it.
+     */
+    public data class Points(
+        override val id: String,
+        val data: PointData,
+        val color: MapColor,
+        val radius: Double = 4.0,
+        val strokeColor: MapColor = MapColor(0xFFFFFFFF.toInt()),
+        val strokeWidth: Double = 1.0,
+        override val zIndex: Float = 0f,
+    ) : MapObject {
+        override val clickable: Boolean get() = false
+
+        init {
+            require(radius > 0) { "the radius must be positive, was $radius" }
+            require(strokeWidth >= 0) { "the stroke width must not be negative, was $strokeWidth" }
+        }
+    }
+
+    /**
      * Shows where many points are close together. Lies over [Tiles] and below all other objects.
      *
      * @property colors From cold to hot, at even distances. The first one should be transparent.

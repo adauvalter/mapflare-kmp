@@ -285,6 +285,7 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
             is StyleLayer.Fill -> FillLayer(layer.id, layer.source)
             is StyleLayer.Raster -> RasterLayer(layer.id, layer.source)
             is StyleLayer.Heat -> HeatmapLayer(layer.id, layer.source)
+            is StyleLayer.Circles -> CircleLayer(layer.id, layer.source)
             is StyleLayer.Markers -> SymbolLayer(layer.id, layer.source).withFilter(Expression.raw(layer.filter))
         }
         native.set(layer)
@@ -328,6 +329,13 @@ internal class AndroidMapLibrePlatform(private val view: MapView, val map: MapLi
             )
 
             is StyleLayer.Raster -> setProperties(PropertyFactory.rasterOpacity(layer.alpha))
+
+            is StyleLayer.Circles -> setProperties(
+                PropertyFactory.circleRadius(layer.innerRadius.toFloat()),
+                PropertyFactory.circleColor(Expression.raw(MarkerProperty.COLOR_EXPRESSION)),
+                PropertyFactory.circleStrokeColor(layer.strokeColor.argb),
+                PropertyFactory.circleStrokeWidth(layer.strokeWidth.toFloat()),
+            )
 
             is StyleLayer.Fill -> setProperties(
                 PropertyFactory.fillColor(layer.color.argb),

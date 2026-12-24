@@ -175,6 +175,20 @@ internal sealed interface StyleLayer {
     data class Fill(override val id: String, override val source: String, val color: MapColor) : StyleLayer
 
     /**
+     * A disc per point, in the color of its [MarkerProperty.COLOR]. MapLibre draws the stroke outside the
+     * radius, [MapObject.Points] has it inside, so [innerRadius] is what MapLibre takes as the radius.
+     */
+    data class Circles(
+        override val id: String,
+        override val source: String,
+        val radius: Double,
+        val strokeColor: MapColor,
+        val strokeWidth: Double,
+    ) : StyleLayer {
+        val innerRadius: Double get() = (radius - strokeWidth).coerceAtLeast(0.0)
+    }
+
+    /**
      * One icon per point. The points carry the properties named in [MarkerProperty]. Whether icons
      * lie on the map holds for a whole layer, so it shows only those points where it is [isFlat].
      */
@@ -192,8 +206,10 @@ internal object MarkerProperty {
     const val ROTATION = "rotation"
     const val FLAT = "flat"
     const val WEIGHT = "weight"
+    const val COLOR = "color"
 
     const val IMAGE_EXPRESSION = """["get","$IMAGE"]"""
+    const val COLOR_EXPRESSION = """["to-color",["get","$COLOR"]]"""
     const val OPACITY_EXPRESSION = """["get","$OPACITY"]"""
     const val ORDER_EXPRESSION = """["get","$ORDER"]"""
     const val WEIGHT_EXPRESSION = """["get","$WEIGHT"]"""

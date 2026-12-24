@@ -73,6 +73,7 @@ import platform.UIKit.UIGestureRecognizerStateChanged
 import platform.UIKit.UIGestureRecognizerStateEnded
 import platform.UIKit.UIImage
 import platform.UIKit.UIImageView
+import platform.UIKit.UIScreen
 import platform.UIKit.UIUserInterfaceStyle
 import platform.UIKit.UIView
 import platform.UIKit.UIViewAnimationOptionAllowUserInteraction
@@ -370,6 +371,8 @@ public class AppleMapEngine internal constructor(public val nativeMap: MKMapView
         // MapKit never enlarges tiles, it takes those of the next zoom.
         is MapObject.HeatMap -> listOf(TileOverlay(obj.loader(zoomAhead = 0.5)))
 
+        is MapObject.Points -> listOf(TileOverlay(obj.loader(UIScreen.mainScreen.scale.toFloat(), zoomAhead = 0.5)))
+
         is MapObject.Marker -> error("Markers are annotations, not overlays")
     }
 
@@ -615,7 +618,7 @@ private fun MKOverlayPathRenderer.style(obj: MapObject) {
                 stroke(obj.strokeColor, obj.strokeWidth)
             }
 
-        is MapObject.Marker, is MapObject.Tiles, is MapObject.HeatMap -> Unit
+        is MapObject.Marker, is MapObject.Tiles, is MapObject.HeatMap, is MapObject.Points -> Unit
     }
 }
 
@@ -663,6 +666,8 @@ private fun MapObject.hasGeometryOf(other: MapObject): Boolean = when (this) {
     is MapObject.Tiles -> this == (other as? MapObject.Tiles)?.copy(alpha = alpha)
 
     is MapObject.HeatMap -> this == (other as? MapObject.HeatMap)?.copy(alpha = alpha)
+
+    is MapObject.Points -> this == (other as? MapObject.Points)?.copy(zIndex = zIndex)
 
     is MapObject.Marker -> false
 }

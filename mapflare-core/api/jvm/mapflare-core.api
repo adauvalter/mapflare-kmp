@@ -447,6 +447,31 @@ public final class com/dauvalter/mapflare/core/MapObject$Marker : com/dauvalter/
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/dauvalter/mapflare/core/MapObject$Points : com/dauvalter/mapflare/core/MapObject {
+	public synthetic fun <init> (Ljava/lang/String;Lcom/dauvalter/mapflare/core/PointData;IDIDFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Lcom/dauvalter/mapflare/core/PointData;IDIDFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lcom/dauvalter/mapflare/core/PointData;
+	public final fun component3-8AAm5QM ()I
+	public final fun component4 ()D
+	public final fun component5-8AAm5QM ()I
+	public final fun component6 ()D
+	public final fun component7 ()F
+	public final fun copy-QH8YD18 (Ljava/lang/String;Lcom/dauvalter/mapflare/core/PointData;IDIDF)Lcom/dauvalter/mapflare/core/MapObject$Points;
+	public static synthetic fun copy-QH8YD18$default (Lcom/dauvalter/mapflare/core/MapObject$Points;Ljava/lang/String;Lcom/dauvalter/mapflare/core/PointData;IDIDFILjava/lang/Object;)Lcom/dauvalter/mapflare/core/MapObject$Points;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getClickable ()Z
+	public final fun getColor-8AAm5QM ()I
+	public final fun getData ()Lcom/dauvalter/mapflare/core/PointData;
+	public fun getId ()Ljava/lang/String;
+	public final fun getRadius ()D
+	public final fun getStrokeColor-8AAm5QM ()I
+	public final fun getStrokeWidth ()D
+	public fun getZIndex ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/dauvalter/mapflare/core/MapObject$Polygon : com/dauvalter/mapflare/core/MapObject {
 	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;IIDFZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;IIDFZLkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -660,6 +685,16 @@ public final class com/dauvalter/mapflare/core/MarkerImageCache {
 	public synthetic fun <init> (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun acquire (Lcom/dauvalter/mapflare/core/MarkerIcon$Image;)Ljava/lang/Object;
 	public final fun release (Lcom/dauvalter/mapflare/core/MarkerIcon$Image;)V
+}
+
+public final class com/dauvalter/mapflare/core/PointData {
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getColors ()Ljava/util/List;
+	public final fun getPoints ()Ljava/util/List;
+	public final fun nearest (Lcom/dauvalter/mapflare/core/LatLng;DD)Ljava/lang/Integer;
+	public final fun tile-eXx4-dk (IIIFIDIDD)[I
+	public static synthetic fun tile-eXx4-dk$default (Lcom/dauvalter/mapflare/core/PointData;IIIFIDIDDILjava/lang/Object;)[I
 }
 
 public final class com/dauvalter/mapflare/core/Route {

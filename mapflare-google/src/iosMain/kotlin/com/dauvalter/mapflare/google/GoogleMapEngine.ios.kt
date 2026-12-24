@@ -184,6 +184,7 @@ public class GoogleMapEngine internal constructor(
         val loader = when (obj) {
             is MapObject.Tiles -> obj.loader()
             is MapObject.HeatMap -> obj.loader()
+            is MapObject.Points -> obj.loader(UIScreen.mainScreen.scale.toFloat())
             else -> null
         }
         if (loader != null) {
@@ -195,7 +196,7 @@ public class GoogleMapEngine internal constructor(
             return
         }
         val overlay = when (obj) {
-            is MapObject.Tiles, is MapObject.HeatMap -> error("Tiles are no overlays")
+            is MapObject.Tiles, is MapObject.HeatMap, is MapObject.Points -> error("Tiles are no overlays")
             is MapObject.Marker -> GMSMarker()
             is MapObject.Polyline -> GMSPolyline()
             is MapObject.Polygon -> GMSPolygon()
@@ -209,6 +210,7 @@ public class GoogleMapEngine internal constructor(
         val isSameLayer = when (new) {
             is MapObject.Tiles -> new.copy(alpha = (old as MapObject.Tiles).alpha, zIndex = old.zIndex) == old
             is MapObject.HeatMap -> new.copy(alpha = (old as MapObject.HeatMap).alpha, zIndex = old.zIndex) == old
+            is MapObject.Points -> new.copy(zIndex = old.zIndex) == old
             else -> return overlays.getValue(new.id).set(new, old)
         }
         if (isSameLayer) {
@@ -232,6 +234,8 @@ public class GoogleMapEngine internal constructor(
                 opacity = obj.alpha
                 zIndex = HEAT_MAPS_Z_INDEX + index
             }
+
+            is MapObject.Points -> zIndex = index
 
             else -> Unit
         }
@@ -265,7 +269,7 @@ public class GoogleMapEngine internal constructor(
             is MapObject.Marker -> (this as GMSMarker).setMarker(new, old as MapObject.Marker?)
             is MapObject.Polyline -> (this as GMSPolyline).setLine(new, old as MapObject.Polyline?)
             is MapObject.Polygon -> (this as GMSPolygon).setArea(new, old as MapObject.Polygon?)
-            is MapObject.Tiles, is MapObject.HeatMap -> error("Tiles are no overlays")
+            is MapObject.Tiles, is MapObject.HeatMap, is MapObject.Points -> error("Tiles are no overlays")
         }
         CATransaction.commit()
     }

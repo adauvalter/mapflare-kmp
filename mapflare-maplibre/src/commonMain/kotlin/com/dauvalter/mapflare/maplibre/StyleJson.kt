@@ -49,6 +49,16 @@ private fun StyleLayer.spec(): LayerSpec = when (this) {
         ),
     )
 
+    is StyleLayer.Circles -> LayerSpec(
+        "circle",
+        paint = listOf(
+            "circle-radius" to innerRadius,
+            "circle-color" to MarkerProperty.COLOR_EXPRESSION,
+            "circle-stroke-color" to strokeColor.toJson(),
+            "circle-stroke-width" to strokeWidth,
+        ),
+    )
+
     is StyleLayer.Markers -> LayerSpec(
         "symbol",
         paint = listOf("icon-opacity" to MarkerProperty.OPACITY_EXPRESSION),

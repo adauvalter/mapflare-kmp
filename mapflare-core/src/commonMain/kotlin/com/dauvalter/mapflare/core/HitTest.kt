@@ -17,7 +17,7 @@ public fun hitTestShapes(
     for (obj in objects) {
         if (!obj.clickable || (best != null && obj.zIndex < best.zIndex)) continue
         val hit = when (obj) {
-            is MapObject.Marker, is MapObject.Tiles, is MapObject.HeatMap -> false
+            is MapObject.Marker, is MapObject.Tiles, is MapObject.HeatMap, is MapObject.Points -> false
 
             is MapObject.Polyline ->
                 isNearPath(obj.points.mapNotNull(toScreen), tap, maxOf(obj.width / 2, tolerance))
