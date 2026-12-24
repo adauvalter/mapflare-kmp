@@ -28,7 +28,7 @@ jobs:
           fi
       - uses: actions/setup-java@v6
         with:
-          distribution: temurin
+          distribution: microsoft  # Temurin refuses ARM machines since 2026-12-24.
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
       - name: Publish to Maven Central
