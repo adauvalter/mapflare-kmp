@@ -28,6 +28,7 @@ public final class com/dauvalter/mapflare/testing/FakeMapEngine : com/dauvalter/
 	public final fun setPicture (Lcom/dauvalter/mapflare/core/MapSnapshot;)V
 	public final fun setWidth (D)V
 	public fun snapshot (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun tap (Lcom/dauvalter/mapflare/core/LatLng;)V
 	public fun toLatLng (Lcom/dauvalter/mapflare/core/ScreenPoint;)Lcom/dauvalter/mapflare/core/LatLng;
 	public fun toScreen (Lcom/dauvalter/mapflare/core/LatLng;)Lcom/dauvalter/mapflare/core/ScreenPoint;
 	public fun updateObject (Lcom/dauvalter/mapflare/core/MapObject;Lcom/dauvalter/mapflare/core/MapObject;)V

@@ -173,6 +173,11 @@ public class FakeMapEngine(initialCamera: CameraPosition) : MapEngine {
         listener?.onMarkerDragEnd(id, path.last())
     }
 
+    /** Taps the map at [position] the way a user would, where no clickable object is. */
+    public fun tap(position: LatLng) {
+        listener?.onMapClick(position)
+    }
+
     /** Taps an object the way a user would: nothing happens unless it is clickable. */
     public fun click(id: String) {
         if (mutableObjects.getValue(id).clickable) listener?.onObjectClick(id)
