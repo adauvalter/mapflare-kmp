@@ -33,6 +33,8 @@ kotlin {
             api(libs.compose.runtime)
             api(libs.compose.ui)
             api(libs.compose.foundation.layout)
+            // For drawing zones. The providers need it anyway.
+            implementation(libs.compose.foundation)
             implementation(libs.coroutines.core)
         }
         androidMain.dependencies { implementation(libs.lifecycle.runtime.compose) }
