@@ -192,6 +192,39 @@ MapView(provider, camera, onMapClick = { mayPark = zone.areas.any { area -> it i
 
 <br clear="right">
 
+## Drawing and joining zones
+
+<img align="right" width="220" src="docs/media/dots.png" alt="2000 scooters as dots, one of them tapped, and a zone drawn by hand that joins the old one">
+
+```kotlin
+var zones by remember { mutableStateOf(listOf(serviceArea)) }
+
+MapView(provider, camera) {
+    Mask("zone", zones)
+    if (isDrawing) ZoneDrawing(onDrawn = { zones = (zones + it).union() })
+}
+```
+
+`ZoneDrawing` lets the user circle an area with a finger, the mouse or a pen. While it is shown, touches draw instead of moving the map, so show it only after a button. The line closes when the finger lifts, and is smoothed. A figure eight gives two areas, and a scribble gives none.
+
+`union` joins areas that overlap or touch, `intersect` keeps what they share, and `minus` cuts one out of another. The results may have holes or fall into several areas. They work on the map's own flat picture of the earth, so borders look the same before and after, also across the antimeridian. Tens of zones with hundreds of corners take a few milliseconds.
+
+<br clear="right">
+
+## Thousands of dots
+
+```kotlin
+MapView(provider, camera) {
+    Points("scooters", scooters, position = { it.position }, color = { if (it.battery < 25) Orange else Green }) {
+        selected = it
+    }
+}
+```
+
+For all scooters of a city, all stops or all sightings, where markers would be too many and clusters would hide too much. Tens of thousands stay smooth. MapLibre draws them as circles, for Google and Apple Maps Mapflare draws tiles as sharp as the screen. A tap near a dot gives its item, other taps go to the map.
+
+Dots have no pictures and no callouts: show a `Marker` or a `Callout` for the one that is selected.
+
 ## Heat maps
 
 <img align="right" width="300" src="docs/media/heat-map.png" alt="Where most trips of a scooter service begin">
@@ -221,6 +254,24 @@ MapView(provider, camera) {
 For weather, relief or old maps, from any server with Web Mercator tiles. They lie over the map but below your lines, areas and markers. Closer up than `maxZoom`, the last tiles are enlarged, on every SDK. Show the credits that the server asks for.
 
 The picture shows the lights of Europe. We acknowledge the use of imagery provided by services from NASA's [Global Imagery Browse Services (GIBS)](https://nasa-gibs.github.io/gibs-api-docs/), part of NASA's Earth Science Data and Information System (ESDIS).
+
+<br clear="right">
+
+### Tiles that change over time
+
+<img align="right" width="220" src="docs/media/clouds.gif" alt="The clouds over Europe and Africa, day after day">
+
+```kotlin
+val animation = rememberFrameAnimation(frames.size)
+
+MapView(provider, camera) {
+    TileFrames("radar", frames, animation.frame, maxZoom = 7, alpha = 0.7f)
+}
+```
+
+For rain radar, clouds or traffic over time: one url per frame. `rememberFrameAnimation` steps through them and waits a little on the newest. Set `frame` yourself for a slider, and `isPlaying` to pause. The next frames are on the map already, invisible, so nothing blinks when they come.
+
+The sample shows a picture a day by the NOAA-20 satellite, also from NASA's GIBS.
 
 <br clear="right">
 
