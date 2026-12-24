@@ -25,7 +25,7 @@ class TileFramesTest {
         val provider = FakeMapProvider()
         var frame by mutableIntStateOf(0)
         setContent {
-            MapView(provider, camera) { TileFrames("radar", urls, frame, alpha = 0.7f) }
+            MapView(provider, camera) { TileFrames("radar", urls, frame, alpha = 0.7f, preload = 2) }
         }
         waitForIdle()
         assertEquals(mapOf(0 to 0.7f, 1 to 0f, 2 to 0f), provider.frames())
@@ -33,6 +33,14 @@ class TileFramesTest {
         waitForIdle()
         // After the last frame come the first ones.
         assertEquals(mapOf(4 to 0.7f, 0 to 0f, 1 to 0f), provider.frames())
+    }
+
+    @Test
+    fun byDefaultAFewFramesAllStayLoaded() = runComposeUiTest {
+        val provider = FakeMapProvider()
+        setContent { MapView(provider, camera) { TileFrames("radar", urls, frame = 3) } }
+        waitForIdle()
+        assertEquals(mapOf(3 to 1f, 4 to 0f, 0 to 0f, 1 to 0f, 2 to 0f), provider.frames())
     }
 
     @Test

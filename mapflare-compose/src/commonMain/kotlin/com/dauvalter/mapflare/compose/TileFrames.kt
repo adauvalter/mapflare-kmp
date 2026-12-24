@@ -26,8 +26,10 @@ import com.dauvalter.mapflare.core.MapObject
  * ```
  *
  * The next [preload] frames are on the map already, but invisible, so that their tiles are there when
- * they are shown and nothing blinks. More of them take more memory and network. A frame stays loaded
- * while its url stays in [urls], so a list that gets new frames at the end keeps the others.
+ * they are shown and nothing blinks. When they are all frames, as by default for a dozen, the whole loop
+ * stays loaded and plays smoothly from the second time on; the first time a frame may come too late
+ * from a slow server. More frames take more memory and network. A frame stays loaded while its url stays
+ * in [urls], so a list that gets new frames at the end keeps the others.
  *
  * @param urls One template per frame, with `{z}`, `{x}` and `{y}`, see [TileLayer].
  */
@@ -40,7 +42,7 @@ public fun MapScope.TileFrames(
     maxZoom: Int = 22,
     alpha: Float = 1f,
     zIndex: Float = 0f,
-    preload: Int = 2,
+    preload: Int = 11,
 ) {
     if (urls.isEmpty()) return
     val shown = frame.mod(urls.size)
