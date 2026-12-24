@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 (not released yet)
+
+- `union`, `intersect` and `minus` join, cut and compare areas, also across the antimeridian.
+- `ZoneDrawing` lets the user draw a zone with a finger, the mouse or a pen.
+- `Points` shows tens of thousands of dots without clustering them, and finds the one that is tapped.
+- `TileFrames` and `rememberFrameAnimation` show tiles that change over time, such as rain radar.
+
+For authors of providers: `MapObject.Points` is a new kind of object, with `PointData.tile` for SDKs that cannot draw circles, and `MapObject.Points.loader` on iOS. `FakeMapEngine` turns screen points into places and can `tap` the map.
+
 ## 0.4.0
 
 - Mapflare runs in the browser with Compose for Web (Kotlin/Wasm) and MapLibre. Panels, buttons and callouts lie over the map as everywhere else.
