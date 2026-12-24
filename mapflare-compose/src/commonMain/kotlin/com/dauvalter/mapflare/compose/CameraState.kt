@@ -153,6 +153,12 @@ public class CameraState(initialPosition: CameraPosition) {
         return engine.value?.toScreen(position)
     }
 
+    /** The place under a point of the map, in dp from its top-left corner. Null while there is no map. */
+    internal fun toLatLng(point: ScreenPoint): LatLng? {
+        viewportSize ?: return null
+        return engine.value?.toLatLng(point)
+    }
+
     internal fun detach() {
         // A map that goes away never reports the end of its animations.
         animations.toList().forEach { it.cancel() }

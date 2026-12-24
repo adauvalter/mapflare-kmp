@@ -108,3 +108,7 @@ public final class com/dauvalter/mapflare/compose/UserLocationMarkerKt {
 	public static final fun UserLocationMarker-gF0flNs (Lcom/dauvalter/mapflare/compose/MapScope;Lcom/dauvalter/mapflare/core/UserLocation;Ljava/lang/String;JFLcom/dauvalter/mapflare/compose/UserLocationFollow;Ljava/lang/Double;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/dauvalter/mapflare/compose/ZoneDrawingKt {
+	public static final fun ZoneDrawing-MBs18nI (Lcom/dauvalter/mapflare/compose/MapScope;Lkotlin/jvm/functions/Function1;JFLandroidx/compose/runtime/Composer;II)V
+}
+
