@@ -48,6 +48,7 @@ internal enum class Demo(val title: String) {
     Builder("Route builder"),
     Courier("Courier"),
     Sharing("Scooter zone"),
+    Clouds("Clouds"),
     Playground("Playground"),
 }
 

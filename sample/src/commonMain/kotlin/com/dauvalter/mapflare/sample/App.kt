@@ -71,6 +71,7 @@ import com.dauvalter.mapflare.sample.builder.RouteBuilder
 import com.dauvalter.mapflare.sample.courier.CourierScreen
 import com.dauvalter.mapflare.sample.race.RaceReplay
 import com.dauvalter.mapflare.sample.sharing.SharingZone
+import com.dauvalter.mapflare.sample.weather.Clouds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.PI
@@ -118,6 +119,7 @@ fun App() {
             Demo.Builder -> RouteBuilder(blueProviders) { demo = it }
             Demo.Courier -> CourierScreen(blueProviders) { demo = it }
             Demo.Sharing -> SharingZone(blueProviders) { demo = it }
+            Demo.Clouds -> Clouds(blueProviders) { demo = it }
             Demo.Playground -> Playground()
         }
     }
