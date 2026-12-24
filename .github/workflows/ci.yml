@@ -92,8 +92,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
-          # Temurin has no Java 25 for Windows on ARM.
-          distribution: ${{ matrix.os == 'windows-11-arm' && 'microsoft' || 'temurin' }}
+          # Temurin has no Java 25 for Windows on ARM, and its servers refuse the Linux ARM machines since
+          # 2026-12-24.
+          distribution: ${{ endsWith(matrix.os, '-arm') && 'microsoft' || 'temurin' }}
           java-version: |
             25
             21
