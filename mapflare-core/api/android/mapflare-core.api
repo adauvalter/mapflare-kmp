@@ -13,6 +13,13 @@ public final class com/dauvalter/mapflare/core/Area {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/dauvalter/mapflare/core/AreaOperationsKt {
+	public static final fun intersect (Lcom/dauvalter/mapflare/core/Area;Lcom/dauvalter/mapflare/core/Area;)Ljava/util/List;
+	public static final fun minus (Lcom/dauvalter/mapflare/core/Area;Lcom/dauvalter/mapflare/core/Area;)Ljava/util/List;
+	public static final fun union (Lcom/dauvalter/mapflare/core/Area;Lcom/dauvalter/mapflare/core/Area;)Ljava/util/List;
+	public static final fun union (Ljava/lang/Iterable;)Ljava/util/List;
+}
+
 public final class com/dauvalter/mapflare/core/CameraLimits {
 	public static final field Companion Lcom/dauvalter/mapflare/core/CameraLimits$Companion;
 	public fun <init> ()V
