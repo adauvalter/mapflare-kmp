@@ -16,6 +16,7 @@ import com.dauvalter.mapflare.core.MapSnapshot
 import com.dauvalter.mapflare.core.MapType
 import com.dauvalter.mapflare.core.MarkerAnchor
 import com.dauvalter.mapflare.core.MarkerIcon
+import com.dauvalter.mapflare.core.PointData
 import com.dauvalter.mapflare.core.SceneReconciler
 import com.dauvalter.mapflare.core.ScreenPoint
 import kotlin.test.Test
@@ -204,6 +205,29 @@ class MapLibreEngineTest {
         scene.apply(listOf(line("a"), heat.copy(alpha = 0.5f), tiles))
         assertEquals(listOf("setLayer"), platform.log)
         scene.apply(listOf(line("a"), heat.copy(data = HeatData(listOf(LatLng(5.0, 5.0)))), tiles))
+        assertEquals(1, platform.log.count { it == "setSource" })
+    }
+
+    @Test
+    fun pointsAreCirclesWithTheirColorsAndTheStrokeInside() {
+        load()
+        val data =
+            PointData(listOf(LatLng(1.0, 2.0), LatLng(3.0, 4.0)), colors = listOf(black, MapColor(0x80FF0000.toInt())))
+        val points = MapObject.Points("dots", data, color = black, radius = 5.0, strokeWidth = 1.5)
+        scene.apply(listOf(points))
+        val layer = platform.layers.filterIsInstance<StyleLayer.Circles>().single()
+        assertEquals(3.5, layer.innerRadius)
+        val source = platform.sources.getValue(layer.source)
+        assertTrue(
+            source.contains(
+                """{"color":"rgba(255,0,0,0.5019607843137255)"},"geometry":{"type":"Point","coordinates":[4.0,3.0]}""",
+            ),
+        )
+        assertTrue(layer.toJson().contains(""""circle-color":["to-color",["get","color"]]"""))
+        platform.log.clear()
+        scene.apply(listOf(points.copy(radius = 6.0)))
+        assertEquals(listOf("setLayer"), platform.log)
+        scene.apply(listOf(points.copy(data = PointData(listOf(LatLng(5.0, 5.0))))))
         assertEquals(1, platform.log.count { it == "setSource" })
     }
 

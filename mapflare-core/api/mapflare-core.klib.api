@@ -193,6 +193,39 @@ sealed interface com.dauvalter.mapflare.core/MapObject { // com.dauvalter.mapfla
         final fun toString(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Marker.toString|toString(){}[0]
     }
 
+    final class Points : com.dauvalter.mapflare.core/MapObject { // com.dauvalter.mapflare.core/MapObject.Points|null[0]
+        constructor <init>(kotlin/String, com.dauvalter.mapflare.core/PointData, com.dauvalter.mapflare.core/MapColor, kotlin/Double = ..., com.dauvalter.mapflare.core/MapColor = ..., kotlin/Double = ..., kotlin/Float = ...) // com.dauvalter.mapflare.core/MapObject.Points.<init>|<init>(kotlin.String;com.dauvalter.mapflare.core.PointData;com.dauvalter.mapflare.core.MapColor;kotlin.Double;com.dauvalter.mapflare.core.MapColor;kotlin.Double;kotlin.Float){}[0]
+
+        final val clickable // com.dauvalter.mapflare.core/MapObject.Points.clickable|{}clickable[0]
+            final fun <get-clickable>(): kotlin/Boolean // com.dauvalter.mapflare.core/MapObject.Points.clickable.<get-clickable>|<get-clickable>(){}[0]
+        final val color // com.dauvalter.mapflare.core/MapObject.Points.color|{}color[0]
+            final fun <get-color>(): com.dauvalter.mapflare.core/MapColor // com.dauvalter.mapflare.core/MapObject.Points.color.<get-color>|<get-color>(){}[0]
+        final val data // com.dauvalter.mapflare.core/MapObject.Points.data|{}data[0]
+            final fun <get-data>(): com.dauvalter.mapflare.core/PointData // com.dauvalter.mapflare.core/MapObject.Points.data.<get-data>|<get-data>(){}[0]
+        final val id // com.dauvalter.mapflare.core/MapObject.Points.id|{}id[0]
+            final fun <get-id>(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Points.id.<get-id>|<get-id>(){}[0]
+        final val radius // com.dauvalter.mapflare.core/MapObject.Points.radius|{}radius[0]
+            final fun <get-radius>(): kotlin/Double // com.dauvalter.mapflare.core/MapObject.Points.radius.<get-radius>|<get-radius>(){}[0]
+        final val strokeColor // com.dauvalter.mapflare.core/MapObject.Points.strokeColor|{}strokeColor[0]
+            final fun <get-strokeColor>(): com.dauvalter.mapflare.core/MapColor // com.dauvalter.mapflare.core/MapObject.Points.strokeColor.<get-strokeColor>|<get-strokeColor>(){}[0]
+        final val strokeWidth // com.dauvalter.mapflare.core/MapObject.Points.strokeWidth|{}strokeWidth[0]
+            final fun <get-strokeWidth>(): kotlin/Double // com.dauvalter.mapflare.core/MapObject.Points.strokeWidth.<get-strokeWidth>|<get-strokeWidth>(){}[0]
+        final val zIndex // com.dauvalter.mapflare.core/MapObject.Points.zIndex|{}zIndex[0]
+            final fun <get-zIndex>(): kotlin/Float // com.dauvalter.mapflare.core/MapObject.Points.zIndex.<get-zIndex>|<get-zIndex>(){}[0]
+
+        final fun component1(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Points.component1|component1(){}[0]
+        final fun component2(): com.dauvalter.mapflare.core/PointData // com.dauvalter.mapflare.core/MapObject.Points.component2|component2(){}[0]
+        final fun component3(): com.dauvalter.mapflare.core/MapColor // com.dauvalter.mapflare.core/MapObject.Points.component3|component3(){}[0]
+        final fun component4(): kotlin/Double // com.dauvalter.mapflare.core/MapObject.Points.component4|component4(){}[0]
+        final fun component5(): com.dauvalter.mapflare.core/MapColor // com.dauvalter.mapflare.core/MapObject.Points.component5|component5(){}[0]
+        final fun component6(): kotlin/Double // com.dauvalter.mapflare.core/MapObject.Points.component6|component6(){}[0]
+        final fun component7(): kotlin/Float // com.dauvalter.mapflare.core/MapObject.Points.component7|component7(){}[0]
+        final fun copy(kotlin/String = ..., com.dauvalter.mapflare.core/PointData = ..., com.dauvalter.mapflare.core/MapColor = ..., kotlin/Double = ..., com.dauvalter.mapflare.core/MapColor = ..., kotlin/Double = ..., kotlin/Float = ...): com.dauvalter.mapflare.core/MapObject.Points // com.dauvalter.mapflare.core/MapObject.Points.copy|copy(kotlin.String;com.dauvalter.mapflare.core.PointData;com.dauvalter.mapflare.core.MapColor;kotlin.Double;com.dauvalter.mapflare.core.MapColor;kotlin.Double;kotlin.Float){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // com.dauvalter.mapflare.core/MapObject.Points.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // com.dauvalter.mapflare.core/MapObject.Points.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // com.dauvalter.mapflare.core/MapObject.Points.toString|toString(){}[0]
+    }
+
     final class Polygon : com.dauvalter.mapflare.core/MapObject { // com.dauvalter.mapflare.core/MapObject.Polygon|null[0]
         constructor <init>(kotlin/String, kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>, kotlin.collections/List<kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>> = ..., com.dauvalter.mapflare.core/MapColor, com.dauvalter.mapflare.core/MapColor, kotlin/Double, kotlin/Float = ..., kotlin/Boolean = ...) // com.dauvalter.mapflare.core/MapObject.Polygon.<init>|<init>(kotlin.String;kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>;kotlin.collections.List<kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>>;com.dauvalter.mapflare.core.MapColor;com.dauvalter.mapflare.core.MapColor;kotlin.Double;kotlin.Float;kotlin.Boolean){}[0]
 
@@ -723,6 +756,18 @@ final class com.dauvalter.mapflare.core/MarkerDrag { // com.dauvalter.mapflare.c
     final fun end(com.dauvalter.mapflare.core/MapEngineListener?) // com.dauvalter.mapflare.core/MarkerDrag.end|end(com.dauvalter.mapflare.core.MapEngineListener?){}[0]
     final fun move(com.dauvalter.mapflare.core/ScreenPoint, com.dauvalter.mapflare.core/MapEngineListener?) // com.dauvalter.mapflare.core/MarkerDrag.move|move(com.dauvalter.mapflare.core.ScreenPoint;com.dauvalter.mapflare.core.MapEngineListener?){}[0]
     final fun start(com.dauvalter.mapflare.core/MapObject.Marker, com.dauvalter.mapflare.core/ScreenPoint, com.dauvalter.mapflare.core/MapEngineListener?): kotlin/Boolean // com.dauvalter.mapflare.core/MarkerDrag.start|start(com.dauvalter.mapflare.core.MapObject.Marker;com.dauvalter.mapflare.core.ScreenPoint;com.dauvalter.mapflare.core.MapEngineListener?){}[0]
+}
+
+final class com.dauvalter.mapflare.core/PointData { // com.dauvalter.mapflare.core/PointData|null[0]
+    constructor <init>(kotlin.collections/List<com.dauvalter.mapflare.core/LatLng>, kotlin.collections/List<com.dauvalter.mapflare.core/MapColor>? = ...) // com.dauvalter.mapflare.core/PointData.<init>|<init>(kotlin.collections.List<com.dauvalter.mapflare.core.LatLng>;kotlin.collections.List<com.dauvalter.mapflare.core.MapColor>?){}[0]
+
+    final val colors // com.dauvalter.mapflare.core/PointData.colors|{}colors[0]
+        final fun <get-colors>(): kotlin.collections/List<com.dauvalter.mapflare.core/MapColor>? // com.dauvalter.mapflare.core/PointData.colors.<get-colors>|<get-colors>(){}[0]
+    final val points // com.dauvalter.mapflare.core/PointData.points|{}points[0]
+        final fun <get-points>(): kotlin.collections/List<com.dauvalter.mapflare.core/LatLng> // com.dauvalter.mapflare.core/PointData.points.<get-points>|<get-points>(){}[0]
+
+    final fun nearest(com.dauvalter.mapflare.core/LatLng, kotlin/Double, kotlin/Double): kotlin/Int? // com.dauvalter.mapflare.core/PointData.nearest|nearest(com.dauvalter.mapflare.core.LatLng;kotlin.Double;kotlin.Double){}[0]
+    final fun tile(kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Float, com.dauvalter.mapflare.core/MapColor, kotlin/Double, com.dauvalter.mapflare.core/MapColor, kotlin/Double, kotlin/Double = ...): kotlin/IntArray? // com.dauvalter.mapflare.core/PointData.tile|tile(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Float;com.dauvalter.mapflare.core.MapColor;kotlin.Double;com.dauvalter.mapflare.core.MapColor;kotlin.Double;kotlin.Double){}[0]
 }
 
 final class com.dauvalter.mapflare.core/Route { // com.dauvalter.mapflare.core/Route|null[0]

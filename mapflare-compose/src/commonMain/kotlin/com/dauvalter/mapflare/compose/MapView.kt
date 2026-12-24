@@ -104,7 +104,9 @@ public fun MapView(
 
                         override fun onCameraIdle(position: CameraPosition) = camera.onIdle(position)
 
-                        override fun onMapClick(position: LatLng) = currentOnMapClick(position)
+                        override fun onMapClick(position: LatLng) {
+                            if (!scene.mapClick(position, camera.position.zoom)) currentOnMapClick(position)
+                        }
 
                         override fun onMapLongClick(position: LatLng) = currentOnMapLongClick(position)
 

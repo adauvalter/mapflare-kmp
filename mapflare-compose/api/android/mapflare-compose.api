@@ -91,6 +91,10 @@ public final class com/dauvalter/mapflare/compose/NativeMapHostKt {
 	public static final fun NativeMapHost (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/dauvalter/mapflare/compose/PointsKt {
+	public static final fun Points-mnOZsrg (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FJFFLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/dauvalter/mapflare/compose/Snapshots_androidKt {
 	public static final fun toMapSnapshot (Landroid/graphics/Bitmap;F)Lcom/dauvalter/mapflare/core/MapSnapshot;
 }

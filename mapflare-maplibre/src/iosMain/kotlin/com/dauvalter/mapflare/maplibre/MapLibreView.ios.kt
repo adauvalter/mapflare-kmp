@@ -285,6 +285,8 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
 
             is StyleLayer.Heat -> MLNHeatmapStyleLayer(layer.id, source)
 
+            is StyleLayer.Circles -> MLNCircleStyleLayer(layer.id, source)
+
             is StyleLayer.Markers -> MLNSymbolStyleLayer(layer.id, source).apply {
                 predicate = NSPredicate.predicateWithMLNJSONObject(layer.filter.toJson())
             }
@@ -326,6 +328,13 @@ internal class IosMapLibrePlatform(val mapView: MLNMapView) : MapLibrePlatform {
             }
 
             is StyleLayer.Raster -> (this as MLNRasterStyleLayer).rasterOpacity = constant(layer.alpha)
+
+            is StyleLayer.Circles -> with(this as MLNCircleStyleLayer) {
+                circleRadius = constant(layer.innerRadius)
+                circleColor = json(MarkerProperty.COLOR_EXPRESSION)
+                circleStrokeColor = constant(layer.strokeColor.toUIColor())
+                circleStrokeWidth = constant(layer.strokeWidth)
+            }
 
             is StyleLayer.Fill -> with(this as MLNFillStyleLayer) {
                 fillColor = constant(layer.color.toUIColor())

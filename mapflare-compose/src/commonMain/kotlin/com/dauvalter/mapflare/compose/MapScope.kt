@@ -95,13 +95,21 @@ internal class MapScene {
         }
     }
 
+    /** Offers a tap on the map to objects that find their parts by place, the top one first. */
+    fun mapClick(position: LatLng, zoom: Double): Boolean = entries.values
+        .filter { it.actions.onMapClick != null }
+        .sortedByDescending { it.obj.zIndex }
+        .any { it.actions.onMapClick?.invoke(position, zoom) == true }
+
     private fun actionsOf(id: String) = entries.values.firstOrNull { it.obj.id == id }?.actions
 }
 
+/** @property onMapClick For objects that the SDK cannot tap, such as points: whether the tap was theirs. */
 internal class MapActions(
     val onClick: (() -> Unit)?,
     val onDrag: ((LatLng) -> Unit)? = null,
     val onDragEnd: ((LatLng) -> Unit)? = null,
+    val onMapClick: ((position: LatLng, zoom: Double) -> Boolean)? = null,
 ) {
     val canDrag: Boolean get() = onDrag != null || onDragEnd != null
 }
@@ -301,4 +309,4 @@ internal fun MapScope.MapNode(obj: MapObject, actions: MapActions) {
     DisposableEffect(scene, owner) { onDispose { scene.remove(owner) } }
 }
 
-private fun Color.toMapColor(): MapColor = MapColor(toArgb())
+internal fun Color.toMapColor(): MapColor = MapColor(toArgb())

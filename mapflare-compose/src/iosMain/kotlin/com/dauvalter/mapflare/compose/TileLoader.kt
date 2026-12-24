@@ -24,6 +24,7 @@ import platform.UIKit.UIImage
 import platform.darwin.DISPATCH_QUEUE_PRIORITY_DEFAULT
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_global_queue
+import kotlin.math.roundToInt
 
 /** For provider authors: where tiles come from, for an SDK that cannot get them itself. */
 public fun interface TileLoader {
@@ -87,6 +88,30 @@ public fun MapObject.HeatMap.loader(zoomAhead: Double = 0.0): TileLoader {
         }
     }
 }
+
+/**
+ * Draws tiles of dots with [density] pixels per dp, so that they stay sharp.
+ *
+ * @param zoomAhead By how many zooms the tiles that the SDK asks for are ahead of the map on average.
+ */
+public fun MapObject.Points.loader(density: Float, zoomAhead: Double = 0.0): TileLoader =
+    TileLoader { x, y, zoom, onResult ->
+        dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT.toLong(), 0u)) {
+            val pixels = if (y in 0 until (1 shl zoom)) {
+                data.tile(x, y, zoom, density, color, radius, strokeColor, strokeWidth, shownAt = zoom - zoomAhead)
+            } else {
+                null
+            }
+            onResult(
+                if (pixels == null) {
+                    TileLoader.Result.Nothing
+                } else {
+                    val size = (TILE_SIZE * density).roundToInt()
+                    TileLoader.Result.Picture(MarkerIcon.Image(pixels, size, size, density).toUIImage())
+                },
+            )
+        }
+    }
 
 private fun UIImage.cut(request: TileRequest): UIImage? {
     val image = CGImage ?: return null
