@@ -36,6 +36,15 @@ public final class com/dauvalter/mapflare/compose/ClusteringKt {
 	public static final fun Clustered-gNPyAyM (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FIILkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class com/dauvalter/mapflare/compose/FrameAnimation {
+	public static final field $stable I
+	public final fun getCount ()I
+	public final fun getFrame ()I
+	public final fun isPlaying ()Z
+	public final fun setFrame (I)V
+	public final fun setPlaying (Z)V
+}
+
 public final class com/dauvalter/mapflare/compose/HeatMapKt {
 	public static final fun HeatMap-GHTll3U (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Ljava/util/List;Ljava/util/List;FLjava/util/List;FFLandroidx/compose/runtime/Composer;II)V
 	public static final fun getHeatColors ()Ljava/util/List;
@@ -89,6 +98,11 @@ public final class com/dauvalter/mapflare/compose/MovementKt {
 
 public final class com/dauvalter/mapflare/compose/PointsKt {
 	public static final fun Points-mnOZsrg (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;FJFFLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/dauvalter/mapflare/compose/TileFramesKt {
+	public static final fun TileFrames (Lcom/dauvalter/mapflare/compose/MapScope;Ljava/lang/String;Ljava/util/List;IIIFFILandroidx/compose/runtime/Composer;II)V
+	public static final fun rememberFrameAnimation (IFZLandroidx/compose/runtime/Composer;II)Lcom/dauvalter/mapflare/compose/FrameAnimation;
 }
 
 public final class com/dauvalter/mapflare/compose/UserLocationFollow : java/lang/Enum {
