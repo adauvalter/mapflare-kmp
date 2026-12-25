@@ -221,7 +221,7 @@ MapView(provider, camera) {
 }
 ```
 
-For all scooters of a city, all stops or all sightings, where markers would be too many and clusters would hide too much. Tens of thousands stay smooth. MapLibre draws them as circles, for Google and Apple Maps Mapflare draws tiles as sharp as the screen. A tap near a dot gives its item, other taps go to the map.
+For all scooters of a city, all stops or all sightings, where markers would be too many and clusters would hide too much. Tens of thousands stay smooth. MapLibre draws them as circles, for Google and Apple Maps Mapflare draws tiles as sharp as the screen, whose dots grow and shrink a little while zooming. A tap near a dot gives its item, other taps go to the map.
 
 Dots have no pictures and no callouts: show a `Marker` or a `Callout` for the one that is selected.
 
