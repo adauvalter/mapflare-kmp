@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (not released yet)
+## 0.5.0
 
 - `union`, `intersect` and `minus` join, cut and compare areas, also across the antimeridian.
 - `ZoneDrawing` lets the user draw a zone with a finger, the mouse or a pen.
