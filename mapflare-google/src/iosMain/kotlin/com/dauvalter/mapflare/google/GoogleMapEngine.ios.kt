@@ -183,8 +183,12 @@ public class GoogleMapEngine internal constructor(
     override fun addObject(obj: MapObject) {
         val loader = when (obj) {
             is MapObject.Tiles -> obj.loader()
+
             is MapObject.HeatMap -> obj.loader()
-            is MapObject.Points -> obj.loader(UIScreen.mainScreen.scale.toFloat())
+
+            // The SDK enlarges the tiles of a whole zoom until the next one, so they are made for the middle between.
+            is MapObject.Points -> obj.loader(UIScreen.mainScreen.scale.toFloat(), zoomAhead = -0.5)
+
             else -> null
         }
         if (loader != null) {
