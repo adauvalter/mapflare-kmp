@@ -11,7 +11,7 @@ scripts/test-ios.sh mapflare-maplibre
 ./gradlew :mapflare-maplibre:wasmJsBrowserTest
 ```
 
-The browser tests run in Chrome. `MAPFLARE_BROWSER=firefox` or `MAPFLARE_BROWSER=webkit` chooses another browser. WebKit comes from Playwright: `build/wasm/node_modules/.bin/playwright install webkit`. On Linux, Firefox has WebGL only with a screen, so run it with `xvfb-run -a`. The desktop test `drawsTheMap` leaves a picture of the map in `mapflare-maplibre/build/pictures`.
+The browser tests run in Chrome. `MAPFLARE_BROWSER=firefox` or `MAPFLARE_BROWSER=webkit` chooses another browser. WebKit comes from Playwright: `build/wasm/node_modules/.bin/playwright install webkit`. On a Mac, `MAPFLARE_BROWSER=safari` runs them in a tab of Safari itself; keep the tab in front, and close it afterwards. On Linux, Firefox has WebGL only with a screen, so run it with `xvfb-run -a`. The desktop test `drawsTheMap` leaves a picture of the map in `mapflare-maplibre/build/pictures`.
 
 Code style is checked by ktlint. `./gradlew ktlintFormat` fixes most of it, and this makes Git check every commit:
 
